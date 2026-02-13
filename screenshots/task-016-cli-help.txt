@@ -1,0 +1,17 @@
+Usage: cli.py [OPTIONS] COMMAND [ARGS]...
+
+  Pentest Workflow - Autonomous Security Testing Workflow Orchestration Tool.
+
+  This CLI provides commands for managing penetration testing engagements,
+  running security tools, tracking findings, and generating reports.
+
+Options:
+  --version  Show the version and exit.
+  --help     Show this message and exit.
+
+Commands:
+  init    Initialize a new penetration testing engagement.
+  report  Generate a report of the engagement findings.
+  run     Run a penetration testing workflow or specific tool.
+  status  Show the status of the current engagement.
+  task    Manage tasks within an engagement.

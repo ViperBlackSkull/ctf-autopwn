@@ -12,6 +12,7 @@ from pentest_workflow.tool_runner import (
     DEFAULT_TIMEOUT,
     TOOL_TIMEOUTS,
     ToolTimeoutError,
+    ToolNotFoundError,
 )
 from pentest_workflow.models import ToolResult
 
@@ -293,25 +294,81 @@ class TestToolTimeoutError:
             await run_tool("sleep", ["5"], timeout=0.5)
 
 
+class TestToolNotFoundError:
+    """Tests for ToolNotFoundError exception class."""
+
+    def test_ToolNotFoundError_basic(self):
+        """Test basic ToolNotFoundError creation."""
+        error = ToolNotFoundError("nmap")
+        assert error.tool_name == "nmap"
+
+    def test_ToolNotFoundError_message_contains_tool_name(self):
+        """Test that error message contains tool name."""
+        error = ToolNotFoundError("nikto")
+        message = str(error)
+        assert "nikto" in message
+
+    def test_ToolNotFoundError_message_suggests_installation(self):
+        """Test that error message suggests checking installation."""
+        error = ToolNotFoundError("gobuster")
+        message = str(error).lower()
+        assert "not found" in message
+        assert "path" in message
+        assert "installed" in message
+
+    def test_ToolNotFoundError_inheritance(self):
+        """Test that ToolNotFoundError inherits from Exception."""
+        error = ToolNotFoundError("test_tool")
+        assert isinstance(error, Exception)
+
+    @pytest.mark.asyncio
+    async def test_ToolNotFoundError_can_be_caught(self):
+        """Test that ToolNotFoundError can be caught as Exception."""
+        with pytest.raises(Exception):  # Should be catchable as Exception
+            await run_tool("nonexistent_tool_xyz_test")
+
+
 class TestRunToolNotFound:
     """Tests for tool not found handling."""
 
     @pytest.mark.asyncio
-    async def test_run_tool_not_found(self):
-        """Test handling of non-existent tool."""
-        result = await run_tool("nonexistent_tool_xyz_12345")
+    async def test_run_tool_not_found_raises_ToolNotFoundError(self):
+        """Test that non-existent tool raises ToolNotFoundError."""
+        with pytest.raises(ToolNotFoundError) as exc_info:
+            await run_tool("nonexistent_tool_xyz_12345")
 
-        assert result.success is False
-        assert result.exit_code == 127
-        assert "not found" in result.stderr.lower()
+        error = exc_info.value
+        assert error.tool_name == "nonexistent_tool_xyz_12345"
+        assert "nonexistent_tool_xyz_12345" in str(error)
+
+    @pytest.mark.asyncio
+    async def test_run_tool_not_found_message_contains_installation_hint(self):
+        """Test that error message suggests checking tool installation."""
+        with pytest.raises(ToolNotFoundError) as exc_info:
+            await run_tool("another_nonexistent_tool_abc")
+
+        error_message = str(exc_info.value)
+        assert "not found" in error_message.lower()
+        assert "PATH" in error_message
+        assert "installed" in error_message.lower()
 
     @pytest.mark.asyncio
     async def test_run_tool_not_found_with_args(self):
-        """Test handling of non-existent tool with arguments."""
-        result = await run_tool("nonexistent_tool_xyz_12345", ["arg1", "arg2"])
+        """Test handling of non-existent tool with arguments still raises ToolNotFoundError."""
+        with pytest.raises(ToolNotFoundError) as exc_info:
+            await run_tool("nonexistent_tool_xyz_12345", ["arg1", "arg2"])
 
-        assert result.success is False
-        assert result.exit_code == 127
+        error = exc_info.value
+        assert error.tool_name == "nonexistent_tool_xyz_12345"
+
+    @pytest.mark.asyncio
+    async def test_existing_tool_still_works(self):
+        """Verify that existing tool execution still works after ToolNotFoundError implementation."""
+        result = await run_tool("echo", ["hello"])
+
+        assert result.exit_code == 0
+        assert result.success is True
+        assert "hello" in result.stdout
 
 
 class TestRunToolResultFields:
@@ -490,6 +547,12 @@ class TestImportFromModule:
         from pentest_workflow.tool_runner import ToolTimeoutError
 
         assert issubclass(ToolTimeoutError, Exception)
+
+    def test_import_ToolNotFoundError(self):
+        """Test that ToolNotFoundError can be imported."""
+        from pentest_workflow.tool_runner import ToolNotFoundError
+
+        assert issubclass(ToolNotFoundError, Exception)
 
     def test_import_TOOL_TIMEOUTS(self):
         """Test that TOOL_TIMEOUTS can be imported."""

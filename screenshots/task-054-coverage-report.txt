@@ -1,0 +1,80 @@
+tests/test_tool_registry.py: 15 warnings
+tests/test_tool_runner.py: 42 warnings
+  /home/viper/Code/your-claude-engineer/generations/pentest-workflow/.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:751: DeprecationWarning: 'asyncio.get_event_loop_policy' is deprecated and slated for removal in Python 3.16
+    _restore_event_loop_policy(asyncio.get_event_loop_policy()),
+
+tests/test_install_tool.py: 17 warnings
+tests/test_pip_installation.py: 28 warnings
+tests/test_tool_installation.py: 25 warnings
+tests/test_tool_registry.py: 15 warnings
+tests/test_tool_runner.py: 42 warnings
+  /home/viper/Code/your-claude-engineer/generations/pentest-workflow/.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:977: DeprecationWarning: 'asyncio.set_event_loop_policy' is deprecated and slated for removal in Python 3.16
+    asyncio.set_event_loop_policy(new_loop_policy)
+
+tests/test_install_tool.py: 17 warnings
+tests/test_pip_installation.py: 28 warnings
+tests/test_tool_installation.py: 25 warnings
+tests/test_tool_registry.py: 15 warnings
+tests/test_tool_runner.py: 42 warnings
+  /home/viper/Code/your-claude-engineer/generations/pentest-workflow/.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:978: DeprecationWarning: 'asyncio.get_event_loop_policy' is deprecated and slated for removal in Python 3.16
+    loop = asyncio.get_event_loop_policy().new_event_loop()
+
+tests/test_install_tool.py: 17 warnings
+tests/test_pip_installation.py: 28 warnings
+tests/test_tool_installation.py: 25 warnings
+tests/test_tool_registry.py: 15 warnings
+tests/test_tool_runner.py: 42 warnings
+  /home/viper/Code/your-claude-engineer/generations/pentest-workflow/.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:766: DeprecationWarning: 'asyncio.get_event_loop_policy' is deprecated and slated for removal in Python 3.16
+    policy = asyncio.get_event_loop_policy()
+
+tests/test_install_tool.py: 17 warnings
+tests/test_pip_installation.py: 28 warnings
+tests/test_tool_installation.py: 25 warnings
+tests/test_tool_registry.py: 15 warnings
+tests/test_tool_runner.py: 42 warnings
+  /home/viper/Code/your-claude-engineer/generations/pentest-workflow/.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:811: DeprecationWarning: 'asyncio.get_event_loop_policy' is deprecated and slated for removal in Python 3.16
+    policy = asyncio.get_event_loop_policy()
+
+tests/test_install_tool.py: 17 warnings
+tests/test_pip_installation.py: 28 warnings
+tests/test_tool_installation.py: 25 warnings
+tests/test_tool_registry.py: 15 warnings
+tests/test_tool_runner.py: 42 warnings
+  /home/viper/Code/your-claude-engineer/generations/pentest-workflow/.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:835: DeprecationWarning: 'asyncio.set_event_loop_policy' is deprecated and slated for removal in Python 3.16
+    asyncio.set_event_loop_policy(previous_policy)
+
+tests/test_install_tool.py: 17 warnings
+tests/test_pip_installation.py: 28 warnings
+tests/test_tool_installation.py: 25 warnings
+tests/test_tool_registry.py: 15 warnings
+tests/test_tool_runner.py: 42 warnings
+  /home/viper/Code/your-claude-engineer/generations/pentest-workflow/.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:847: DeprecationWarning: 'asyncio.get_event_loop_policy' is deprecated and slated for removal in Python 3.16
+    policy = asyncio.get_event_loop_policy()
+
+tests/test_pip_installation.py::TestPipInstallationAsyncBehavior::test_install_is_coroutine_function
+  /home/viper/Code/your-claude-engineer/generations/pentest-workflow/tests/test_pip_installation.py:493: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    assert asyncio.iscoroutinefunction(registry.install_tool)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+
+---------- coverage: platform linux, python 3.14.2-final-0 -----------
+Name                                         Stmts   Miss  Cover   Missing
+--------------------------------------------------------------------------
+src/pentest_workflow/__init__.py                13      0   100%
+src/pentest_workflow/cli.py                    105      6    94%   35-36, 38-39, 59, 233
+src/pentest_workflow/engagement_context.py     133      4    97%   201, 257, 373, 393
+src/pentest_workflow/engagement_store.py        90      4    96%   252-253, 323-324
+src/pentest_workflow/evidence.py               108      7    94%   221-222, 255-256, 278, 297-298
+src/pentest_workflow/learning.py               131      4    97%   103-104, 236-237
+src/pentest_workflow/models.py                 226      1    99%   181
+src/pentest_workflow/storage.py                135     11    92%   95-96, 110-111, 122-124, 309-310, 353, 397-398
+src/pentest_workflow/tool_registry.py          151      7    95%   75, 91, 238-239, 310-313
+src/pentest_workflow/tool_runner.py             60      3    95%   173, 177-178
+src/pentest_workflow/tools/__init__.py           2      0   100%
+src/pentest_workflow/tools/registry.py          83      3    96%   61, 69, 83
+--------------------------------------------------------------------------
+TOTAL                                         1237     50    96%
+Coverage HTML written to dir htmlcov
+
+Required test coverage of 70% reached. Total coverage: 95.96%
+===================== 655 passed, 110169 warnings in 8.64s =====================

@@ -5,6 +5,8 @@ This module tests the EngagementContext dataclass including:
 - Instantiation and default values
 - Phase transitions and state machine rules
 - Adding findings, tasks, and hosts
+- Progress and current task tracking
+- Thread-safety operations
 - Configuration handling
 """
 
@@ -12,6 +14,8 @@ import pytest
 from datetime import datetime
 from unittest.mock import patch
 import time
+import threading
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from pentest_workflow.engagement_context import (
     EngagementContext,
@@ -76,6 +80,8 @@ class TestEngagementContextInstantiation:
         """Test that EngagementContext instantiates with default values."""
         context = EngagementContext()
         assert context.current_phase == Phase.RECONNAISSANCE
+        assert context.current_task is None
+        assert context.progress == ""
         assert context.findings == []
         assert context.tasks == []
         assert context.hosts == []
@@ -93,6 +99,8 @@ class TestEngagementContextInstantiation:
 
         context = EngagementContext(
             current_phase=Phase.ENUMERATION,
+            current_task="TASK-001",
+            progress="2/5 tasks completed",
             findings=findings,
             tasks=tasks,
             hosts=hosts,
@@ -101,6 +109,8 @@ class TestEngagementContextInstantiation:
         )
 
         assert context.current_phase == Phase.ENUMERATION
+        assert context.current_task == "TASK-001"
+        assert context.progress == "2/5 tasks completed"
         assert context.findings == findings
         assert context.tasks == tasks
         assert context.hosts == hosts
@@ -535,3 +545,308 @@ class TestPhaseTransitionsMatrix:
         """Test that reporting has no valid transitions (terminal state)."""
         valid = VALID_PHASE_TRANSITIONS[Phase.REPORTING]
         assert len(valid) == 0
+
+
+class TestAdvancePhase:
+    """Tests for the advance_phase method."""
+
+    def test_advance_from_reconnaissance(self):
+        """Test advancing from reconnaissance to enumeration."""
+        context = EngagementContext()
+        assert context.current_phase == Phase.RECONNAISSANCE
+
+        result = context.advance_phase()
+
+        assert result is True
+        assert context.current_phase == Phase.ENUMERATION
+
+    def test_advance_through_all_phases(self):
+        """Test advancing through all phases in order."""
+        context = EngagementContext()
+        expected_phases = [
+            Phase.ENUMERATION,
+            Phase.VULNERABILITY_ANALYSIS,
+            Phase.EXPLOITATION,
+            Phase.POST_EXPLOITATION,
+            Phase.REPORTING,
+        ]
+
+        for expected_phase in expected_phases:
+            result = context.advance_phase()
+            assert result is True
+            assert context.current_phase == expected_phase
+
+    def test_advance_from_reporting_returns_false(self):
+        """Test that advancing from reporting returns False (terminal phase)."""
+        context = EngagementContext(current_phase=Phase.REPORTING)
+
+        result = context.advance_phase()
+
+        assert result is False
+        assert context.current_phase == Phase.REPORTING
+
+    def test_advance_updates_timestamp(self):
+        """Test that advance_phase updates the timestamp."""
+        context = EngagementContext()
+        original_updated_at = context.updated_at
+
+        time.sleep(0.01)
+        context.advance_phase()
+
+        assert context.updated_at > original_updated_at
+
+
+class TestUpdateProgress:
+    """Tests for the update_progress method."""
+
+    def test_update_progress(self):
+        """Test updating progress string."""
+        context = EngagementContext()
+
+        context.update_progress("5/10 tasks completed")
+
+        assert context.progress == "5/10 tasks completed"
+
+    def test_update_progress_empty_string(self):
+        """Test updating progress with empty string."""
+        context = EngagementContext(progress="initial")
+
+        context.update_progress("")
+
+        assert context.progress == ""
+
+    def test_update_progress_updates_timestamp(self):
+        """Test that update_progress updates the timestamp."""
+        context = EngagementContext()
+        original_updated_at = context.updated_at
+
+        time.sleep(0.01)
+        context.update_progress("new progress")
+
+        assert context.updated_at > original_updated_at
+
+
+class TestSetCurrentTask:
+    """Tests for the set_current_task method."""
+
+    def test_set_current_task(self):
+        """Test setting current task ID."""
+        context = EngagementContext()
+
+        context.set_current_task("TASK-001")
+
+        assert context.current_task == "TASK-001"
+
+    def test_set_current_task_none(self):
+        """Test clearing current task by setting to None."""
+        context = EngagementContext(current_task="TASK-001")
+
+        context.set_current_task(None)
+
+        assert context.current_task is None
+
+    def test_set_current_task_updates_timestamp(self):
+        """Test that set_current_task updates the timestamp."""
+        context = EngagementContext()
+        original_updated_at = context.updated_at
+
+        time.sleep(0.01)
+        context.set_current_task("TASK-002")
+
+        assert context.updated_at > original_updated_at
+
+
+class TestGetState:
+    """Tests for the get_state method."""
+
+    def test_get_state_default(self):
+        """Test getting state from default context."""
+        context = EngagementContext()
+
+        state = context.get_state()
+
+        assert state["phase"] == "reconnaissance"
+        assert state["current_task"] is None
+        assert state["progress"] == ""
+        assert state["findings_count"] == 0
+        assert state["tasks_count"] == 0
+        assert state["hosts_count"] == 0
+        assert "updated_at" in state
+
+    def test_get_state_with_data(self):
+        """Test getting state with data populated."""
+        context = EngagementContext()
+        context.add_finding({"id": "FIND-001"})
+        context.add_task({"id": "TASK-001"})
+        context.add_host("192.168.1.1")
+        context.update_progress("1/5")
+        context.set_current_task("TASK-001")
+        context.advance_phase()
+
+        state = context.get_state()
+
+        assert state["phase"] == "enumeration"
+        assert state["current_task"] == "TASK-001"
+        assert state["progress"] == "1/5"
+        assert state["findings_count"] == 1
+        assert state["tasks_count"] == 1
+        assert state["hosts_count"] == 1
+
+
+class TestThreadSafety:
+    """Tests for thread-safe operations."""
+
+    def test_concurrent_add_hosts(self):
+        """Test concurrent add_host operations are thread-safe."""
+        context = EngagementContext()
+        num_threads = 10
+        hosts_per_thread = 100
+
+        def add_hosts(thread_id):
+            for i in range(hosts_per_thread):
+                host = f"192.168.{thread_id}.{i}"
+                context.add_host(host)
+
+        threads = []
+        for i in range(num_threads):
+            t = threading.Thread(target=add_hosts, args=(i,))
+            threads.append(t)
+            t.start()
+
+        for t in threads:
+            t.join()
+
+        # Should have exactly num_threads * hosts_per_thread unique hosts
+        assert len(context.hosts) == num_threads * hosts_per_thread
+
+    def test_concurrent_add_findings(self):
+        """Test concurrent add_finding operations are thread-safe."""
+        context = EngagementContext()
+        num_threads = 10
+        findings_per_thread = 50
+
+        def add_findings(thread_id):
+            for i in range(findings_per_thread):
+                finding = {"id": f"FIND-{thread_id:02d}-{i:03d}"}
+                context.add_finding(finding)
+
+        threads = []
+        for i in range(num_threads):
+            t = threading.Thread(target=add_findings, args=(i,))
+            threads.append(t)
+            t.start()
+
+        for t in threads:
+            t.join()
+
+        assert len(context.findings) == num_threads * findings_per_thread
+
+    def test_concurrent_phase_transitions(self):
+        """Test concurrent phase transitions are thread-safe."""
+        context = EngagementContext()
+        results = []
+        lock = threading.Lock()
+
+        def try_transition(target_phase):
+            # Try to transition to a specific phase
+            result = context.transition_to(target_phase)
+            with lock:
+                results.append(result)
+
+        # Try to transition to same target from multiple threads
+        # Only one should succeed
+        threads = []
+        for _ in range(5):
+            t = threading.Thread(target=try_transition, args=(Phase.ENUMERATION,))
+            threads.append(t)
+            t.start()
+
+        for t in threads:
+            t.join()
+
+        # Only one should succeed since all tried to go to same phase
+        successful_transitions = sum(1 for r in results if r)
+        # After transition, we should be at ENUMERATION
+        assert context.current_phase == Phase.ENUMERATION
+        assert successful_transitions == 1
+
+    def test_concurrent_update_progress(self):
+        """Test concurrent progress updates are thread-safe."""
+        context = EngagementContext()
+        num_updates = 100
+        values = []
+
+        def update_progress(value):
+            context.update_progress(f"progress-{value}")
+            values.append(value)
+
+        with ThreadPoolExecutor(max_workers=10) as executor:
+            futures = [executor.submit(update_progress, i) for i in range(num_updates)]
+            for future in as_completed(futures):
+                future.result()
+
+        # Progress should be one of the values we set
+        assert context.progress.startswith("progress-")
+        # All updates should have been applied
+        assert len(values) == num_updates
+
+    def test_concurrent_read_write(self):
+        """Test concurrent reads and writes are thread-safe."""
+        context = EngagementContext()
+        errors = []
+
+        def writer():
+            for i in range(100):
+                context.add_host(f"192.168.1.{i % 256}")
+                context.update_progress(f"iteration-{i}")
+
+        def reader():
+            for _ in range(100):
+                try:
+                    state = context.get_state()
+                    assert isinstance(state, dict)
+                    assert "phase" in state
+                except Exception as e:
+                    errors.append(e)
+
+        threads = []
+        for _ in range(5):
+            threads.append(threading.Thread(target=writer))
+            threads.append(threading.Thread(target=reader))
+
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+
+        assert len(errors) == 0
+
+    def test_threadsafe_get_finding_by_id(self):
+        """Test get_finding_by_id is thread-safe."""
+        context = EngagementContext()
+        num_findings = 100
+
+        # Add findings
+        for i in range(num_findings):
+            context.add_finding({"id": f"FIND-{i:03d}"})
+
+        errors = []
+
+        def find_finding(finding_id):
+            try:
+                result = context.get_finding_by_id(finding_id)
+                if result is None:
+                    errors.append(f"Finding {finding_id} not found")
+            except Exception as e:
+                errors.append(e)
+
+        threads = []
+        for i in range(num_findings):
+            t = threading.Thread(target=find_finding, args=(f"FIND-{i:03d}",))
+            threads.append(t)
+            t.start()
+
+        for t in threads:
+            t.join()
+
+        assert len(errors) == 0

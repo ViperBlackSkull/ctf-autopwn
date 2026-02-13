@@ -9,8 +9,10 @@ import pytest
 from pydantic import ValidationError
 
 from pentest_workflow.tool_registry import (
+    InstallResult,
     InstallType,
     MVP_TOOLS,
+    TOOL_ALIASES,
     ToolConfig,
     ToolRegistry,
     get_registry,
@@ -440,3 +442,531 @@ class TestImportFromModule:
         tool = registry.get_tool("nmap")
         assert tool is not None
         assert tool.name == "nmap"
+
+
+class TestIsInstalled:
+    """Tests for the is_installed() method with caching."""
+
+    @pytest.fixture
+    def registry(self):
+        """Create a fresh registry for each test."""
+        return ToolRegistry()
+
+    def test_is_installed_returns_true_for_installed_tool(self, registry):
+        """Test that is_installed returns True for a tool in PATH."""
+        # python is typically installed on most systems
+        result = registry.is_installed("python")
+        assert result is True
+
+    def test_is_installed_returns_false_for_nonexistent_tool(self, registry):
+        """Test that is_installed returns False for a tool not in PATH."""
+        result = registry.is_installed("nonexistent_tool_xyz_12345")
+        assert result is False
+
+    def test_is_installed_caches_results(self, registry):
+        """Test that calling is_installed twice uses the cache."""
+        # Clear any existing cache
+        registry.clear_cache()
+
+        # First call - should populate cache
+        result1 = registry.is_installed("nonexistent_tool_xyz_12345")
+        cached_tools = registry.get_cached_tools()
+
+        # Verify the tool is in the cache
+        assert "nonexistent_tool_xyz_12345" in cached_tools
+        assert cached_tools["nonexistent_tool_xyz_12345"] is False
+
+        # Second call - should use cache
+        result2 = registry.is_installed("nonexistent_tool_xyz_12345")
+        assert result1 == result2
+
+    def test_is_installed_caches_installed_tool(self, registry):
+        """Test that installed tools are cached correctly."""
+        registry.clear_cache()
+
+        # First call for python
+        result1 = registry.is_installed("python")
+        cached_tools = registry.get_cached_tools()
+
+        # Verify the tool is in the cache
+        assert "python" in cached_tools
+        assert cached_tools["python"] is True
+        assert result1 is True
+
+    def test_clear_cache_removes_all_entries(self, registry):
+        """Test that clear_cache removes all cached entries."""
+        # Populate cache with some entries
+        registry.is_installed("python")
+        registry.is_installed("nonexistent_tool_xyz")
+
+        # Verify cache has entries
+        cached = registry.get_cached_tools()
+        assert len(cached) > 0
+
+        # Clear cache
+        registry.clear_cache()
+
+        # Verify cache is empty
+        cached = registry.get_cached_tools()
+        assert len(cached) == 0
+
+    def test_clear_cache_allows_fresh_lookup(self, registry):
+        """Test that after clearing cache, tools are looked up fresh."""
+        # Populate cache
+        registry.is_installed("python")
+
+        # Clear cache
+        registry.clear_cache()
+
+        # Verify cache is empty
+        cached = registry.get_cached_tools()
+        assert len(cached) == 0
+
+        # New lookup should repopulate cache
+        registry.is_installed("python")
+        cached = registry.get_cached_tools()
+        assert "python" in cached
+
+    def test_is_installed_handles_aliases(self, registry):
+        """Test that is_installed handles tool aliases (e.g., python3 -> python)."""
+        registry.clear_cache()
+
+        # Check python3 which is an alias for python
+        result_alias = registry.is_installed("python3")
+        result_canonical = registry.is_installed("python")
+
+        # Both should return the same result
+        assert result_alias == result_canonical
+
+        # Both should be cached
+        cached = registry.get_cached_tools()
+        assert "python3" in cached
+        assert "python" in cached
+
+    def test_is_installed_case_insensitive(self, registry):
+        """Test that is_installed is case insensitive."""
+        registry.clear_cache()
+
+        result1 = registry.is_installed("PYTHON")
+        result2 = registry.is_installed("Python")
+        result3 = registry.is_installed("python")
+
+        # All should return the same result
+        assert result1 == result2 == result3
+
+    def test_is_installed_unregistered_tool(self, registry):
+        """Test is_installed for a tool not in the registry but in PATH."""
+        registry.clear_cache()
+
+        # 'ls' is not in our registry but is typically installed
+        result = registry.is_installed("ls")
+        assert result is True
+
+        # Should be cached
+        cached = registry.get_cached_tools()
+        assert "ls" in cached
+
+    def test_is_installed_registered_tool_not_in_path(self, registry):
+        """Test is_installed for a registered tool that's not in PATH."""
+        registry.clear_cache()
+
+        # kerbrute is in our registry but likely not installed
+        result = registry.is_installed("kerbrute")
+        # Result depends on whether kerbrute is actually installed
+        # Just verify it returns a boolean and is cached
+        assert isinstance(result, bool)
+
+        cached = registry.get_cached_tools()
+        assert "kerbrute" in cached
+
+
+class TestToolAliases:
+    """Tests for tool alias functionality."""
+
+    def test_tool_aliases_exist(self):
+        """Test that TOOL_ALIASES contains expected aliases."""
+        assert "python3" in TOOL_ALIASES
+        assert "python2" in TOOL_ALIASES
+        assert TOOL_ALIASES["python3"] == "python"
+        assert TOOL_ALIASES["python2"] == "python"
+
+    def test_is_installed_uses_aliases(self):
+        """Test that is_installed properly uses tool aliases."""
+        registry = ToolRegistry()
+        registry.clear_cache()
+
+        # python3 should resolve to python via alias
+        result_python3 = registry.is_installed("python3")
+        result_python = registry.is_installed("python")
+
+        # Both should be the same
+        assert result_python3 == result_python
+
+        # Both should be cached with potentially same value
+        cached = registry.get_cached_tools()
+        assert "python3" in cached
+        assert "python" in cached
+        assert cached["python3"] == cached["python"]
+
+
+class TestInstallTool:
+    """Tests for the install_tool() async method."""
+
+    @pytest.fixture
+    def registry(self):
+        """Create a fresh registry for each test."""
+        return ToolRegistry()
+
+    @pytest.mark.asyncio
+    async def test_install_tool_not_found(self, registry):
+        """Test installing a tool that doesn't exist in registry."""
+        result = await registry.install_tool("nonexistent_tool")
+        assert result.success is False
+        assert "not found in registry" in result.error
+        assert result.return_code == -1
+
+    @pytest.mark.asyncio
+    async def test_install_tool_dry_run_apt(self, registry):
+        """Test dry-run mode for apt-based tools."""
+        result = await registry.install_tool("nmap", dry_run=True)
+        assert result.success is True
+        assert "Would execute:" in result.output
+        assert "apt-get" in result.command
+        assert "nmap" in result.command
+        assert "-y" in result.command
+        assert result.return_code == 0
+
+    @pytest.mark.asyncio
+    async def test_install_tool_dry_run_pip(self, registry):
+        """Test dry-run mode for pip-based tools."""
+        result = await registry.install_tool("crackmapexec", dry_run=True)
+        assert result.success is True
+        assert "Would execute:" in result.output
+        assert "pip" in result.command
+        assert "crackmapexec" in result.command
+        assert result.return_code == 0
+
+    @pytest.mark.asyncio
+    async def test_install_tool_dry_run_wget(self, registry):
+        """Test dry-run mode for wget-based tools."""
+        result = await registry.install_tool("kerbrute", dry_run=True)
+        assert result.success is True
+        assert "Would execute:" in result.output
+        assert "wget" in result.command
+        assert result.return_code == 0
+
+    @pytest.mark.asyncio
+    async def test_install_tool_binary_requires_manual_install(self, registry):
+        """Test that binary install type requires manual installation."""
+        # Create a mock tool with BINARY install type
+        from unittest.mock import patch
+
+        mock_tool = ToolConfig(
+            name="test-binary",
+            description="Test binary tool",
+            install_type=InstallType.BINARY,
+            install_args="https://example.com/download",
+            check_command="test-binary --version",
+        )
+
+        with patch.object(registry, "get_tool", return_value=mock_tool):
+            result = await registry.install_tool("test-binary")
+            assert result.success is False
+            assert "requires manual installation" in result.error
+            assert result.return_code == -1
+
+    @pytest.mark.asyncio
+    async def test_install_tool_permission_denied_apt(self, registry):
+        """Test that apt install fails when not running as root."""
+        from unittest.mock import patch
+
+        # Mock os.geteuid to return non-root user (uid != 0)
+        with patch("pentest_workflow.tool_registry.os.geteuid", return_value=1000):
+            result = await registry.install_tool("nmap")
+            assert result.success is False
+            assert "Permission denied" in result.error
+            assert "root privileges" in result.error
+            assert result.return_code == -1
+
+
+class TestInstallToolAsyncExecution:
+    """Tests for async subprocess execution in install_tool()."""
+
+    @pytest.fixture
+    def registry(self):
+        """Create a fresh registry for each test."""
+        return ToolRegistry()
+
+    @pytest.mark.asyncio
+    async def test_install_tool_success_mocked(self, registry):
+        """Test successful installation with mocked subprocess."""
+        from unittest.mock import patch, AsyncMock, MagicMock
+
+        # Create a mock process that returns success
+        mock_process = AsyncMock()
+        mock_process.communicate = AsyncMock(return_value=(b"Installation successful", b""))
+        mock_process.returncode = 0
+
+        # Mock os.geteuid to return root (0)
+        with patch("pentest_workflow.tool_registry.os.geteuid", return_value=0):
+            with patch("asyncio.create_subprocess_exec", return_value=mock_process) as mock_exec:
+                result = await registry.install_tool("nmap")
+
+                # Verify create_subprocess_exec was called with correct args
+                mock_exec.assert_called_once()
+                call_args = mock_exec.call_args
+                assert "apt-get" in call_args[0]
+                assert "install" in call_args[0]
+                assert "-y" in call_args[0]
+                assert "nmap" in call_args[0]
+
+                # Verify result
+                assert result.success is True
+                assert result.return_code == 0
+                assert "Installation successful" in result.output
+                assert result.error == ""
+
+    @pytest.mark.asyncio
+    async def test_install_tool_failure_mocked(self, registry):
+        """Test failed installation with mocked subprocess."""
+        from unittest.mock import patch, AsyncMock
+
+        # Create a mock process that returns failure
+        mock_process = AsyncMock()
+        mock_process.communicate = AsyncMock(return_value=(b"", b"E: Unable to locate package"))
+        mock_process.returncode = 100
+
+        with patch("pentest_workflow.tool_registry.os.geteuid", return_value=0):
+            with patch("asyncio.create_subprocess_exec", return_value=mock_process):
+                result = await registry.install_tool("nmap")
+
+                assert result.success is False
+                assert result.return_code == 100
+                assert "Unable to locate package" in result.error
+
+    @pytest.mark.asyncio
+    async def test_install_tool_handles_file_not_found(self, registry):
+        """Test handling when apt-get command is not found."""
+        from unittest.mock import patch
+
+        with patch("pentest_workflow.tool_registry.os.geteuid", return_value=0):
+            with patch(
+                "asyncio.create_subprocess_exec",
+                side_effect=FileNotFoundError("apt-get not found"),
+            ):
+                result = await registry.install_tool("nmap")
+
+                assert result.success is False
+                assert "Command not found" in result.error
+                assert result.return_code == -1
+
+    @pytest.mark.asyncio
+    async def test_install_tool_handles_permission_error(self, registry):
+        """Test handling of PermissionError during execution."""
+        from unittest.mock import patch
+
+        with patch("pentest_workflow.tool_registry.os.geteuid", return_value=0):
+            with patch(
+                "asyncio.create_subprocess_exec",
+                side_effect=PermissionError("Permission denied"),
+            ):
+                result = await registry.install_tool("nmap")
+
+                assert result.success is False
+                assert "Permission denied" in result.error
+                assert result.return_code == -1
+
+    @pytest.mark.asyncio
+    async def test_install_tool_handles_generic_exception(self, registry):
+        """Test handling of generic exceptions during execution."""
+        from unittest.mock import patch
+
+        with patch("pentest_workflow.tool_registry.os.geteuid", return_value=0):
+            with patch(
+                "asyncio.create_subprocess_exec",
+                side_effect=RuntimeError("Unexpected error"),
+            ):
+                result = await registry.install_tool("nmap")
+
+                assert result.success is False
+                assert "Failed to install" in result.error
+                assert result.return_code == -1
+
+
+class TestInstallResult:
+    """Tests for the InstallResult dataclass."""
+
+    def test_install_result_success(self):
+        """Test creating a successful InstallResult."""
+        result = InstallResult(
+            success=True,
+            output="Installation complete",
+            error="",
+            return_code=0,
+            command="apt-get install -y nmap",
+        )
+        assert result.success is True
+        assert result.output == "Installation complete"
+        assert result.error == ""
+        assert result.return_code == 0
+        assert result.command == "apt-get install -y nmap"
+
+    def test_install_result_failure(self):
+        """Test creating a failed InstallResult."""
+        result = InstallResult(
+            success=False,
+            output="",
+            error="Package not found",
+            return_code=100,
+        )
+        assert result.success is False
+        assert result.error == "Package not found"
+        assert result.return_code == 100
+
+    def test_install_result_bool_conversion(self):
+        """Test that InstallResult can be used in boolean context."""
+        success_result = InstallResult(
+            success=True,
+            output="",
+            error="",
+            return_code=0,
+        )
+        failure_result = InstallResult(
+            success=False,
+            output="",
+            error="Error",
+            return_code=1,
+        )
+
+        assert bool(success_result) is True
+        assert bool(failure_result) is False
+
+        # Test in if statement
+        if success_result:
+            passed = True
+        else:
+            passed = False
+        assert passed is True
+
+    def test_install_result_defaults(self):
+        """Test InstallResult default values."""
+        result = InstallResult(success=True, output="", error="", return_code=0)
+        assert result.command == ""  # default value
+
+
+class TestInstallToolPipExecution:
+    """Tests for pip-based tool installation."""
+
+    @pytest.fixture
+    def registry(self):
+        """Create a fresh registry for each test."""
+        return ToolRegistry()
+
+    @pytest.mark.asyncio
+    async def test_install_tool_pip_success_mocked(self, registry):
+        """Test successful pip installation with mocked subprocess."""
+        from unittest.mock import patch, AsyncMock
+
+        # Create a mock process that returns success
+        mock_process = AsyncMock()
+        mock_process.communicate = AsyncMock(
+            return_value=(b"Successfully installed crackmapexec", b"")
+        )
+        mock_process.returncode = 0
+
+        with patch("asyncio.create_subprocess_exec", return_value=mock_process) as mock_exec:
+            result = await registry.install_tool("crackmapexec")
+
+            # Verify create_subprocess_exec was called with pip command
+            mock_exec.assert_called_once()
+            call_args = mock_exec.call_args[0]
+            assert "pip" in call_args
+            assert "install" in call_args
+            assert "crackmapexec" in call_args
+
+            # Verify result
+            assert result.success is True
+            assert result.return_code == 0
+
+
+class TestInstallToolWgetExecution:
+    """Tests for wget-based tool installation."""
+
+    @pytest.fixture
+    def registry(self):
+        """Create a fresh registry for each test."""
+        return ToolRegistry()
+
+    @pytest.mark.asyncio
+    async def test_install_tool_wget_success_mocked(self, registry):
+        """Test successful wget download with mocked subprocess."""
+        from unittest.mock import patch, AsyncMock
+
+        # Create a mock process that returns success
+        mock_process = AsyncMock()
+        mock_process.communicate = AsyncMock(return_value=(b"Downloaded kerbrute", b""))
+        mock_process.returncode = 0
+
+        with patch("asyncio.create_subprocess_exec", return_value=mock_process) as mock_exec:
+            result = await registry.install_tool("kerbrute")
+
+            # Verify create_subprocess_exec was called with wget command
+            mock_exec.assert_called_once()
+            call_args = mock_exec.call_args[0]
+            assert "wget" in call_args
+            assert "github.com" in " ".join(call_args)
+
+            # Verify result
+            assert result.success is True
+            assert result.return_code == 0
+
+
+class TestInstallToolCacheInvalidation:
+    """Tests for cache invalidation after successful installation."""
+
+    @pytest.fixture
+    def registry(self):
+        """Create a fresh registry for each test."""
+        return ToolRegistry()
+
+    @pytest.mark.asyncio
+    async def test_successful_install_clears_cache(self, registry):
+        """Test that successful installation clears the tool's cache entry."""
+        from unittest.mock import patch, AsyncMock
+
+        # Populate cache with existing entry
+        registry._installation_cache["nmap"] = False
+
+        # Create a mock process that returns success
+        mock_process = AsyncMock()
+        mock_process.communicate = AsyncMock(return_value=(b"Installation successful", b""))
+        mock_process.returncode = 0
+
+        with patch("pentest_workflow.tool_registry.os.geteuid", return_value=0):
+            with patch("asyncio.create_subprocess_exec", return_value=mock_process):
+                result = await registry.install_tool("nmap")
+
+                assert result.success is True
+                # Cache entry should be cleared after successful install
+                assert "nmap" not in registry._installation_cache
+
+    @pytest.mark.asyncio
+    async def test_failed_install_preserves_cache(self, registry):
+        """Test that failed installation doesn't clear cache."""
+        from unittest.mock import patch, AsyncMock
+
+        # Populate cache with existing entry
+        registry._installation_cache["nmap"] = False
+
+        # Create a mock process that returns failure
+        mock_process = AsyncMock()
+        mock_process.communicate = AsyncMock(return_value=(b"", b"Error"))
+        mock_process.returncode = 1
+
+        with patch("pentest_workflow.tool_registry.os.geteuid", return_value=0):
+            with patch("asyncio.create_subprocess_exec", return_value=mock_process):
+                result = await registry.install_tool("nmap")
+
+                assert result.success is False
+                # Cache entry should still exist after failed install
+                assert "nmap" in registry._installation_cache

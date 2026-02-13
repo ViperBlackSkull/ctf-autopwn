@@ -1,0 +1,199 @@
+================================================================================
+Task-008: Tool Installation Logic for APT Packages - Test Results
+================================================================================
+
+Test Execution: /home/viper/Code/your-claude-engineer/generations/pentest-workflow/.venv/bin/python -m pytest tests/test_tool_registry.py -v
+
+================================================================================
+Test Summary
+================================================================================
+
+Platform: linux
+Python: 3.14.2
+pytest: 9.0.2
+pytest-asyncio: 1.3.0
+
+Total Tests: 80
+Passed: 80
+Failed: 0
+Duration: 0.13s
+
+================================================================================
+Full Test Output
+================================================================================
+
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.0.2, pluggy-1.6.0
+rootdir: /home/viper/Code/your-claude-engineer/generations/pentest-workflow
+configfile: pyproject.toml
+plugins: cov-7.0.0, asyncio-1.3.0
+asyncio: mode=Mode.AUTO, debug=False
+collecting ... collected 80 items
+
+tests/test_tool_registry.py::TestInstallType::test_install_type_values PASSED
+tests/test_tool_registry.py::TestInstallType::test_install_type_from_string PASSED
+tests/test_tool_registry.py::TestInstallType::test_install_type_invalid_string PASSED
+tests/test_tool_registry.py::TestToolConfig::test_tool_config_creation_minimal PASSED
+tests/test_tool_registry.py::TestToolConfig::test_tool_config_creation_all_fields PASSED
+tests/test_tool_registry.py::TestToolConfig::test_tool_config_name_normalization PASSED
+tests/test_tool_registry.py::TestToolConfig::test_tool_config_empty_name_validation PASSED
+tests/test_tool_registry.py::TestToolConfig::test_tool_config_whitespace_name_validation PASSED
+tests/test_tool_registry.py::TestToolConfig::test_tool_config_empty_check_command_validation PASSED
+tests/test_tool_registry.py::TestToolConfig::test_tool_config_get_install_command_apt PASSED
+tests/test_tool_registry.py::TestToolConfig::test_tool_config_get_install_command_pip PASSED
+tests/test_tool_registry.py::TestToolConfig::test_tool_config_get_install_command_wget PASSED
+tests/test_tool_registry.py::TestToolConfig::test_tool_config_get_install_command_go PASSED
+tests/test_tool_registry.py::TestToolConfig::test_tool_config_get_install_command_binary PASSED
+tests/test_tool_registry.py::TestMVPTools::test_mvp_tools_count PASSED
+tests/test_tool_registry.py::TestMVPTools::test_mvp_tools_names PASSED
+tests/test_tool_registry.py::TestMVPTools::test_nmap_config PASSED
+tests/test_tool_registry.py::TestMVPTools::test_crackmapexec_config PASSED
+tests/test_tool_registry.py::TestMVPTools::test_whatweb_config PASSED
+tests/test_tool_registry.py::TestMVPTools::test_ffuf_config PASSED
+tests/test_tool_registry.py::TestMVPTools::test_kerbrute_config PASSED
+tests/test_tool_registry.py::TestMVPTools::test_all_mvp_tools_have_required_fields PASSED
+tests/test_tool_registry.py::TestToolRegistry::test_registry_creation PASSED
+tests/test_tool_registry.py::TestToolRegistry::test_registry_has_all_mvp_tools PASSED
+tests/test_tool_registry.py::TestToolRegistry::test_get_tool_by_name PASSED
+tests/test_tool_registry.py::TestToolRegistry::test_get_tool_by_name_case_insensitive PASSED
+tests/test_tool_registry.py::TestToolRegistry::test_get_tool_not_found PASSED
+tests/test_tool_registry.py::TestToolRegistry::test_get_all_tools PASSED
+tests/test_tool_registry.py::TestToolRegistry::test_get_tool_names PASSED
+tests/test_tool_registry.py::TestToolRegistry::test_has_tool PASSED
+tests/test_tool_registry.py::TestToolRegistry::test_has_tool_case_insensitive PASSED
+tests/test_tool_registry.py::TestToolRegistry::test_count PASSED
+tests/test_tool_registry.py::TestToolRegistry::test_iterate_over_tools PASSED
+tests/test_tool_registry.py::TestToolRegistry::test_len PASSED
+tests/test_tool_registry.py::TestToolRegistry::test_contains PASSED
+tests/test_tool_registry.py::TestToolRegistry::test_getitem PASSED
+tests/test_tool_registry.py::TestToolRegistry::test_getitem_not_found PASSED
+tests/test_tool_registry.py::TestToolRegistry::test_tool_configs_are_valid PASSED
+tests/test_tool_registry.py::TestToolRegistry::test_each_tool_has_required_fields PASSED
+tests/test_tool_registry.py::TestGetRegistry::test_get_registry_returns_registry PASSED
+tests/test_tool_registry.py::TestGetRegistry::test_get_registry_returns_same_instance PASSED
+tests/test_tool_registry.py::TestToolRegistryIntegration::test_nmap_install_command PASSED
+tests/test_tool_registry.py::TestToolRegistryIntegration::test_crackmapexec_install_command PASSED
+tests/test_tool_registry.py::TestToolRegistryIntegration::test_kerbrute_install_command PASSED
+tests/test_tool_registry.py::TestToolRegistryIntegration::test_tool_categories PASSED
+tests/test_tool_registry.py::TestToolRegistryIntegration::test_all_tools_have_descriptions PASSED
+tests/test_tool_registry.py::TestImportFromModule::test_import_from_main_module PASSED
+tests/test_tool_registry.py::TestImportFromModule::test_create_registry_from_import PASSED
+tests/test_tool_registry.py::TestImportFromModule::test_get_tool_from_imported_registry PASSED
+tests/test_tool_registry.py::TestIsInstalled::test_is_installed_returns_true_for_installed_tool PASSED
+tests/test_tool_registry.py::TestIsInstalled::test_is_installed_returns_false_for_nonexistent_tool PASSED
+tests/test_tool_registry.py::TestIsInstalled::test_is_installed_caches_results PASSED
+tests/test_tool_registry.py::TestIsInstalled::test_is_installed_caches_installed_tool PASSED
+tests/test_tool_registry.py::TestIsInstalled::test_clear_cache_removes_all_entries PASSED
+tests/test_tool_registry.py::TestIsInstalled::test_clear_cache_allows_fresh_lookup PASSED
+tests/test_tool_registry.py::TestIsInstalled::test_is_installed_handles_aliases PASSED
+tests/test_tool_registry.py::TestIsInstalled::test_is_installed_case_insensitive PASSED
+tests/test_tool_registry.py::TestIsInstalled::test_is_installed_unregistered_tool PASSED
+tests/test_tool_registry.py::TestIsInstalled::test_is_installed_registered_tool_not_in_path PASSED
+tests/test_tool_registry.py::TestToolAliases::test_tool_aliases_exist PASSED
+tests/test_tool_registry.py::TestToolAliases::test_is_installed_uses_aliases PASSED
+tests/test_tool_registry.py::TestInstallTool::test_install_tool_not_found PASSED
+tests/test_tool_registry.py::TestInstallTool::test_install_tool_dry_run_apt PASSED
+tests/test_tool_registry.py::TestInstallTool::test_install_tool_dry_run_pip PASSED
+tests/test_tool_registry.py::TestInstallTool::test_install_tool_dry_run_wget PASSED
+tests/test_tool_registry.py::TestInstallTool::test_install_tool_binary_requires_manual_install PASSED
+tests/test_tool_registry.py::TestInstallTool::test_install_tool_permission_denied_apt PASSED
+tests/test_tool_registry.py::TestInstallToolAsyncExecution::test_install_tool_success_mocked PASSED
+tests/test_tool_registry.py::TestInstallToolAsyncExecution::test_install_tool_failure_mocked PASSED
+tests/test_tool_registry.py::TestInstallToolAsyncExecution::test_install_tool_handles_file_not_found PASSED
+tests/test_tool_registry.py::TestInstallToolAsyncExecution::test_install_tool_handles_permission_error PASSED
+tests/test_tool_registry.py::TestInstallToolAsyncExecution::test_install_tool_handles_generic_exception PASSED
+tests/test_tool_registry.py::TestInstallResult::test_install_result_success PASSED
+tests/test_tool_registry.py::TestInstallResult::test_install_result_failure PASSED
+tests/test_tool_registry.py::TestInstallResult::test_install_result_bool_conversion PASSED
+tests/test_tool_registry.py::TestInstallResult::test_install_result_defaults PASSED
+tests/test_tool_registry.py::TestInstallToolPipExecution::test_install_tool_pip_success_mocked PASSED
+tests/test_tool_registry.py::TestInstallToolWgetExecution::test_install_tool_wget_success_mocked PASSED
+tests/test_tool_registry.py::TestInstallToolCacheInvalidation::test_successful_install_clears_cache PASSED
+tests/test_tool_registry.py::TestInstallToolCacheInvalidation::test_failed_install_preserves_cache PASSED
+
+============================== 80 passed in 0.13s ==============================
+
+================================================================================
+New Tests Added for install_tool() (Task-008)
+================================================================================
+
+TestInstallTool (6 tests):
+  - test_install_tool_not_found: Tool not in registry returns error
+  - test_install_tool_dry_run_apt: Dry-run mode for apt-based tools
+  - test_install_tool_dry_run_pip: Dry-run mode for pip-based tools
+  - test_install_tool_dry_run_wget: Dry-run mode for wget-based tools
+  - test_install_tool_binary_requires_manual_install: Binary type error
+  - test_install_tool_permission_denied_apt: Permission check for apt
+
+TestInstallToolAsyncExecution (5 tests):
+  - test_install_tool_success_mocked: Successful apt install with mocking
+  - test_install_tool_failure_mocked: Failed apt install handling
+  - test_install_tool_handles_file_not_found: FileNotFoundError handling
+  - test_install_tool_handles_permission_error: PermissionError handling
+  - test_install_tool_handles_generic_exception: Generic exception handling
+
+TestInstallResult (4 tests):
+  - test_install_result_success: Create successful result
+  - test_install_result_failure: Create failure result
+  - test_install_result_bool_conversion: Boolean context conversion
+  - test_install_result_defaults: Default values
+
+TestInstallToolPipExecution (1 test):
+  - test_install_tool_pip_success_mocked: Pip installation with mocking
+
+TestInstallToolWgetExecution (1 test):
+  - test_install_tool_wget_success_mocked: Wget download with mocking
+
+TestInstallToolCacheInvalidation (2 tests):
+  - test_successful_install_clears_cache: Cache cleared after success
+  - test_failed_install_preserves_cache: Cache preserved after failure
+
+================================================================================
+Acceptance Criteria Verification
+================================================================================
+
+[OK] install_tool() runs apt install for apt-based tools
+[OK] Uses asyncio.create_subprocess_exec for async execution
+[OK] Handles permission errors (not root)
+[OK] Returns success/failure status
+[OK] Captures installation output
+[OK] Supports dry-run mode for testing
+[OK] All tests use mocking to avoid actual apt installations
+
+================================================================================
+Implementation Details
+================================================================================
+
+The install_tool() method in src/pentest_workflow/tool_registry.py:
+
+1. Uses asyncio.create_subprocess_exec() for async subprocess execution
+2. Checks os.geteuid() != 0 for apt permission handling
+3. Captures stdout/stderr via process.communicate()
+4. Returns InstallResult dataclass with:
+   - success: bool
+   - output: str
+   - error: str
+   - return_code: int
+   - command: str
+5. Supports dry_run=True parameter for testing
+6. Handles FileNotFoundError, PermissionError, and generic exceptions
+7. Clears installation cache on successful install
+
+================================================================================
+Files Changed
+================================================================================
+
+1. src/pentest_workflow/tool_registry.py
+   - Already had install_tool() implementation with all features
+
+2. tests/test_tool_registry.py
+   - Added InstallResult import
+   - Added TestInstallTool class (6 tests)
+   - Added TestInstallToolAsyncExecution class (5 tests)
+   - Added TestInstallResult class (4 tests)
+   - Added TestInstallToolPipExecution class (1 test)
+   - Added TestInstallToolWgetExecution class (1 test)
+   - Added TestInstallToolCacheInvalidation class (2 tests)
+
+3. src/pentest_workflow/__init__.py
+   - Added InstallResult to exports

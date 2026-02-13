@@ -1,0 +1,1952 @@
+{
+  "metadata": {
+    "total_tasks": 87,
+    "feature_count": 11,
+    "project_name": "pentest-workflow"
+  },
+  "tasks": [
+    {
+      "id": "task-001",
+      "title": "Create project directory structure and base Python package",
+      "feature": "Project Setup",
+      "dependencies": [],
+      "description": "Create the base Python package structure with proper directories for src, tests, configs, and documentation",
+      "acceptance_criteria": [
+        "src/pentest_workflow/ directory exists with __init__.py",
+        "tests/ directory exists with __init__.py",
+        "docs/ directory exists",
+        "pyproject.toml or setup.py exists with project metadata",
+        "README.md exists with basic project information"
+      ],
+      "test_steps": [
+        "Navigate to project directory",
+        "Verify src/pentest_workflow/__init__.py exists",
+        "Verify tests/__init__.py exists",
+        "Run 'python -c import pentest_workflow' to verify package structure",
+        "Check that pyproject.toml contains project name, version, and dependencies"
+      ]
+    },
+    {
+      "id": "task-002",
+      "title": "Create core data models (pydantic models)",
+      "feature": "Data Models",
+      "dependencies": ["task-001"],
+      "description": "Create Pydantic models for Engagement, Finding, Task, ToolResult, and LearnedRule with proper validation",
+      "acceptance_criteria": [
+        "Engagement model with all fields from spec (id, name, scope, state, hosts_discovered, findings, timestamps)",
+        "Finding model with all fields (id, title, severity, confidence, status, affected_hosts, evidence, validation)",
+        "Task model with id, type, status, tool, command, evidence_path",
+        "ToolResult model with tool, command, exit_code, stdout, stderr, timestamp, evidence_path",
+        "LearnedRule model with id, pattern, created_at, trigger, action, reason, times_applied, times_correct"
+      ],
+      "test_steps": [
+        "Import each model from pentest_workflow.models",
+        "Create an Engagement instance and verify all fields are accepted",
+        "Create a Finding instance and verify validation works",
+        "Test that invalid data raises ValidationError",
+        "Run 'pytest tests/test_models.py -v'"
+      ]
+    },
+    {
+      "id": "task-003",
+      "title": "Create EngagementContext dataclass for state management",
+      "feature": "Data Models",
+      "dependencies": ["task-002"],
+      "description": "Create a dataclass for managing the engagement context including phase tracking, progress, and discovered hosts",
+      "acceptance_criteria": [
+        "EngagementContext class exists with phase, current_task, progress fields",
+        "Methods for updating state (advance_phase, update_progress)",
+        "Methods for adding/removing discovered hosts",
+        "Methods for adding findings",
+        "Thread-safe operations for async context"
+      ],
+      "test_steps": [
+        "Import EngagementContext from pentest_workflow.context",
+        "Create context instance and verify initial state",
+        "Test advance_phase() method transitions phases correctly",
+        "Test update_progress() method updates progress string",
+        "Test add_host() and add_finding() methods"
+      ]
+    },
+    {
+      "id": "task-004",
+      "title": "Create JSON storage backend for engagement context",
+      "feature": "Storage",
+      "dependencies": ["task-003"],
+      "description": "Implement JSON file storage for .engagement_context.json with load/save operations",
+      "acceptance_criteria": [
+        "EngagementStore class with load(engagement_path) and save(context) methods",
+        "Creates .engagement_context.json file in engagement directory",
+        "Loads context from existing JSON file",
+        "Handles file not found errors gracefully",
+        "Validates JSON schema on load"
+      ],
+      "test_steps": [
+        "Create test engagement directory",
+        "Create EngagementContext and save it",
+        "Verify .engagement_context.json exists with valid JSON",
+        "Load context from file and verify data integrity",
+        "Test loading non-existent file returns None or empty context"
+      ]
+    },
+    {
+      "id": "task-005",
+      "title": "Create JSON storage for learned rules in user home directory",
+      "feature": "Storage",
+      "dependencies": ["task-002"],
+      "description": "Implement JSON file storage for ~/.pentest-workflow/learned.json with CRUD operations",
+      "acceptance_criteria": [
+        "LearningStore class with add_rule(), get_rules(), delete_rule() methods",
+        "Creates ~/.pentest-workflow/ directory if not exists",
+        "Stores rules in learned.json file",
+        "Loads rules on initialization",
+        "Supports querying rules by pattern"
+      ],
+      "test_steps": [
+        "Import LearningStore from pentest_workflow.learning",
+        "Create LearningStore instance",
+        "Add a test rule and verify it's saved",
+        "Load rules and verify test rule exists",
+        "Test delete_rule() removes rule from storage"
+      ]
+    },
+    {
+      "id": "task-006",
+      "title": "Create tool registry with 5 MVP tools configuration",
+      "feature": "Tool Registry",
+      "dependencies": ["task-001"],
+      "description": "Create a tool registry defining nmap, crackmapexec, ffuf, whatweb, kerbrute with their install commands and check methods",
+      "acceptance_criteria": [
+        "ToolRegistry class with tools dictionary",
+        "Each tool has: name, check_command, install_commands (apt/pip/wget),
+        "is_installed(tool_name) method checks if tool is available",
+        "install_tool(tool_name) method executes installation",
+        "get_tool(tool_name) returns tool configuration"
+      ],
+      "test_steps": [
+        "Import ToolRegistry from pentest_workflow.tools",
+        "Create registry instance",
+        "Check all 5 tools are registered",
+        "Test is_installed() for a tool that exists (e.g., nmap)",
+        "Test get_tool() returns correct configuration"
+      ]
+    },
+    {
+      "id": "task-007",
+      "title": "Implement tool availability checking with shlex.which",
+      "feature": "Tool Registry",
+      "dependencies": ["task-006"],
+      "description": "Implement the is_installed() method using shlex.which or shutil.which to check tool availability",
+      "acceptance_criteria": [
+        "is_installed() returns True for tools in PATH",
+        "is_installed() returns False for tools not in PATH",
+        "Method handles tool aliases (e.g., python3 vs python)",
+        "Caches results for performance"
+      ],
+      "test_steps": [
+        "Test is_installed('nmap') returns True when nmap is installed",
+        "Test is_installed('nonexistent_tool_xyz') returns False",
+        "Test that calling is_installed twice uses cache",
+        "Verify cache can be cleared if needed"
+      ]
+    },
+    {
+      "id": "task-008",
+      "title": "Implement tool installation logic for apt packages",
+      "feature": "Tool Registry",
+      "dependencies": ["task-007"],
+      "description": "Implement apt package installation with subprocess execution and error handling",
+      "acceptance_criteria": [
+        "install_tool() runs apt install for apt-based tools",
+        "Uses asyncio.create_subprocess_exec for async execution",
+        "Handles permission errors (not root)",
+        "Returns success/failure status",
+        "Captures installation output"
+      ],
+      "test_steps": [
+        "Create a mock tool that uses apt",
+        "Test install_tool() with dry-run mode",
+        "Verify correct command would be executed",
+        "Test error handling when apt fails",
+        "Test handling when not running as root"
+      ]
+    },
+    {
+      "id": "task-009",
+      "title": "Implement tool installation logic for pip packages",
+      "feature": "Tool Registry",
+      "dependencies": ["task-007"],
+      "description": "Implement pip package installation for Python-based tools",
+      "acceptance_criteria": [
+        "install_tool() runs pip install for pip-based tools",
+        "Uses pip3 or python -m pip",
+        "Handles installation failures",
+        "Returns success/failure status",
+        "Captures output for logging"
+      ],
+      "test_steps": [
+        "Create a mock tool that uses pip",
+        "Test install_tool() with dry-run mode",
+        "Verify correct pip command would be executed",
+        "Test error handling when pip fails",
+        "Test handling of package not found"
+      ]
+    },
+    {
+      "id": "task-010",
+      "title": "Implement tool installation logic for wget/download",
+      "feature": "Tool Registry",
+      "dependencies": ["task-007"],
+      "description": "Implement wget-based tool installation for tools that need to be downloaded",
+      "acceptance_criteria": [
+        "install_tool() downloads via wget for wget-based tools",
+        "Downloads to /usr/local/bin or appropriate location",
+        "Sets executable permissions on downloaded binary",
+        "Handles download failures",
+        "Returns success/failure status"
+      ],
+      "test_steps": [
+        "Create a mock tool that uses wget",
+        "Test install_tool() with dry-run mode",
+        "Verify correct wget command would be executed",
+        "Test handling of download failure",
+        "Test permission setting logic"
+      ]
+    },
+    {
+      "id": "task-011",
+      "title": "Create async tool runner with subprocess execution",
+      "feature": "Tool Runner",
+      "dependencies": ["task-001"],
+      "description": "Create the run_tool() async function that executes tools using asyncio subprocess and captures output",
+      "acceptance_criteria": [
+        "run_tool(tool_name, args) async function exists",
+        "Uses asyncio.create_subprocess_exec",
+        "Captures stdout and stderr via PIPE",
+        "Returns ToolResult with all fields populated",
+        "Default timeout of 300 seconds (5 minutes)"
+      ],
+      "test_steps": [
+        "Import run_tool from pentest_workflow.tool_runner",
+        "Run a simple command: run_tool('echo', ['test'])",
+        "Verify ToolResult has exit_code=0, stdout='test'",
+        "Test with a command that has stderr output",
+        "Verify timeout works with --timeout parameter"
+      ]
+    },
+    {
+      "id": "task-012",
+      "title": "Add timeout handling to tool runner",
+      "feature": "Tool Runner",
+      "dependencies": ["task-011"],
+      "description": "Implement timeout handling using asyncio.wait_for with ToolTimeoutError exception",
+      "acceptance_criteria": [
+        "run_tool() accepts timeout parameter",
+        "Uses asyncio.wait_for for timeout",
+        "Raises ToolTimeoutError on timeout",
+        "Process is killed when timeout occurs",
+        "Timeout is configurable per tool"
+      ],
+      "test_steps": [
+        "Run a long-running command with short timeout",
+        "Verify ToolTimeoutError is raised",
+        "Verify process was killed",
+        "Test that normal completion doesn't raise timeout error",
+        "Test tool-specific timeout configuration"
+      ]
+    },
+    {
+      "id": "task-013",
+      "title": "Add tool not found error handling",
+      "feature": "Tool Runner",
+      "dependencies": ["task-011"],
+      "description": "Add FileNotFoundError handling and raise ToolNotInstalledError when tool is not in PATH",
+      "acceptance_criteria": [
+        "Catches FileNotFoundError when tool not found",
+        "Raises ToolNotInstalledError with helpful message",
+        "Error includes tool name and install suggestion",
+        "Error is distinct from other execution errors"
+      ],
+      "test_steps": [
+        "Attempt to run a nonexistent tool",
+        "Verify ToolNotInstalledError is raised",
+        "Verify error message includes tool name",
+        "Verify error suggests installation method",
+        "Test that existing tools don't raise this error"
+      ]
+    },
+    {
+      "id": "task-014",
+      "title": "Implement evidence directory creation and file storage",
+      "feature": "Evidence Capture",
+      "dependencies": ["task-011"],
+      "description": "Create evidence/{task_id} directories and store command output with SHA256 calculation",
+      "acceptance_criteria": [
+        "EvidenceManager class with create_task_dir(task_id) method",
+        "Creates evidence/{task_id}/ directory structure",
+        "save_output(task_id, result) saves stdout/stderr to files",
+        "calculate_sha256(content) function for file hashing",
+        "Stores metadata in evidence/{task_id}/metadata.json"
+      ],
+      "test_steps": [
+        "Create EvidenceManager instance",
+        "Call create_task_dir('TASK-001')",
+        "Verify evidence/TASK-001/ directory exists",
+        "Save a ToolResult and verify output.txt exists",
+        "Verify metadata.json contains command, exit_code, sha256"
+      ]
+    },
+    {
+      "id": "task-015",
+      "title": "Add SHA256 hash calculation for evidence files",
+      "feature": "Evidence Capture",
+      "dependencies": ["task-014"],
+      "description": "Implement SHA256 hash calculation for all evidence output files",
+      "acceptance_criteria": [
+        "calculate_sha256() function using hashlib",
+        "Returns hex digest of file contents",
+        "Hash is stored in metadata.json",
+        "Hash can be used to verify file integrity"
+      ],
+      "test_steps": [
+        "Create a test file with known content",
+        "Calculate SHA256 hash",
+        "Verify hash matches expected value",
+        "Modify file and verify hash changes",
+        "Test hash verification function"
+      ]
+    },
+    {
+      "id": "task-016",
+      "title": "Create Click CLI base structure",
+      "feature": "CLI",
+      "dependencies": ["task-001"],
+      "description": "Create the base Click CLI application with main group and help text",
+      "acceptance_criteria": [
+        "cli.py with @click.group() decorator",
+        "Main command group 'pentest-workflow'",
+        "Version option (-v, --version)",
+        "Help text displays all available commands",
+        "Commands: init, run, status, report, task"
+      ],
+      "test_steps": [
+        "Run 'pentest-workflow --help'",
+        "Verify all commands are listed",
+        "Run 'pentest-workflow --version'",
+        "Verify version is displayed",
+        "Test help for each subcommand"
+      ]
+    },
+    {
+      "id": "task-017",
+      "title": "Implement init command with network and name options",
+      "feature": "CLI",
+      "dependencies": ["task-016", "task-004"],
+      "description": "Create the init command that initializes a new engagement with network scope and name",
+      "acceptance_criteria": [
+        "init command with --network and --name options",
+        "Validates network CIDR notation",
+        "Creates engagement directory: eng-{timestamp}/",
+        "Initializes .engagement_context.json",
+        "Returns confirmation message with engagement path"
+      ],
+      "test_steps": [
+        "Run 'pentest-workflow init --network 192.168.1.0/24 --name Test'",
+        "Verify eng-* directory was created",
+        "Verify .engagement_context.json exists",
+        "Check that network and name are stored correctly",
+        "Test invalid network CIDR is rejected"
+      ]
+    },
+    {
+      "id": "task-018",
+      "title": "Add tool checking to init command",
+      "feature": "CLI",
+      "dependencies": ["task-017", "task-006"],
+      "description": "Make init command check for required tools and offer to install missing ones",
+      "acceptance_criteria": [
+        "init checks for all 5 MVP tools",
+        "Shows [+] for installed tools",
+        "Shows installing message for missing tools",
+        "Offers to install missing tools via prompt",
+        "Shows final tool status after installation attempts"
+      ],
+      "test_steps": [
+        "Run init on a system without all tools",
+        "Verify missing tools are detected",
+        "Test prompt for installation",
+        "Verify installation status messages",
+        "Verify init completes even if tools can't be installed"
+      ]
+    },
+    {
+      "id": "task-019",
+      "title": "Implement status command for engagement state",
+      "feature": "CLI",
+      "dependencies": ["task-016"],
+      "description": "Create status command that shows current engagement state, progress, and findings",
+      "acceptance_criteria": [
+        "status command with optional --engagement-path option",
+        "Loads .engagement_context.json",
+        "Displays engagement name and scope",
+        "Shows current phase and progress",
+        "Lists findings count by status",
+        "Shows last update timestamp"
+      ],
+      "test_steps": [
+        "Initialize an engagement",
+        "Run 'pentest-workflow status'",
+        "Verify engagement info is displayed",
+        "Run some tasks and verify status updates",
+        "Test with --engagement-path pointing to different engagement"
+      ]
+    },
+    {
+      "id": "task-020",
+      "title": "Implement report command for markdown generation",
+      "feature": "CLI",
+      "dependencies": ["task-016", "task-082"],
+      "description": "Create report command that generates markdown report from engagement data",
+      "acceptance_criteria": [
+        "report command with --engagement-path option",
+        "Loads engagement context and findings",
+        "Generates report.md file",
+        "Shows counts of confirmed/rejected findings",
+        "Shows evidence file count"
+      ],
+      "test_steps": [
+        "Complete an engagement with some findings",
+        "Run 'pentest-workflow report'",
+        "Verify report.md is created",
+        "Verify report contains engagement metadata",
+        "Verify report includes findings with evidence"
+      ]
+    },
+    {
+      "id": "task-021",
+      "title": "Implement task command for single task execution",
+      "feature": "CLI",
+      "dependencies": ["task-016", "task-037"],
+      "description": "Create task command that accepts a task description and executes it",
+      "acceptance_criteria": [
+        "task command with TASK_DESCRIPTION argument",
+        "Parses task and selects appropriate tool",
+        "Executes tool and captures output",
+        "Displays results",
+        "Saves evidence"
+      ],
+      "test_steps": [
+        "Run 'pentest-workflow task \"Scan network for SMB vulnerabilities\"",
+        "Verify tool is selected",
+        "Verify command is executed",
+        "Verify results are displayed",
+        "Verify evidence is saved"
+      ]
+    },
+    {
+      "id": "task-022",
+      "title": "Create orchestrator state machine for task execution",
+      "feature": "Orchestrator",
+      "dependencies": ["task-004", "task-011"],
+      "description": "Implement the orchestrator async state machine that manages task queue and execution state",
+      "acceptance_criteria": [
+        "Orchestrator class with async run() method",
+        "Manages task queue with dependencies",
+        "Tracks execution state (pending, running, completed, failed)",
+        "Updates engagement context after each task",
+        "Handles task failures gracefully"
+      ],
+      "test_steps": [
+        "Create Orchestrator instance",
+        "Add tasks with dependencies",
+        "Run orchestrator and verify tasks execute in order",
+        "Verify context is updated after each task",
+        "Test failure handling with a failing task"
+      ]
+    },
+    {
+      "id": "task-023",
+      "title": "Add phase-based task organization to orchestrator",
+      "feature": "Orchestrator",
+      "dependencies": ["task-022"],
+      "description": "Organize tasks into phases (enum_uncredentialed) for sequential execution",
+      "acceptance_criteria": [
+        "Tasks are grouped by phase",
+        "Phase transition only after all tasks in phase complete",
+        "Cannot start new phase if current phase has failures",
+        "Phase progress is tracked in context",
+        "Supports single phase for MVP (enum_uncredentialed)"
+      ],
+      "test_steps": [
+        "Create tasks in enum_uncredentialed phase",
+        "Run orchestrator",
+        "Verify all tasks execute before phase completes",
+        "Test that failure in phase stops execution",
+        "Verify phase is updated in context"
+      ]
+    },
+    {
+      "id": "task-024",
+      "title": "Implement run command for full engagement execution",
+      "feature": "CLI",
+      "dependencies": ["task-017", "task-022"],
+      "description": "Create run command that starts the orchestrator for full engagement",
+      "acceptance_criteria": [
+        "run command with --engagement-path option",
+        "Loads engagement context",
+        "Starts orchestrator in async mode",
+        "Shows progress as tasks complete",
+        "Saves context after each task",
+        "Returns summary on completion"
+      ],
+      "test_steps": [
+        "Initialize an engagement",
+        "Run 'pentest-workflow run'",
+        "Verify tasks are executed",
+        "Verify progress is displayed",
+        "Verify context is updated",
+        "Check final summary"
+      ]
+    },
+    {
+      "id": "task-025",
+      "title": "Create network discovery task using nmap",
+      "feature": "Network Discovery",
+      "dependencies": ["task-011", "task-014"],
+      "description": "Implement network discovery using nmap -sn for host discovery",
+      "acceptance_criteria": [
+        "NetworkDiscoveryTask class",
+        "Generates nmap -sn {network} command",
+        "Parses nmap output for alive hosts",
+        "Extracts IP addresses from output",
+        "Adds discovered hosts to engagement context"
+      ],
+      "test_steps": [
+        "Create NetworkDiscoveryTask for 192.168.1.0/24",
+        "Execute task and verify nmap command",
+        "Verify hosts are parsed from output",
+        "Verify hosts are added to context",
+        "Test with /32 single host"
+      ]
+    },
+    {
+      "id": "task-026",
+      "title": "Create port scan task using nmap",
+      "feature": "Network Discovery",
+      "dependencies": ["task-025"],
+      "description": "Implement port scanning using nmap to discover open ports on hosts",
+      "acceptance_criteria": [
+        "PortScanTask class with host/target parameter",
+        "Generates nmap command for top ports",
+        "Parses open ports from output",
+        "Stores port information with service detection",
+        "Updates context with discovered services"
+      ],
+      "test_steps": [
+        "Create PortScanTask for a target host",
+        "Execute task and verify command",
+        "Verify ports are parsed correctly",
+        "Verify service detection works",
+        "Test with host that has no open ports"
+      ]
+    },
+    {
+      "id": "task-027",
+      "title": "Create SMB enumeration task using crackmapexec",
+      "feature": "SMB Enumeration",
+      "dependencies": ["task-011", "task-014"],
+      "description": "Implement SMB enumeration using crackmapexec for network-wide SMB scanning",
+      "acceptance_criteria": [
+        "SMBEnumTask class with network parameter",
+        "Generates crackmapexec smb {network} command",
+        "Parses SMB signing status from output",
+        "Parses null session availability",
+        "Creates findings for vulnerabilities found"
+      ],
+      "test_steps": [
+        "Create SMBEnumTask for network",
+        "Execute task and verify command",
+        "Verify SMB signing is detected",
+        "Verify null sessions are detected",
+        "Test with network that has no SMB"
+      ]
+    },
+    {
+      "id": "task-028",
+      "title": "Add SMB signing detection findings to parser",
+      "feature": "SMB Enumeration",
+      "dependencies": ["task-027"],
+      "description": "Parse SMB signing disabled status from crackmapexec output and create findings",
+      "acceptance_criteria": [
+        "Parses 'signing: disabled' or 'not required' from output",
+        "Creates Finding with title 'SMB Signing Disabled'",
+        "Sets severity to Medium",
+        "Sets confidence based on output clarity",
+        "Adds affected hosts to finding"
+      ],
+      "test_steps": [
+        "Run SMBEnumTask against a target",
+        "Verify finding is created for signing disabled",
+        "Verify finding has correct severity",
+        "Verify affected hosts are listed",
+        "Test with a target where signing is enabled"
+      ]
+    },
+    {
+      "id": "task-029",
+      "title": "Add null session detection findings to parser",
+      "feature": "SMB Enumeration",
+      "dependencies": ["task-027"],
+      "description": "Parse null session availability from crackmapexec output and create findings",
+      "acceptance_criteria": [
+        "Parses null session availability from output",
+        "Creates Finding with title 'Null Session Available'",
+        "Sets severity to Medium",
+        "Sets confidence appropriately",
+        "Includes evidence output in finding"
+      ],
+      "test_steps": [
+        "Run SMBEnumTask against a target with null sessions",
+        "Verify finding is created",
+        "Verify severity is Medium",
+        "Verify evidence is captured",
+        "Test with target that doesn't allow null sessions"
+      ]
+    },
+    {
+      "id": "task-030",
+      "title": "Create web enumeration task using whatweb",
+      "feature": "Web Enumeration",
+      "dependencies": ["task-011", "task-014"],
+      "description": "Implement web technology detection using whatweb",
+      "acceptance_criteria": [
+        "WebEnumTask class with host parameter",
+        "Generates whatweb {host} command",
+        "Parses detected technologies from output",
+        "Stores technology stack information",
+        "Creates findings for interesting technologies"
+      ],
+      "test_steps": [
+        "Create WebEnumTask for a web host",
+        "Execute task and verify command",
+        "Verify technologies are parsed",
+        "Verify tech stack is stored",
+        "Test with non-web host"
+      ]
+    },
+    {
+      "id": "task-031",
+      "title": "Create directory fuzzing task using ffuf",
+      "feature": "Web Enumeration",
+      "dependencies": ["task-011", "task-014"],
+      "description": "Implement directory/path fuzzing using ffuf with common wordlist",
+      "acceptance_criteria": [
+        "DirFuzzTask class with host and wordlist parameters",
+        "Generates ffuf command with proper options",
+        "Parses discovered paths from output",
+        "Status codes are tracked (200, 301, 403, etc.)",
+        "Creates findings for interesting discoveries"
+      ],
+      "test_steps": [
+        "Create DirFuzzTask for a web host",
+        "Execute task and verify ffuf runs",
+        "Verify discovered paths are parsed",
+        "Verify status codes are tracked",
+        "Test with a host that returns no results"
+      ]
+    },
+    {
+      "id": "task-032",
+      "title": "Create Kerberos user enumeration task using kerbrute",
+      "feature": "Kerberos Enumeration",
+      "dependencies": ["task-011", "task-014"],
+      "description": "Implement Kerberos user enumeration using kerbrute",
+      "acceptance_criteria": [
+        "KerberosEnumTask class with domain and wordlist parameters",
+        "Generates kerbrute userenum command",
+        "Parses valid usernames from output",
+        "Stores discovered usernames",
+        "Creates finding if users are discovered"
+      ],
+      "test_steps": [
+        "Create KerberosEnumTask for a domain",
+        "Execute task and verify command",
+        "Verify usernames are parsed",
+        "Verify usernames are stored",
+        "Test with a domain that has no Kerberos"
+      ]
+    },
+    {
+      "id": "task-033",
+      "title": "Implement finding parser base class",
+      "feature": "Finding Parser",
+      "dependencies": ["task-002"],
+      "description": "Create base FindingParser class with interface for tool-specific parsers",
+      "acceptance_criteria": [
+        "FindingParser base class exists",
+        "Defines parse(output: str) -> list[Finding] method",
+        "Defines can_parse(tool_name: str) class method",
+        "Provides common parsing utilities",
+        "Handles parser errors gracefully"
+      ],
+      "test_steps": [
+        "Import FindingParser from pentest_workflow.parsers",
+        "Create a test parser subclass",
+        "Test parse() method interface",
+        "Test can_parse() method",
+        "Verify error handling in base class"
+      ]
+    },
+    {
+      "id": "task-034",
+      "title": "Create nmap output parser",
+      "feature": "Finding Parser",
+      "dependencies": ["task-033"],
+      "description": "Implement parser for nmap output (normal and grepable formats)",
+      "acceptance_criteria": [
+        "NmapParser extends FindingParser",
+        "Parses host discovery output",
+        "Parses port scan output with service detection",
+        "Parses OS detection output",
+        "Extracts relevant findings (open ports, services, OS)"
+      ],
+      "test_steps": [
+        "Create NmapParser instance",
+        "Parse nmap ping sweep output",
+        "Verify hosts are extracted",
+        "Parse nmap port scan output",
+        "Verify ports and services are extracted",
+        "Test with invalid output"
+      ]
+    },
+    {
+      "id": "task-035",
+      "title": "Create crackmapexec output parser",
+      "feature": "Finding Parser",
+      "dependencies": ["task-033"],
+      "description": "Implement parser for crackmapexec output",
+      "acceptance_criteria": [
+        "CrackmapexecParser extends FindingParser",
+        "Parses SMB signing status",
+        "Parses null session results",
+        "Parses authentication results",
+        "Extracts host information"
+      ],
+      "test_steps": [
+        "Create CrackmapexecParser instance",
+        "Parse SMB enumeration output",
+        "Verify signing status is extracted",
+        "Verify null session detection works",
+        "Test with output that has no findings"
+      ]
+    },
+    {
+      "id": "task-036",
+      "title": "Create ffuf output parser",
+      "feature": "Finding Parser",
+      "dependencies": ["task-033"],
+      "description": "Implement parser for ffuf directory fuzzing output",
+      "acceptance_criteria": [
+        "FfufParser extends FindingParser",
+        "Parses JSON output from ffuf",
+        "Extracts discovered paths",
+        "Tracks status codes",
+        "Filters results by status code"
+      ],
+      "test_steps": [
+        "Create FfufParser instance",
+        "Parse ffuf JSON output",
+        "Verify paths are extracted",
+        "Verify status codes are tracked",
+        "Test filtering by status code"
+      ]
+    },
+    {
+      "id": "task-037",
+      "title": "Implement autonomous tool selection logic",
+      "feature": "Tool Selection",
+      "dependencies": ["task-006", "task-033"],
+      "description": "Implement tool selection based on task type and available tools",
+      "acceptance_criteria": [
+        "ToolSelector class with select_tool(task_type, context) method",
+        "Maps task types to appropriate tools",
+        "Checks tool availability before selecting",
+        "Provides fallback tools if primary not available",
+        "Returns tool configuration and command args"
+      ],
+      "test_steps": [
+        "Create ToolSelector instance",
+        "Request tool for 'smb_enum' task",
+        "Verify crackmapexec is selected",
+        "Request tool for 'web_enum' task",
+        "Verify whatweb/ffuf is selected",
+        "Test fallback behavior when primary unavailable"
+      ]
+    },
+    {
+      "id": "task-038",
+      "title": "Add task type to tool mappings for all 5 tools",
+      "feature": "Tool Selection",
+      "dependencies": ["task-037"],
+      "description": "Create mappings for network_discovery, port_scan, smb_enum, web_enum, dir_fuzz, kerberos_enum",
+      "acceptance_criteria": [
+        "network_discovery -> nmap",
+        "port_scan -> nmap",
+        "smb_enum -> crackmapexec",
+        "web_enum -> whatweb",
+        "dir_fuzz -> ffuf",
+        "kerberos_enum -> kerbrute",
+        "Each mapping includes command template"
+      ],
+      "test_steps": [
+        "Test all task type mappings",
+        "Verify each returns correct tool",
+        "Verify command templates are correct",
+        "Test invalid task type raises error",
+        "Test task with no available tool"
+      ]
+    },
+    {
+      "id": "task-039",
+      "title": "Create finding validator with re-run validation",
+      "feature": "Validation",
+      "dependencies": ["task-011", "task-002"],
+      "description": "Implement finding validation by re-running the detection command",
+      "acceptance_criteria": [
+        "FindingValidator class with validate(finding) method",
+        "Re-runs the detection command from finding.evidence",
+        "Compares new output with original output",
+        "Sets validation result in finding",
+        "Returns confidence score"
+      ],
+      "test_steps": [
+        "Create FindingValidator instance",
+        "Create a test finding",
+        "Validate the finding",
+        "Verify command is re-run",
+        "Verify validation result is set",
+        "Test with non-reproducible finding"
+      ]
+    },
+    {
+      "id": "task-040",
+      "title": "Add confidence scoring to validation",
+      "feature": "Validation",
+      "dependencies": ["task-039"],
+      "description": "Implement confidence scoring based on output similarity and reproducibility",
+      "acceptance_criteria": [
+        "Confidence score 0.0 to 1.0",
+        "Exact match = 1.0 confidence",
+        "Partial match reduces confidence",
+        "Failure to reproduce = 0.0 confidence",
+        "Stores confidence in finding"
+      ],
+      "test_steps": [
+        "Validate finding with exact output match",
+        "Verify confidence = 1.0",
+        "Validate with partial output match",
+        "Verify confidence < 1.0",
+        "Test with no output match",
+        "Verify confidence = 0.0"
+      ]
+    },
+    {
+      "id": "task-041",
+      "title": "Add human review prompt for low confidence findings",
+      "feature": "Validation",
+      "dependencies": ["task-040"],
+      "description": "Implement prompt for human review when confidence < 50%",
+      "acceptance_criteria": [
+        "Confidence threshold configurable (default 0.5)",
+        "When confidence < threshold, prompt human",
+        "Prompt shows finding details and evidence",
+        "Accepts confirm/reject/modify/skip responses",
+        "Updates finding status based on response"
+      ],
+      "test_steps": [
+        "Create finding with 0.3 confidence",
+        "Trigger validation",
+        "Verify prompt is shown",
+        "Test confirm response",
+        "Test reject response",
+        "Test modify response",
+        "Test skip response"
+      ]
+    },
+    {
+      "id": "task-042",
+      "title": "Create learning rule storage from rejection",
+      "feature": "Learning",
+      "dependencies": ["task-005"],
+      "description": "Implement storing learned rules when findings are rejected",
+      "acceptance_criteria": [
+        "learn_from_rejection(finding, reason) method",
+        "Extracts pattern from finding",
+        "Stores rule in ~/.pentest-workflow/learned.json",
+        "Rule includes finding_type, host_pattern, action, reason",
+        "Increments times_applied counter"
+      ],
+      "test_steps": [
+        "Reject a finding with reason",
+        "Verify rule is created",
+        "Verify rule is stored",
+        "Load rules and verify content",
+        "Verify times_applied = 0 initially"
+      ]
+    },
+    {
+      "id": "task-043",
+      "title": "Implement pattern matching for learned rules",
+      "feature": "Learning",
+      "dependencies": ["task-042"],
+      "description": "Implement pattern matching to check if new findings match learned rules",
+      "acceptance_criteria": [
+        "should_skip(finding) method checks against rules",
+        "Matches by finding_type",
+        "Matches by host_pattern (wildcards)",
+        "Asks for confirmation before applying rule",
+        "Increments times_applied when rule is used"
+      ],
+      "test_steps": [
+        "Create a learned rule",
+        "Create a matching new finding",
+        "Verify should_skip returns True",
+        "Verify confirmation prompt appears",
+        "Confirm rule application",
+        "Verify times_applied incremented",
+        "Test with non-matching finding"
+      ]
+    },
+    {
+      "id": "task-044",
+      "title": "Add rule confirmation prompt on match",
+      "feature": "Learning",
+      "dependencies": ["task-043"],
+      "description": "Add prompt asking if user wants to apply learned rule when pattern matches",
+      "acceptance_criteria": [
+        "Prompt shows rule details (pattern, reason)",
+        "Accepts yes/no response",
+        "Yes applies rule and skips finding",
+        "No continues with normal validation",
+        "Option to delete bad rule"
+      ],
+      "test_steps": [
+        "Trigger a rule match",
+        "Verify prompt shows rule details",
+        "Test yes response",
+        "Verify finding is skipped",
+        "Test no response",
+        "Verify normal validation proceeds",
+        "Test delete option"
+      ]
+    },
+    {
+      "id": "task-045",
+      "title": "Create rule management commands (list, delete, show)",
+      "feature": "Learning",
+      "dependencies": ["task-042"],
+      "description": "Add CLI commands for managing learned rules",
+      "acceptance_criteria": [
+        "rules list command shows all rules",
+        "rules delete <rule_id> command removes rule",
+        "rules show <rule_id> command shows rule details",
+        "rules clear command removes all rules",
+        "rules export/import for backup"
+      ],
+      "test_steps": [
+        "Create some test rules",
+        "Run 'pentest-workflow rules list'",
+        "Verify all rules are shown",
+        "Run 'pentest-workflow rules show <id>'",
+        "Verify details are shown",
+        "Test delete command",
+        "Test clear command"
+      ]
+    },
+    {
+      "id": "task-046",
+      "title": "Create unit tests for tool runner",
+      "feature": "Testing",
+      "dependencies": ["task-013"],
+      "description": "Write unit tests for the tool runner module",
+      "acceptance_criteria": [
+        "test_run_tool_success() tests successful execution",
+        "test_run_tool_timeout() tests timeout handling",
+        "test_run_tool_not_installed() tests missing tool error",
+        "test_run_tool_with_stderr() tests stderr capture",
+        "All tests pass"
+      ],
+      "test_steps": [
+        "Create tests/test_tool_runner.py",
+        "Write test_run_tool_success",
+        "Write test_run_tool_timeout",
+        "Write test_run_tool_not_installed",
+        "Run 'pytest tests/test_tool_runner.py -v'",
+        "Verify all tests pass"
+      ]
+    },
+    {
+      "id": "task-047",
+      "title": "Create unit tests for data models",
+      "feature": "Testing",
+      "dependencies": ["task-003"],
+      "description": "Write unit tests for all Pydantic models",
+      "acceptance_criteria": [
+        "test_engagement_model() tests Engagement validation",
+        "test_finding_model() tests Finding validation",
+        "test_task_model() tests Task validation",
+        "test_learned_rule_model() tests LearnedRule validation",
+        "All tests pass"
+      ],
+      "test_steps": [
+        "Create tests/test_models.py",
+        "Write tests for each model",
+        "Test valid data is accepted",
+        "Test invalid data raises ValidationError",
+        "Run 'pytest tests/test_models.py -v'",
+        "Verify all tests pass"
+      ]
+    },
+    {
+      "id": "task-048",
+      "title": "Create unit tests for evidence manager",
+      "feature": "Testing",
+      "dependencies": ["task-015"],
+      "description": "Write unit tests for evidence capture and storage",
+      "acceptance_criteria": [
+        "test_create_task_dir() tests directory creation",
+        "test_save_output() tests output saving",
+        "test_calculate_sha256() tests hash calculation",
+        "test_metadata_generation() tests metadata JSON",
+        "All tests pass"
+      ],
+      "test_steps": [
+        "Create tests/test_evidence.py",
+        "Write test_create_task_dir",
+        "Write test_save_output",
+        "Write test_calculate_sha256",
+        "Run 'pytest tests/test_evidence.py -v'",
+        "Verify all tests pass"
+      ]
+    },
+    {
+      "id": "task-049",
+      "title": "Create unit tests for finding parser",
+      "feature": "Testing",
+      "dependencies": ["task-036"],
+      "description": "Write unit tests for all finding parsers",
+      "acceptance_criteria": [
+        "test_nmap_parser() tests nmap output parsing",
+        "test_crackmapexec_parser() tests SMB parsing",
+        "test_ffuf_parser() tests ffuf JSON parsing",
+        "test_parser_errors() tests error handling",
+        "All tests pass"
+      ],
+      "test_steps": [
+        "Create tests/test_parsers.py",
+        "Write tests for each parser",
+        "Test with sample outputs",
+        "Test with invalid outputs",
+        "Run 'pytest tests/test_parsers.py -v'",
+        "Verify all tests pass"
+      ]
+    },
+    {
+      "id": "task-050",
+      "title": "Create unit tests for validator",
+      "feature": "Testing",
+      "dependencies": ["task-041"],
+      "description": "Write unit tests for finding validation",
+      "acceptance_criteria": [
+        "test_validate_reproducible() tests confirmed findings",
+        "test_validate_non_reproducible() tests uncertain findings",
+        "test_confidence_scoring() tests confidence calculation",
+        "test_human_review_prompt() tests low confidence handling",
+        "All tests pass"
+      ],
+      "test_steps": [
+        "Create tests/test_validator.py",
+        "Write test_validate_reproducible",
+        "Write test_validate_non_reproducible",
+        "Write test_confidence_scoring",
+        "Run 'pytest tests/test_validator.py -v'",
+        "Verify all tests pass"
+      ]
+    },
+    {
+      "id": "task-051",
+      "title": "Create unit tests for learning store",
+      "feature": "Testing",
+      "dependencies": ["task-045"],
+      "description": "Write unit tests for learning system",
+      "acceptance_criteria": [
+        "test_store_rule() tests rule creation",
+        "test_pattern_matching() tests rule matching",
+        "test_should_skip() tests skip logic",
+        "test_rule_confirmation() tests prompt handling",
+        "All tests pass"
+      ],
+      "test_steps": [
+        "Create tests/test_learning.py",
+        "Write tests for each function",
+        "Test rule creation and storage",
+        "Test pattern matching with wildcards",
+        "Run 'pytest tests/test_learning.py -v'",
+        "Verify all tests pass"
+      ]
+    },
+    {
+      "id": "task-052",
+      "title": "Create integration test for full workflow",
+      "feature": "Testing",
+      "dependencies": ["task-024", "task-032"],
+      "description": "Write end-to-end integration test for complete scan cycle",
+      "acceptance_criteria": [
+        "test_full_scan_cycle() tests complete workflow",
+        "Tests init, run, report flow",
+        "Uses mock network targets",
+        "Verifies findings are created",
+        "Verifies report is generated",
+        "All tests pass"
+      ],
+      "test_steps": [
+        "Create tests/integration/test_workflow.py",
+        "Set up mock network targets",
+        "Run full workflow",
+        "Verify findings are created",
+        "Verify report is generated",
+        "Run 'pytest tests/integration/ -v'",
+        "Verify all tests pass"
+      ]
+    },
+    {
+      "id": "task-053",
+      "title": "Create integration test for validation flow",
+      "feature": "Testing",
+      "dependencies": ["task-041"],
+      "description": "Write integration test for validation with human feedback",
+      "acceptance_criteria": [
+        "test_validation_with_feedback() tests validation cycle",
+        "Tests confirm/reject/modify responses",
+        "Verifies findings are updated correctly",
+        "Verifies rules are learned from rejection",
+        "All tests pass"
+      ],
+      "test_steps": [
+        "Create tests/integration/test_validation.py",
+        "Create test findings",
+        "Run validation",
+        "Test each response type",
+        "Verify findings and rules",
+        "Run 'pytest tests/integration/test_validation.py -v'",
+        "Verify all tests pass"
+      ]
+    },
+    {
+      "id": "task-054",
+      "title": "Add pytest configuration and coverage",
+      "feature": "Testing Infrastructure",
+      "dependencies": ["task-001"],
+      "description": "Configure pytest with coverage reporting",
+      "acceptance_criteria": [
+        "pytest.ini or pyproject.toml with pytest config",
+        "Coverage configured for src/pentest_workflow",
+        "Coverage report in HTML and terminal",
+        "Minimum coverage threshold set",
+        "Tests can be run with 'pytest'"
+      ],
+      "test_steps": [
+        "Create pytest.ini",
+        "Configure coverage settings",
+        "Run 'pytest --cov'",
+        "Verify coverage report is generated",
+        "Check coverage threshold works"
+      ]
+    },
+    {
+      "id": "task-055",
+      "title": "Create requirements.txt with all dependencies",
+      "feature": "Dependencies",
+      "dependencies": ["task-001"],
+      "description": "Create requirements.txt with Python dependencies",
+      "acceptance_criteria": [
+        "requirements.txt exists",
+        "Includes click>=8.0",
+        "Includes pydantic>=2.0",
+        "Includes pytest>=7.0",
+        "Includes pytest-cov>=4.0",
+        "Includes pytest-asyncio>=0.21"
+      ],
+      "test_steps": [
+        "Verify requirements.txt exists",
+        "Check for click dependency",
+        "Check for pydantic dependency",
+        "Check for testing dependencies",
+        "Test 'pip install -r requirements.txt' works"
+      ]
+    },
+    {
+      "id": "task-056",
+      "title": "Create .pre-commit-config.yaml",
+      "feature": "Quality",
+      "dependencies": ["task-054"],
+      "description": "Set up pre-commit hooks for linting and testing",
+      "acceptance_criteria": [
+        ".pre-commit-config.yaml exists",
+        "Includes ruff or black for linting",
+        "Runs unit tests before commit",
+        "Runs type checking if using mypy",
+        "Can be installed with 'pre-commit install'"
+      ],
+      "test_steps": [
+        "Create .pre-commit-config.yaml",
+        "Add lint hook",
+        "Add test hook",
+        "Run 'pre-commit install'",
+        "Test hooks run on commit"
+      ]
+    },
+    {
+      "id": "task-057",
+      "title": "Create GitHub Actions CI workflow",
+      "feature": "CI/CD",
+      "dependencies": ["task-054"],
+      "description": "Set up GitHub Actions for automated testing",
+      "acceptance_criteria": [
+        ".github/workflows/test.yml exists",
+        "Runs on push and pull request",
+        "Installs dependencies",
+        "Runs unit tests with coverage",
+        "Runs integration tests",
+        "Reports coverage to GitHub"
+      ],
+      "test_steps": [
+        "Create .github/workflows/test.yml",
+        "Configure test job",
+        "Push to GitHub",
+        "Verify workflow runs",
+        "Check test results"
+      ]
+    },
+    {
+      "id": "task-058",
+      "title": "Create README with installation and usage",
+      "feature": "Documentation",
+      "dependencies": ["task-055"],
+      "description": "Write comprehensive README documentation",
+      "acceptance_criteria": [
+        "README.md exists",
+        "Includes project description",
+        "Includes installation instructions",
+        "Includes usage examples for all commands",
+        "Includes MVP feature list"
+      ],
+      "test_steps": [
+        "Open README.md",
+        "Verify installation section",
+        "Verify usage examples",
+        "Verify all commands are documented",
+        "Check for clarity and completeness"
+      ]
+    },
+    {
+      "id": "task-059",
+      "title": "Create CLI reference documentation",
+      "feature": "Documentation",
+      "dependencies": ["task-021"],
+      "description": "Document all CLI commands and options",
+      "acceptance_criteria": [
+        "docs/cli.md exists",
+        "Documents init command",
+        "Documents run command",
+        "Documents status command",
+        "Documents report and task commands"
+      ],
+      "test_steps": [
+        "Open docs/cli.md",
+        "Verify all commands are documented",
+        "Check examples are correct",
+        "Verify options are explained"
+      ]
+    },
+    {
+      "id": "task-060",
+      "title": "Create architecture documentation",
+      "feature": "Documentation",
+      "dependencies": ["task-022"],
+      "description": "Document the system architecture and components",
+      "acceptance_criteria": [
+        "docs/architecture.md exists",
+        "Shows component diagram",
+        "Explains each component",
+        "Documents data flow",
+        "Shows file structure"
+      ],
+      "test_steps": [
+        "Open docs/architecture.md",
+        "Verify diagram exists",
+        "Check all components explained",
+        "Verify data flow is clear"
+      ]
+    },
+    {
+      "id": "task-061",
+      "title": "Create CONTRIBUTING.md with development setup",
+      "feature": "Documentation",
+      "dependencies": ["task-054"],
+      "description": "Document how to contribute to the project",
+      "acceptance_criteria": [
+        "CONTRIBUTING.md exists",
+        "Includes development setup instructions",
+        "Includes testing instructions",
+        "Includes coding standards",
+        "Includes PR guidelines"
+      ],
+      "test_steps": [
+        "Open CONTRIBUTING.md",
+        "Verify setup instructions",
+        "Verify testing guide",
+        "Check coding standards",
+        "Verify PR guidelines"
+      ]
+    },
+    {
+      "id": "task-062",
+      "title": "Add dry-run mode to run command",
+      "feature": "CLI",
+      "dependencies": ["task-024"],
+      "description": "Add --dry-run flag to show planned execution without running",
+      "acceptance_criteria": [
+        "--dry-run flag works on run command",
+        "Shows all planned tasks",
+        "Shows tools to be used",
+        "Shows estimated time",
+        "Prompts for confirmation before real run",
+        "Does not execute any tools"
+      ],
+      "test_steps": [
+        "Run 'pentest-workflow run --dry-run'",
+        "Verify tasks are listed",
+        "Verify tools are shown",
+        "Verify estimated time is shown",
+        "Confirm prompt appears",
+        "Verify no tools are executed"
+      ]
+    },
+    {
+      "id": "task-063",
+      "title": "Add --continue flag to run command",
+      "feature": "CLI",
+      "dependencies": ["task-024"],
+      "description": "Add --continue flag to resume from last completed task",
+      "acceptance_criteria": [
+        "--continue flag skips completed tasks",
+        "Loads engagement state to find last task",
+        "Starts from next incomplete task",
+        "Works with failed engagements",
+        "Shows progress from continuation point"
+      ],
+      "test_steps": [
+        "Start an engagement and stop mid-execution",
+        "Run 'pentest-workflow run --continue'",
+        "Verify completed tasks are skipped",
+        "Verify execution resumes correctly",
+        "Test with failed engagement"
+      ]
+    },
+    {
+      "id": "task-064",
+      "title": "Add --phase flag to run specific phase",
+      "feature": "CLI",
+      "dependencies": ["task-024"],
+      "description": "Add --phase flag to run only a specific phase",
+      "acceptance_criteria": [
+        "--phase flag accepts phase name",
+        "Validates phase name",
+        "Runs only tasks in specified phase",
+        "Requires prerequisites to be complete",
+        "Shows phase progress"
+      ],
+      "test_steps": [
+        "Run 'pentest-workflow run --phase enum_uncredentialed'",
+        "Verify only that phase runs",
+        "Test with invalid phase name",
+        "Test with incomplete prerequisites"
+      ]
+    },
+    {
+      "id": "task-065",
+      "title": "Create progress display for task execution",
+      "feature": "CLI",
+      "dependencies": ["task-024"],
+      "description": "Add real-time progress display with task status indicators",
+      "acceptance_criteria": [
+        "Shows current task being executed",
+        "Shows completed task count",
+        "Shows total task count",
+        "Uses spinner or progress bar",
+        "Updates in real-time"
+      ],
+      "test_steps": [
+        "Run 'pentest-workflow run'",
+        "Watch progress display",
+        "Verify current task is shown",
+        "Verify count updates",
+        "Check for spinner/progress bar"
+      ]
+    },
+    {
+      "id": "task-066",
+      "title": "Add verbose mode with detailed output",
+      "feature": "CLI",
+      "dependencies": ["task-011"],
+      "description": "Add -v/--verbose flag for detailed command output",
+      "acceptance_criteria": [
+        "-v flag enables verbose output",
+        "Shows full command being executed",
+        "Shows raw tool output",
+        "Shows evidence paths",
+        "Shows detailed error messages"
+      ],
+      "test_steps": [
+        "Run 'pentest-workflow run -v'",
+        "Verify commands are shown",
+        "Verify output is displayed",
+        "Check evidence paths are shown",
+        "Test error messages are detailed"
+      ]
+    },
+    {
+      "id": "task-067",
+      "title": "Add quiet mode for minimal output",
+      "feature": "CLI",
+      "dependencies": ["task-011"],
+      "description": "Add -q/--quiet flag for minimal output (errors only)",
+      "acceptance_criteria": [
+        "-q flag enables quiet mode",
+        "Suppresses normal output",
+        "Shows only errors",
+        "Still shows prompts requiring input",
+        "Suitable for scripting"
+      ],
+      "test_steps": [
+        "Run 'pentest-workflow run -q'",
+        "Verify normal output is suppressed",
+        "Verify errors are still shown",
+        "Check prompts still appear",
+        "Test in script context"
+      ]
+    },
+    {
+      "id": "task-068",
+      "title": "Add logging configuration",
+      "feature": "CLI",
+      "dependencies": ["task-001"],
+      "description": "Configure logging for debugging and audit trail",
+      "acceptance_criteria": [
+        "Logs written to file in engagement directory",
+        "Log level configurable",
+        "Includes timestamps",
+        "Captures all tool executions",
+        "Captures errors and warnings"
+      ],
+      "test_steps": [
+        "Run engagement with logging enabled",
+        "Check log file is created",
+        "Verify timestamps are present",
+        "Check tool executions are logged",
+        "Verify errors are captured"
+      ]
+    },
+    {
+      "id": "task-069",
+      "title": "Create markdown report template",
+      "feature": "Report Generation",
+      "dependencies": ["task-002"],
+      "description": "Create Jinja2 template for markdown report generation",
+      "acceptance_criteria": [
+        "templates/report.md.j2 exists",
+        "Includes engagement metadata section",
+        "Includes scope and methodology sections",
+        "Includes findings table",
+        "Includes evidence references",
+        "Includes executive summary"
+      ],
+      "test_steps": [
+        "Open templates/report.md.j2",
+        "Verify all sections exist",
+        "Check template syntax",
+        "Test rendering with sample data"
+      ]
+    },
+    {
+      "id": "task-070",
+      "title": "Implement markdown report generator",
+      "feature": "Report Generation",
+      "dependencies": ["task-069", "task-004"],
+      "description": "Implement report generation using Jinja2 template",
+      "acceptance_criteria": [
+        "ReportGenerator class with generate() method",
+        "Loads engagement context",
+        "Loads findings with evidence",
+        "Renders template with data",
+        "Saves report to engagement directory"
+      ],
+      "test_steps": [
+        "Create ReportGenerator instance",
+        "Generate report from engagement",
+        "Verify report.md is created",
+        "Verify all findings are included",
+        "Check evidence references are correct"
+      ]
+    },
+    {
+      "id": "task-071",
+      "title": "Add findings severity filtering to report",
+      "feature": "Report Generation",
+      "dependencies": ["task-070"],
+      "description": "Add ability to filter findings by severity in report",
+      "acceptance_criteria": [
+        "--severity flag accepts severity levels",
+        "Report includes only matching findings",
+        "Supports multiple severities",
+        "Shows count of filtered findings",
+        "Works with all severity levels"
+      ],
+      "test_steps": [
+        "Generate report with --severity High",
+        "Verify only High findings are included",
+        "Test with multiple severities",
+        "Check count is correct",
+        "Test without filter"
+      ]
+    },
+    {
+      "id": "task-072",
+      "title": "Add evidence archive creation",
+      "feature": "Report Generation",
+      "dependencies": ["task-070"],
+      "description": "Create a zip archive of all evidence files with report",
+      "acceptance_criteria": [
+        "evidence.zip is created with report",
+        "Includes all evidence directories",
+        "Maintains directory structure",
+        "Can be extracted for review",
+        "File is created in engagement directory"
+      ],
+      "test_steps": [
+        "Generate report",
+        "Verify evidence.zip is created",
+        "Extract and verify contents",
+        "Check directory structure",
+        "Verify all evidence is included"
+      ]
+    },
+    {
+      "id": "task-073",
+      "title": "Add color-coded output to terminal",
+      "feature": "CLI",
+      "dependencies": ["task-016"],
+      "description": "Add color to terminal output for better readability",
+      "acceptance_criteria": [
+        "Success messages are green",
+        "Error messages are red",
+        "Warning messages are yellow",
+        "Info messages are blue",
+        "Colors can be disabled"
+      ],
+      "test_steps": [
+        "Run commands and verify colors",
+        "Check success messages are green",
+        "Check errors are red",
+        "Test with NO_COLOR=1",
+        "Verify colors are disabled"
+      ]
+    },
+    {
+      "id": "task-074",
+      "title": "Add interactive menu for finding review",
+      "feature": "CLI",
+      "dependencies": ["task-041"],
+      "description": "Create interactive menu for reviewing findings",
+      "acceptance_criteria": [
+        "Menu shows finding details",
+        "Options: Confirm, Reject, Modify, Skip, View Evidence",
+        "View Evidence shows terminal output",
+        "Modify allows changing severity/title",
+        "Returns to next finding after action"
+      ],
+      "test_steps": [
+        "Trigger finding review",
+        "Verify menu appears",
+        "Test Confirm option",
+        "Test Reject option",
+        "Test View Evidence",
+        "Test Modify option"
+      ]
+    },
+    {
+      "id": "task-075",
+      "title": "Create mock test environment for integration tests",
+      "feature": "Testing Infrastructure",
+      "dependencies": ["task-001"],
+      "description": "Create test utilities for mocking network services",
+      "acceptance_criteria": [
+        "TestEnvironment class exists",
+        "Can start mock SMB service",
+        "Can start mock HTTP service",
+        "Can configure service responses",
+        "Clean shutdown of services"
+      ],
+      "test_steps": [
+        "Create TestEnvironment",
+        "Start mock SMB service",
+        "Verify service is accessible",
+        "Test service responds to requests",
+        "Stop service and verify cleanup"
+      ]
+    },
+    {
+      "id": "task-076",
+      "title": "Create test fixtures for common test data",
+      "feature": "Testing Infrastructure",
+      "dependencies": ["task-054"],
+      "description": "Create pytest fixtures for engagement, findings, tasks",
+      "acceptance_criteria": [
+        "engagement fixture creates test engagement",
+        "finding fixture creates test finding",
+        "task fixture creates test task",
+        "evidence_dir fixture creates temp evidence dir",
+        "Fixtures are auto-used where appropriate"
+      ],
+      "test_steps": [
+        "Create conftest.py with fixtures",
+        "Write test using engagement fixture",
+        "Write test using finding fixture",
+        "Run tests and verify fixtures work",
+        "Check temp cleanup"
+      ]
+    },
+    {
+      "id": "task-077",
+      "title": "Add error handling for network unreachable",
+      "feature": "Error Handling",
+      "dependencies": ["task-011"],
+      "description": "Handle network unreachable errors gracefully",
+      "acceptance_criteria": [
+        "NetworkError is raised on unreachable network",
+        "Error message includes network address",
+        "Execution continues with next task",
+        "Error is logged",
+        "Context is updated with error status"
+      ],
+      "test_steps": [
+        "Run task against unreachable network",
+        "Verify NetworkError is raised",
+        "Check error is logged",
+        "Verify next task runs",
+        "Check context is updated"
+      ]
+    },
+    {
+      "id": "task-078",
+      "title": "Add error handling for invalid network CIDR",
+      "feature": "Error Handling",
+      "dependencies": ["task-017"],
+      "description": "Validate network CIDR notation in init command",
+      "acceptance_criteria": [
+        "Invalid CIDR raises ValidationError",
+        "Error message shows valid format",
+        "Examples of valid formats are shown",
+        "Command exits with error code",
+        "No engagement is created"
+      ],
+      "test_steps": [
+        "Run init with invalid CIDR",
+        "Verify ValidationError is raised",
+        "Check error message is helpful",
+        "Verify command exits with error",
+        "Check no engagement directory created"
+      ]
+    },
+    {
+      "id": "task-079",
+      "title": "Add configuration file support",
+      "feature": "Configuration",
+      "dependencies": ["task-001"],
+      "description": "Support ~/.pentest-workflow/config.yaml for user settings",
+      "acceptance_criteria": [
+        "Config file is loaded on startup",
+        "Supports default tool settings",
+        "Supports timeout configuration",
+        "Supports disabling colors",
+        "Supports setting confidence threshold"
+      ],
+      "test_steps": [
+        "Create config file",
+        "Set configuration values",
+        "Run commands and verify config is used",
+        "Test missing config uses defaults",
+        "Test invalid config is handled"
+      ]
+    },
+    {
+      "id": "task-080",
+      "title": "Add engagement list command",
+      "feature": "CLI",
+      "dependencies": ["task-016"],
+      "description": "Add command to list all engagements",
+      "acceptance_criteria": [
+        "list command shows all engagements",
+        "Shows engagement ID, name, status",
+        "Shows creation date",
+        "Shows last update",
+        "Can filter by status"
+      ],
+      "test_steps": [
+        "Create multiple engagements",
+        "Run 'pentest-workflow list'",
+        "Verify all are shown",
+        "Verify details are correct",
+        "Test status filtering"
+      ]
+    },
+    {
+      "id": "task-081",
+      "title": "Add engagement delete command",
+      "feature": "CLI",
+      "dependencies": ["task-080"],
+      "description": "Add command to delete an engagement",
+      "acceptance_criteria": [
+        "delete command accepts engagement path",
+        "Prompts for confirmation",
+        "Removes engagement directory",
+        "Removes all evidence",
+        "Cannot delete running engagement"
+      ],
+      "test_steps": [
+        "Create test engagement",
+        "Run 'pentest-workflow delete <path>'",
+        "Verify confirmation prompt",
+        "Confirm deletion",
+        "Verify directory is removed",
+        "Test deleting running engagement fails"
+      ]
+    },
+    {
+      "id": "task-082",
+      "title": "Implement markdown report template with findings table",
+      "feature": "Report Generation",
+      "dependencies": ["task-069"],
+      "description": "Complete the markdown report template with proper formatting",
+      "acceptance_criteria": [
+        "Report has professional formatting",
+        "Findings table has columns: ID, Severity, Title, Hosts, Status",
+        "Findings are grouped by severity",
+        "Evidence sections are properly formatted",
+        "Executive summary is generated"
+      ],
+      "test_steps": [
+        "Generate a report",
+        "Verify formatting is professional",
+        "Check findings table columns",
+        "Verify severity grouping",
+        "Check evidence formatting"
+      ]
+    },
+    {
+      "id": "task-083",
+      "title": "Add executive summary generation",
+      "feature": "Report Generation",
+      "dependencies": ["task-070"],
+      "description": "Generate executive summary from findings",
+      "acceptance_criteria": [
+        "Summary includes critical finding count",
+        "Summary includes high finding count",
+        "Summary includes overall risk assessment",
+        "Summary is concise (1-2 paragraphs)",
+        "Summary is at top of report"
+      ],
+      "test_steps": [
+        "Generate report with findings",
+        "Verify summary is at top",
+        "Check critical/high counts are correct",
+        "Verify risk assessment is present",
+        "Check summary is concise"
+      ]
+    },
+    {
+      "id": "task-084",
+      "title": "Add findings export to JSON",
+      "feature": "Report Generation",
+      "dependencies": ["task-070"],
+      "description": "Export findings to JSON format",
+      "acceptance_criteria": [
+        "--format json flag works",
+        "Output is valid JSON",
+        "Includes all finding fields",
+        "Can be imported by other tools",
+        "File saved as findings.json"
+      ],
+      "test_steps": [
+        "Run report with --format json",
+        "Verify findings.json is created",
+        "Validate JSON syntax",
+        "Check all fields present",
+        "Test JSON can be loaded"
+      ]
+    },
+    {
+      "id": "task-085",
+      "title": "Create end-to-end demo script",
+      "feature": "Documentation",
+      "dependencies": ["task-058"],
+      "description": "Create demo script showing all MVP features",
+      "acceptance_criteria": [
+        "demo.sh script exists",
+        "Creates demo engagement",
+        "Runs all task types",
+        "Shows findings",
+        "Generates report"
+      ],
+      "test_steps": [
+        "Run demo.sh",
+        "Verify engagement is created",
+        "Verify tasks run",
+        "Verify findings are shown",
+        "Check report is generated"
+      ]
+    },
+    {
+      "id": "task-086",
+      "title": "Create man page documentation",
+      "feature": "Documentation",
+      "dependencies": ["task-059"],
+      "description": "Create Unix man page for CLI",
+      "acceptance_criteria": [
+        "pentest-workflow.1 man page exists",
+        "Documents all commands",
+        "Documents all options",
+        "Includes examples",
+        "Can be installed with man"
+      ],
+      "test_steps": [
+        "View man page",
+        "Verify all commands documented",
+        "Check examples are present",
+        "Test man page installation"
+      ]
+    },
+    {
+      "id": "task-087",
+      "title": "Perform full system integration test",
+      "feature": "Testing",
+      "dependencies": ["task-052", "task-053", "task-072", "task-082"],
+      "description": "Complete end-to-end test of all MVP features",
+      "acceptance_criteria": [
+        "All 5 tools work correctly",
+        "Findings are detected and validated",
+        "Learning system works",
+        "Reports are generated correctly",
+        "All acceptance criteria from PRD are met"
+      ],
+      "test_steps": [
+        "Initialize engagement",
+        "Run full scan",
+        "Review and confirm/reject findings",
+        "Verify rules are learned",
+        "Generate report",
+        "Verify all PRD criteria are met"
+      ]
+    }
+  ],
+  "execution_order": [
+    "task-001",
+    "task-002",
+    "task-003",
+    "task-004",
+    "task-005",
+    "task-006",
+    "task-007",
+    "task-008",
+    "task-009",
+    "task-010",
+    "task-011",
+    "task-012",
+    "task-013",
+    "task-014",
+    "task-015",
+    "task-016",
+    "task-055",
+    "task-054",
+    "task-056",
+    "task-057",
+    "task-058",
+    "task-059",
+    "task-060",
+    "task-061",
+    "task-068",
+    "task-073",
+    "task-079",
+    "task-017",
+    "task-018",
+    "task-019",
+    "task-020",
+    "task-021",
+    "task-022",
+    "task-023",
+    "task-024",
+    "task-025",
+    "task-026",
+    "task-027",
+    "task-028",
+    "task-029",
+    "task-030",
+    "task-031",
+    "task-032",
+    "task-033",
+    "task-034",
+    "task-035",
+    "task-036",
+    "task-037",
+    "task-038",
+    "task-039",
+    "task-040",
+    "task-041",
+    "task-042",
+    "task-043",
+    "task-044",
+    "task-045",
+    "task-046",
+    "task-047",
+    "task-048",
+    "task-049",
+    "task-050",
+    "task-051",
+    "task-052",
+    "task-053",
+    "task-062",
+    "task-063",
+    "task-064",
+    "task-065",
+    "task-066",
+    "task-067",
+    "task-069",
+    "task-070",
+    "task-071",
+    "task-072",
+    "task-074",
+    "task-075",
+    "task-076",
+    "task-077",
+    "task-078",
+    "task-080",
+    "task-081",
+    "task-082",
+    "task-083",
+    "task-084",
+    "task-085",
+    "task-086",
+    "task-087"
+  ]
+}

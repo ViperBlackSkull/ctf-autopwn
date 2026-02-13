@@ -9,7 +9,7 @@ dist/
 build/
 .pytest_cache/
 .coverage
-screenshots/
+# screenshots/ - tracked for task verification evidence
 *.log
 .data/
 engagements/

@@ -25,7 +25,11 @@ dependencies = [
     "requests>=2.31.0",
     "colorama>=0.4.6",
     "pydantic>=2.0.0",
+    "click>=8.0.0",
 ]
+
+[project.scripts]
+pentest-workflow = "pentest_workflow.cli:main"
 
 [project.optional-dependencies]
 dev = [
@@ -41,5 +45,36 @@ where = ["src"]
 testpaths = ["tests"]
 python_files = "test_*.py"
 python_functions = "test_*"
-addopts = "-v --tb=short"
+addopts = "-v --tb=short --cov=src/pentest_workflow --cov-report=term --cov-report=html --cov-fail-under=70"
 asyncio_mode = "auto"
+
+[tool.coverage.run]
+source = ["src/pentest_workflow"]
+omit = [
+    "*/tests/*",
+    "*/test_*.py",
+    "*/__pycache__/*",
+    "*/venv/*",
+    "*/env/*",
+    "*/.venv/*",
+    "*/site-packages/*",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+    "class .*\\bProtocol\\):",
+    "@(abc\\.)?abstractmethod",
+]
+fail_under = 70
+show_missing = true
+skip_covered = false
+
+[tool.coverage.html]
+directory = "htmlcov"
+title = "Pentest Workflow Coverage Report"

@@ -4,7 +4,8 @@ Tests for EvidenceManager - evidence directory creation and file storage.
 This module tests the EvidenceManager class functionality including:
 - Creating task directories
 - Saving command output
-- SHA256 hash calculation
+- SHA256 hash calculation (string and file-based)
+- Large file handling with chunking
 - Metadata storage and retrieval
 - Integrity verification
 """
@@ -19,7 +20,7 @@ from pathlib import Path
 import pytest
 
 from pentest_workflow.models import ToolResult
-from pentest_workflow.evidence import EvidenceManager
+from pentest_workflow.evidence import EvidenceManager, DEFAULT_CHUNK_SIZE
 
 
 class TestEvidenceManagerInit:
@@ -128,6 +129,121 @@ class TestCalculateSHA256:
         hash2 = EvidenceManager.calculate_sha256(content)
 
         assert hash1 == hash2
+
+
+class TestCalculateFileSHA256:
+    """Tests for calculate_file_sha256 method with chunking."""
+
+    def test_calculate_file_sha256_basic(self, tmp_path):
+        """Test basic file SHA256 calculation."""
+        content = "test file content"
+        test_file = tmp_path / "test.txt"
+        test_file.write_text(content, encoding="utf-8")
+
+        expected_hash = hashlib.sha256(content.encode("utf-8")).hexdigest()
+        result = EvidenceManager.calculate_file_sha256(test_file)
+
+        assert result == expected_hash
+        assert len(result) == 64  # SHA256 produces 64 hex characters
+
+    def test_calculate_file_sha256_empty_file(self, tmp_path):
+        """Test SHA256 of empty file."""
+        test_file = tmp_path / "empty.txt"
+        test_file.write_text("", encoding="utf-8")
+
+        expected_hash = hashlib.sha256(b"").hexdigest()
+        result = EvidenceManager.calculate_file_sha256(test_file)
+
+        assert result == expected_hash
+
+    def test_calculate_file_sha256_binary_file(self, tmp_path):
+        """Test SHA256 of binary file."""
+        binary_content = bytes(range(256))
+        test_file = tmp_path / "binary.bin"
+        test_file.write_bytes(binary_content)
+
+        expected_hash = hashlib.sha256(binary_content).hexdigest()
+        result = EvidenceManager.calculate_file_sha256(test_file)
+
+        assert result == expected_hash
+
+    def test_calculate_file_sha256_large_file_chunking(self, tmp_path):
+        """Test SHA256 of large file to verify chunking works correctly."""
+        # Create a file larger than the default chunk size
+        chunk_size = DEFAULT_CHUNK_SIZE
+        content = b"A" * (chunk_size * 3 + 1234)  # 3+ chunks with remainder
+        test_file = tmp_path / "large.bin"
+        test_file.write_bytes(content)
+
+        expected_hash = hashlib.sha256(content).hexdigest()
+        result = EvidenceManager.calculate_file_sha256(test_file)
+
+        assert result == expected_hash
+
+    def test_calculate_file_sha256_custom_chunk_size(self, tmp_path):
+        """Test SHA256 with custom chunk size."""
+        content = b"Test content for custom chunk size"
+        test_file = tmp_path / "test.bin"
+        test_file.write_bytes(content)
+
+        expected_hash = hashlib.sha256(content).hexdigest()
+        result = EvidenceManager.calculate_file_sha256(test_file, chunk_size=8)
+
+        assert result == expected_hash
+
+    def test_calculate_file_sha256_small_chunk_size(self, tmp_path):
+        """Test SHA256 with very small chunk size to verify chunking."""
+        # Create content that requires multiple reads with small chunk size
+        content = b"X" * 100
+        test_file = tmp_path / "test.bin"
+        test_file.write_bytes(content)
+
+        expected_hash = hashlib.sha256(content).hexdigest()
+        result = EvidenceManager.calculate_file_sha256(test_file, chunk_size=7)
+
+        assert result == expected_hash
+
+    def test_calculate_file_sha256_file_not_found(self, tmp_path):
+        """Test that FileNotFoundError is raised for missing file."""
+        non_existent = tmp_path / "does_not_exist.txt"
+
+        with pytest.raises(FileNotFoundError):
+            EvidenceManager.calculate_file_sha256(non_existent)
+
+    def test_calculate_file_sha256_unicode_file(self, tmp_path):
+        """Test SHA256 of file with unicode content."""
+        content = "Hello, World! \u4e2d\u6587 \U0001F600"
+        test_file = tmp_path / "unicode.txt"
+        test_file.write_text(content, encoding="utf-8")
+
+        expected_hash = hashlib.sha256(content.encode("utf-8")).hexdigest()
+        result = EvidenceManager.calculate_file_sha256(test_file)
+
+        assert result == expected_hash
+
+    def test_calculate_file_sha256_matches_string_method(self, tmp_path):
+        """Test that file hash matches string hash for same content."""
+        content = "same content for both methods"
+        test_file = tmp_path / "test.txt"
+        test_file.write_text(content, encoding="utf-8")
+
+        file_hash = EvidenceManager.calculate_file_sha256(test_file)
+        string_hash = EvidenceManager.calculate_sha256(content)
+
+        assert file_hash == string_hash
+
+    def test_calculate_file_sha256_very_large_file(self, tmp_path):
+        """Test SHA256 of a file significantly larger than chunk size."""
+        # Create a 1MB file (16 chunks at 64KB default)
+        chunk_size = DEFAULT_CHUNK_SIZE
+        content = b"Y" * (chunk_size * 16)
+        test_file = tmp_path / "large_1mb.bin"
+        test_file.write_bytes(content)
+
+        expected_hash = hashlib.sha256(content).hexdigest()
+        result = EvidenceManager.calculate_file_sha256(test_file)
+
+        assert result == expected_hash
 
 
 class TestSaveOutput:
@@ -415,6 +531,147 @@ class TestVerifyIntegrity:
         is_valid = manager.verify_integrity("TASK-001")
 
         assert is_valid is False
+
+    def test_verify_integrity_with_large_file(self, tmp_path):
+        """Test integrity verification with large file using chunked hashing."""
+        manager = EvidenceManager(base_path=str(tmp_path / "evidence"))
+        # Create large content (larger than default chunk size)
+        large_content = "X" * (DEFAULT_CHUNK_SIZE * 3)
+        result = ToolResult(
+            tool="test_tool",
+            command="test_command",
+            exit_code=0,
+            stdout=large_content,
+            stderr="",
+        )
+        manager.save_output("TASK-001", result)
+
+        is_valid = manager.verify_integrity("TASK-001")
+
+        assert is_valid is True
+
+    def test_verify_integrity_large_file_tampered(self, tmp_path):
+        """Test integrity verification detects tampering in large files."""
+        manager = EvidenceManager(base_path=str(tmp_path / "evidence"))
+        # Create large content
+        large_content = "X" * (DEFAULT_CHUNK_SIZE * 3)
+        result = ToolResult(
+            tool="test_tool",
+            command="test_command",
+            exit_code=0,
+            stdout=large_content,
+            stderr="",
+        )
+        task_dir = manager.save_output("TASK-001", result)
+
+        # Modify the file slightly
+        output_file = task_dir / "output.txt"
+        content = output_file.read_text()
+        modified_content = content[:1000] + "Y" + content[1001:]
+        output_file.write_text(modified_content)
+
+        is_valid = manager.verify_integrity("TASK-001")
+
+        assert is_valid is False
+
+
+class TestVerifyStderrIntegrity:
+    """Tests for verify_stderr_integrity method."""
+
+    def test_verify_stderr_integrity_valid(self, tmp_path):
+        """Test stderr integrity verification with unmodified content."""
+        manager = EvidenceManager(base_path=str(tmp_path / "evidence"))
+        result = ToolResult(
+            tool="test_tool",
+            command="test_command",
+            exit_code=1,
+            stdout="output",
+            stderr="error message",
+        )
+        manager.save_output("TASK-001", result)
+
+        is_valid = manager.verify_stderr_integrity("TASK-001")
+
+        assert is_valid is True
+
+    def test_verify_stderr_integrity_modified(self, tmp_path):
+        """Test stderr integrity verification detects modified content."""
+        manager = EvidenceManager(base_path=str(tmp_path / "evidence"))
+        result = ToolResult(
+            tool="test_tool",
+            command="test_command",
+            exit_code=1,
+            stdout="output",
+            stderr="original error",
+        )
+        task_dir = manager.save_output("TASK-001", result)
+
+        # Modify the stderr file
+        (task_dir / "stderr.txt").write_text("modified error")
+
+        is_valid = manager.verify_stderr_integrity("TASK-001")
+
+        assert is_valid is False
+
+    def test_verify_stderr_integrity_no_stderr(self, tmp_path):
+        """Test stderr integrity returns None when no stderr was stored."""
+        manager = EvidenceManager(base_path=str(tmp_path / "evidence"))
+        result = ToolResult(
+            tool="test_tool",
+            command="test_command",
+            exit_code=0,
+            stdout="output",
+            stderr="",  # No stderr
+        )
+        manager.save_output("TASK-001", result)
+
+        is_valid = manager.verify_stderr_integrity("TASK-001")
+
+        assert is_valid is None
+
+    def test_verify_stderr_integrity_task_not_exists(self, tmp_path):
+        """Test stderr integrity for non-existing task."""
+        manager = EvidenceManager(base_path=str(tmp_path / "evidence"))
+
+        is_valid = manager.verify_stderr_integrity("TASK-999")
+
+        assert is_valid is None
+
+    def test_verify_stderr_integrity_file_deleted(self, tmp_path):
+        """Test stderr integrity when stderr file is deleted after save."""
+        manager = EvidenceManager(base_path=str(tmp_path / "evidence"))
+        result = ToolResult(
+            tool="test_tool",
+            command="test_command",
+            exit_code=1,
+            stdout="output",
+            stderr="error message",
+        )
+        task_dir = manager.save_output("TASK-001", result)
+
+        # Delete the stderr file
+        (task_dir / "stderr.txt").unlink()
+
+        is_valid = manager.verify_stderr_integrity("TASK-001")
+
+        assert is_valid is False
+
+    def test_verify_stderr_integrity_large_file(self, tmp_path):
+        """Test stderr integrity verification with large stderr content."""
+        manager = EvidenceManager(base_path=str(tmp_path / "evidence"))
+        large_stderr = "E" * (DEFAULT_CHUNK_SIZE * 2)
+        result = ToolResult(
+            tool="test_tool",
+            command="test_command",
+            exit_code=1,
+            stdout="output",
+            stderr=large_stderr,
+        )
+        manager.save_output("TASK-001", result)
+
+        is_valid = manager.verify_stderr_integrity("TASK-001")
+
+        assert is_valid is True
 
 
 class TestEvidenceManagerIntegration:

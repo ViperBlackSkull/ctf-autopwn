@@ -30,6 +30,26 @@ def test_package_metadata():
     assert isinstance(pentest_workflow.__description__, str)
 
 
+def test_engagement_store_import():
+    """Test that EngagementStore can be imported from main package."""
+    import pentest_workflow
+
+    assert hasattr(pentest_workflow, "EngagementStore")
+    assert hasattr(pentest_workflow, "EngagementStoreError")
+    assert hasattr(pentest_workflow, "EngagementStoreSchemaError")
+
+    # Verify they are the correct types
+    from pentest_workflow.engagement_store import (
+        EngagementStore as DirectEngagementStore,
+        EngagementStoreError as DirectEngagementStoreError,
+        EngagementStoreSchemaError as DirectEngagementStoreSchemaError,
+    )
+
+    assert pentest_workflow.EngagementStore is DirectEngagementStore
+    assert pentest_workflow.EngagementStoreError is DirectEngagementStoreError
+    assert pentest_workflow.EngagementStoreSchemaError is DirectEngagementStoreSchemaError
+
+
 if __name__ == "__main__":
     test_package_import()
     test_package_metadata()

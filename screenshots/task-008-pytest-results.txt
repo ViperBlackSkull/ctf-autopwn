@@ -1,0 +1,31 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.0.2, pluggy-1.6.0 -- /home/viper/Code/your-claude-engineer/generations/pentest-workflow/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/viper/Code/your-claude-engineer/generations/pentest-workflow
+configfile: pyproject.toml
+plugins: cov-7.0.0, asyncio-1.3.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 20 items
+
+tests/test_install_tool.py::TestInstallResult::test_install_result_success PASSED [  5%]
+tests/test_install_tool.py::TestInstallResult::test_install_result_failure PASSED [ 10%]
+tests/test_install_tool.py::TestInstallResult::test_install_result_bool_conversion PASSED [ 15%]
+tests/test_install_tool.py::TestInstallToolDryRun::test_dry_run_returns_would_execute_command PASSED [ 20%]
+tests/test_install_tool.py::TestInstallToolDryRun::test_dry_run_for_pip_tool PASSED [ 25%]
+tests/test_install_tool.py::TestInstallToolDryRun::test_dry_run_for_wget_tool PASSED [ 30%]
+tests/test_install_tool.py::TestInstallToolDryRun::test_dry_run_for_nonexistent_tool PASSED [ 35%]
+tests/test_install_tool.py::TestInstallToolPermissionHandling::test_apt_install_permission_check_as_non_root PASSED [ 40%]
+tests/test_install_tool.py::TestInstallToolPermissionHandling::test_apt_install_as_root_succeeds PASSED [ 45%]
+tests/test_install_tool.py::TestInstallToolErrorHandling::test_nonexistent_tool_returns_failure PASSED [ 50%]
+tests/test_install_tool.py::TestInstallToolErrorHandling::test_binary_tool_returns_manual_install_message PASSED [ 55%]
+tests/test_install_tool.py::TestInstallToolErrorHandling::test_command_not_found_error PASSED [ 60%]
+tests/test_install_tool.py::TestInstallToolErrorHandling::test_generic_exception_handling PASSED [ 65%]
+tests/test_install_tool.py::TestInstallToolErrorHandling::test_subprocess_failure_returns_failure PASSED [ 70%]
+tests/test_install_tool.py::TestInstallToolAsyncExecution::test_install_tool_is_coroutine PASSED [ 75%]
+tests/test_install_tool.py::TestInstallToolAsyncExecution::test_install_tool_uses_asyncio_subprocess PASSED [ 80%]
+tests/test_install_tool.py::TestInstallToolAsyncExecution::test_pip_install_command_structure PASSED [ 85%]
+tests/test_install_tool.py::TestInstallToolOutputCapture::test_captures_stdout PASSED [ 90%]
+tests/test_install_tool.py::TestInstallToolOutputCapture::test_captures_stderr_on_failure PASSED [ 95%]
+tests/test_install_tool.py::TestInstallToolOutputCapture::test_command_included_in_result PASSED [100%]
+
+============================== 20 passed in 0.09s ==============================

@@ -7,6 +7,7 @@ including permission handling, dry-run mode, and error handling.
 
 import asyncio
 import os
+import sys
 
 import pytest
 
@@ -92,7 +93,11 @@ class TestInstallToolDryRun:
         result = await registry.install_tool("crackmapexec", dry_run=True)
 
         assert result.success is True
-        assert "pip install crackmapexec" in result.output
+        # Now uses sys.executable -m pip
+        assert "-m" in result.output
+        assert "pip" in result.output
+        assert "install" in result.output
+        assert "crackmapexec" in result.output
         assert result.error == ""
 
     @pytest.mark.asyncio
@@ -123,11 +128,12 @@ class TestInstallToolPermissionHandling:
         return ToolRegistry()
 
     @pytest.mark.asyncio
-    async def test_apt_install_permission_check_as_non_root(self, registry):
+    async def test_apt_install_permission_check_as_non_root(self, registry, monkeypatch):
         """Test that apt install fails with proper error when not root."""
-        # Skip this test if running as root (CI might run as root)
-        if os.geteuid() == 0:
-            pytest.skip("Test requires running as non-root user")
+        # Mock is_installed to return False so the check proceeds
+        monkeypatch.setattr(registry, "is_installed", lambda name: False)
+        # Mock os.geteuid to return non-root
+        monkeypatch.setattr(os, "geteuid", lambda: 1000)
 
         result = await registry.install_tool("nmap", dry_run=False)
 
@@ -140,6 +146,8 @@ class TestInstallToolPermissionHandling:
         """Test that apt install proceeds when running as root."""
         # Mock os.geteuid to return 0 (root)
         monkeypatch.setattr(os, "geteuid", lambda: 0)
+        # Mock is_installed to return False so installation proceeds
+        monkeypatch.setattr(registry, "is_installed", lambda name: False)
 
         # Create a mock subprocess that succeeds
         async def mock_create_subprocess_exec(*args, **kwargs):
@@ -199,6 +207,7 @@ class TestInstallToolErrorHandling:
     async def test_command_not_found_error(self, registry, monkeypatch):
         """Test handling of FileNotFoundError when command doesn't exist."""
         monkeypatch.setattr(os, "geteuid", lambda: 0)
+        monkeypatch.setattr(registry, "is_installed", lambda name: False)
 
         async def mock_create_subprocess_exec(*args, **kwargs):
             raise FileNotFoundError("apt-get not found")
@@ -216,6 +225,7 @@ class TestInstallToolErrorHandling:
     async def test_generic_exception_handling(self, registry, monkeypatch):
         """Test handling of generic exceptions during installation."""
         monkeypatch.setattr(os, "geteuid", lambda: 0)
+        monkeypatch.setattr(registry, "is_installed", lambda name: False)
 
         async def mock_create_subprocess_exec(*args, **kwargs):
             raise RuntimeError("Unexpected error")
@@ -233,6 +243,7 @@ class TestInstallToolErrorHandling:
     async def test_subprocess_failure_returns_failure(self, registry, monkeypatch):
         """Test that subprocess returning non-zero code returns failure."""
         monkeypatch.setattr(os, "geteuid", lambda: 0)
+        monkeypatch.setattr(registry, "is_installed", lambda name: False)
 
         async def mock_create_subprocess_exec(*args, **kwargs):
             class MockProcess:
@@ -274,9 +285,9 @@ class TestInstallToolAsyncExecution:
     async def test_install_tool_uses_asyncio_subprocess(self, registry, monkeypatch):
         """Test that install_tool uses asyncio.create_subprocess_exec."""
         monkeypatch.setattr(os, "geteuid", lambda: 0)
+        monkeypatch.setattr(registry, "is_installed", lambda name: False)
 
         subprocess_called = False
-        original_create_subprocess_exec = asyncio.create_subprocess_exec
 
         async def mock_create_subprocess_exec(*args, **kwargs):
             nonlocal subprocess_called
@@ -307,6 +318,8 @@ class TestInstallToolAsyncExecution:
     @pytest.mark.asyncio
     async def test_pip_install_command_structure(self, registry, monkeypatch):
         """Test that pip install uses correct command structure."""
+        monkeypatch.setattr(registry, "is_installed", lambda name: False)
+
         captured_args = None
 
         async def mock_create_subprocess_exec(*args, **kwargs):
@@ -329,9 +342,12 @@ class TestInstallToolAsyncExecution:
 
         assert result.success is True
         assert captured_args is not None
-        assert captured_args[0] == "pip"
-        assert captured_args[1] == "install"
-        assert captured_args[2] == "crackmapexec"
+        # pip now uses sys.executable -m pip for current Python environment
+        assert captured_args[0] == sys.executable
+        assert captured_args[1] == "-m"
+        assert captured_args[2] == "pip"
+        assert captured_args[3] == "install"
+        assert captured_args[4] == "crackmapexec"
 
 
 class TestInstallToolOutputCapture:
@@ -346,6 +362,7 @@ class TestInstallToolOutputCapture:
     async def test_captures_stdout(self, registry, monkeypatch):
         """Test that stdout is captured in the result."""
         monkeypatch.setattr(os, "geteuid", lambda: 0)
+        monkeypatch.setattr(registry, "is_installed", lambda name: False)
 
         async def mock_create_subprocess_exec(*args, **kwargs):
             class MockProcess:
@@ -373,6 +390,7 @@ class TestInstallToolOutputCapture:
     async def test_captures_stderr_on_failure(self, registry, monkeypatch):
         """Test that stderr is captured on failure."""
         monkeypatch.setattr(os, "geteuid", lambda: 0)
+        monkeypatch.setattr(registry, "is_installed", lambda name: False)
 
         async def mock_create_subprocess_exec(*args, **kwargs):
             class MockProcess:
@@ -396,6 +414,7 @@ class TestInstallToolOutputCapture:
     async def test_command_included_in_result(self, registry, monkeypatch):
         """Test that the executed command is included in the result."""
         monkeypatch.setattr(os, "geteuid", lambda: 0)
+        monkeypatch.setattr(registry, "is_installed", lambda name: False)
 
         async def mock_create_subprocess_exec(*args, **kwargs):
             class MockProcess:

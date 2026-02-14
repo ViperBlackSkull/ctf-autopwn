@@ -1,0 +1,48 @@
+
+============================================================
+  STARTING ENGAGEMENT WORKFLOW
+============================================================
+
+[*] Engagement: Test Dry Run
+[*] Scope: 192.168.1.0/24
+[*] Starting Phase: reconnaissance
+[*] Stop on Error: True
+[*] Save Evidence: True
+
+[*] Adding default tasks for reconnaissance phase...
+[+] Added 2 tasks to queue
+
+Task Queue:
+  Total tasks: 2
+    Reconnaissance: 2 tasks
+
+Tools to be used:
+  echo (2 task(s))
+
+Estimated Time:
+  1m 0s
+
+============================================================
+  DRY RUN MODE - NO TOOLS WILL BE EXECUTED
+============================================================
+
+Planned Tasks:
+  1. [TASK-A8B9E043] Host Discovery
+     Phase: Reconnaissance | Priority: HIGH
+     Command: echo Host discovery placeholder - integrate nmap here
+
+  2. [TASK-D0BA6CE0] Port Scan
+     Phase: Reconnaissance | Priority: MEDIUM
+     Command: echo Port scan placeholder - integrate nmap here
+
+
+Dry Run Summary:
+  Total tasks:     2
+  Estimated time:  1m 0s
+  Tools needed:    1
+
+Tool Availability Check:
+  echo: AVAILABLE
+
+[*] This was a dry run. No tools were executed.
+[*] Remove --dry-run flag to execute the workflow.

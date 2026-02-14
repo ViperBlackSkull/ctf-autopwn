@@ -1,0 +1,31 @@
+Usage: python -m pentest_workflow.cli run [OPTIONS]
+
+  Run a penetration testing workflow or specific tool.
+
+  If no specific tool is provided, runs the full workflow for the current
+  engagement. Otherwise, runs the specified tool against the given target.
+
+  Use --dry-run to preview what will be executed without running any tools.
+  This shows all planned tasks, tools, and estimated time.
+
+  Examples:
+      pentest-workflow run                          # Run full engagement workflow
+      pentest-workflow run -e /path/to/engagement   # Run from specific path
+      pentest-workflow run --tool nmap --target 192.168.1.1
+      pentest-workflow run --continue-on-error      # Don't stop on failures
+      pentest-workflow run --dry-run                # Preview without executing
+      pentest-workflow run -y                       # Skip confirmation prompt
+
+Options:
+  -t, --tool TEXT             Specific tool to run
+  --target TEXT               Target for the tool
+  -p, --phase TEXT            Testing phase (recon, scan, exploit, post)
+  -e, --engagement-path PATH  Path to engagement directory (default: current
+                              directory)
+  --stop-on-error             Stop execution on first error (default: True)
+  --continue-on-error         Continue execution even when tasks fail
+  --save-evidence             Save evidence files for each task (default:
+                              True)
+  --dry-run                   Show planned execution without running any tools
+  -y, --yes                   Skip confirmation prompt and run immediately
+  --help                      Show this message and exit.

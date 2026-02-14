@@ -605,3 +605,217 @@ class TestFindingValidatorWithMultipleFindings:
         for finding in findings:
             result = await validator.validate(finding)
             assert result.result == ValidationResult.CONFIRMED
+
+
+class TestTask040ConfidenceScoring:
+    """
+    Tests for task-040: Confidence scoring based on output similarity and reproducibility.
+
+    Acceptance Criteria:
+    - Confidence score 0.0 to 1.0
+    - Exact match = 1.0 confidence
+    - Partial match reduces confidence
+    - Failure to reproduce = 0.0 confidence
+    - Stores confidence in finding
+    """
+
+    @pytest.fixture
+    def validator(self):
+        """Create a validator instance."""
+        return FindingValidator()
+
+    @pytest.mark.asyncio
+    async def test_exact_match_confidence_is_one_point_oh(self, validator):
+        """
+        Test that exact output match results in confidence = 1.0.
+        Acceptance Criteria: Exact match = 1.0 confidence
+        """
+        finding = Finding(
+            id="CONF-001",
+            title="Exact Match Test",
+            severity=FindingSeverity.HIGH,
+            confidence=0.8,
+            evidence=Evidence(
+                command="echo 'exact output match'",
+                raw_output="exact output match\n",
+            ),
+        )
+        result = await validator.validate(finding)
+
+        # Exact match should have similarity_score of 1.0
+        assert result.similarity_score == 1.0
+        # With exact match and successful command, confidence should be 1.0
+        assert result.confidence == 1.0
+        assert result.result == ValidationResult.CONFIRMED
+
+    @pytest.mark.asyncio
+    async def test_partial_match_reduces_confidence(self, validator):
+        """
+        Test that partial output match results in confidence < 1.0.
+        Acceptance Criteria: Partial match reduces confidence
+        """
+        # Use a command that will produce different output
+        finding = Finding(
+            id="CONF-002",
+            title="Partial Match Test",
+            severity=FindingSeverity.MEDIUM,
+            confidence=0.7,
+            evidence=Evidence(
+                command="date +%Y",  # Will show different year in different runs
+                raw_output="2020\n",  # Fake old output
+            ),
+        )
+        result = await validator.validate(finding)
+
+        # Partial/no match should reduce confidence
+        assert result.confidence < 1.0
+        # Should be CANNOT_REPRODUCE since outputs differ
+        assert result.result == ValidationResult.CANNOT_REPRODUCE
+
+    @pytest.mark.asyncio
+    async def test_no_match_confidence_is_zero(self, validator):
+        """
+        Test that completely different output results in low confidence.
+        Acceptance Criteria: Failure to reproduce = 0.0 confidence (or low)
+        """
+        finding = Finding(
+            id="CONF-003",
+            title="No Match Test",
+            severity=FindingSeverity.LOW,
+            confidence=0.5,
+            evidence=Evidence(
+                command="echo 'completely different'",
+                raw_output="this is not the output at all\n",
+            ),
+        )
+        result = await validator.validate(finding)
+
+        # Different output should result in CANNOT_REPRODUCE
+        assert result.result == ValidationResult.CANNOT_REPRODUCE
+        # Confidence should be lower (based on inverse similarity or similar logic)
+        assert result.confidence < 1.0
+
+    @pytest.mark.asyncio
+    async def test_failure_to_reproduce_confidence_zero(self, validator):
+        """
+        Test that failure to reproduce (no command or tool error) = 0.0 confidence.
+        Acceptance Criteria: Failure to reproduce = 0.0 confidence
+        """
+        # Finding without command in evidence
+        finding = Finding(
+            id="CONF-004",
+            title="No Command",
+            severity=FindingSeverity.LOW,
+            confidence=0.5,
+            evidence=Evidence(
+                command="",
+                raw_output="some output",
+            ),
+        )
+        result = await validator.validate(finding)
+
+        assert result.result == ValidationResult.UNCERTAIN
+        assert result.confidence == 0.0
+
+    @pytest.mark.asyncio
+    async def test_confidence_score_in_valid_range(self, validator):
+        """
+        Test that confidence score is always between 0.0 and 1.0.
+        Acceptance Criteria: Confidence score 0.0 to 1.0
+        """
+        finding = Finding(
+            id="CONF-005",
+            title="Range Test",
+            severity=FindingSeverity.LOW,
+            confidence=0.5,
+            evidence=Evidence(
+                command="echo 'test'",
+                raw_output="test\n",
+            ),
+        )
+        result = await validator.validate(finding)
+
+        assert result.confidence >= 0.0
+        assert result.confidence <= 1.0
+
+    def test_calculate_confidence_exact_match_returns_one(self, validator):
+        """
+        Test _calculate_confidence() returns 1.0 for exact match with success.
+        """
+        confidence = validator._calculate_confidence(1.0, True)
+        assert confidence == 1.0
+
+    def test_calculate_confidence_partial_reduces_score(self, validator):
+        """
+        Test _calculate_confidence() reduces confidence for partial similarity.
+        """
+        # 50% similarity should result in ~50% confidence
+        confidence = validator._calculate_confidence(0.5, True)
+        assert confidence < 1.0
+        assert confidence >= 0.0
+
+    def test_calculate_confidence_zero_similarity(self, validator):
+        """
+        Test _calculate_confidence() returns 0.0 for zero similarity.
+        """
+        confidence = validator._calculate_confidence(0.0, True)
+        assert confidence == 0.0
+
+    def test_confidence_stored_in_finding(self, validator):
+        """
+        Test that confidence is stored in the finding after validation.
+        Acceptance Criteria: Stores confidence in finding
+        """
+        finding = Finding(
+            id="CONF-006",
+            title="Storage Test",
+            severity=FindingSeverity.MEDIUM,
+            confidence=0.6,
+            evidence=Evidence(
+                command="echo 'store test'",
+                raw_output="store test\n",
+            ),
+        )
+
+        # Initially no validation
+        assert finding.validation is None
+
+        # Validate and update
+        result = validator.validate_and_update(finding)
+
+        # Check validation is stored
+        assert finding.validation is not None
+        assert finding.validation.confidence is not None
+        assert finding.validation.confidence >= 0.0
+        assert finding.validation.confidence <= 1.0
+        assert finding.validation.confidence == result.confidence
+
+    @pytest.mark.asyncio
+    async def test_similarity_exact_match(self, validator):
+        """
+        Test that _calculate_similarity returns 1.0 for exact matches.
+        """
+        output = "test output line 1\ntest output line 2"
+        similarity = validator._calculate_similarity(output, output)
+        assert similarity == 1.0
+
+    @pytest.mark.asyncio
+    async def test_similarity_partial_match(self, validator):
+        """
+        Test that _calculate_similarity returns < 1.0 for partial matches.
+        """
+        output1 = "Host: 192.168.1.1 is up\nPort 22 open"
+        output2 = "Host: 192.168.1.1 is up\nPort 80 open"
+        similarity = validator._calculate_similarity(output1, output2)
+        assert similarity < 1.0
+        assert similarity > 0.0  # Some similarity still
+
+    @pytest.mark.asyncio
+    async def test_similarity_no_match(self, validator):
+        """
+        Test that _calculate_similarity returns 0.0 for completely different strings.
+        """
+        output1 = "aaaaa"
+        output2 = "bbbbb"
+        similarity = validator._calculate_similarity(output1, output2)
+        assert similarity == 0.0

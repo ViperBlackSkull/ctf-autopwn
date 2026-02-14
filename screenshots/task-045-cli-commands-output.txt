@@ -1,0 +1,80 @@
+===== PENTEST-WORKFLOW RULES LIST =====
+
+====================================================================================================
+  LEARNED REJECTION RULES
+====================================================================================================
+
+ID               Pattern                        Type       Severity   Matches    Status    
+----------------------------------------------------------------------------------------------------
+rule-31fdd944    SMB signing enabled            substring  Low        0          Enabled
+rule-aee04a01    SSL certificate.*self-signed   regex      Medium     0          Enabled
+rule-b43d1809    * informational *              glob       Info       0          Enabled
+
+[*] Total rules: 3
+
+===== PENTEST-WORKFLOW RULES SHOW =====
+
+============================================================
+  RULE DETAILS: rule-31fdd944
+============================================================
+
+Pattern Information
+------------------------------
+  Pattern:      SMB signing enabled
+  Pattern Type: substring
+  Severity:     Low
+
+Rule Details
+------------------------------
+  Reason:       SMB signing is not a security issue
+  Created:      2026-02-14 17:21:14
+  Match Count:  0
+  Status:       Enabled
+
+Tags
+------------------------------
+  smb, false-positive
+
+[*] Storage: /home/viper/.pentest_workflow/learned_rules.json
+
+===== PENTEST-WORKFLOW RULES EXPORT =====
+[+] Exported 3 rules to: /tmp/task045-export.json
+[*] File size: 1253 bytes
+
+===== PENTEST-WORKFLOW RULES DELETE =====
+Rule to delete: rule-b43d1809
+  Pattern: * informational *
+  Reason:  Informational findings do not require action
+
+[+] Rule deleted: rule-b43d1809
+
+===== PENTEST-WORKFLOW RULES LIST (after delete) =====
+
+====================================================================================================
+  LEARNED REJECTION RULES
+====================================================================================================
+
+ID               Pattern                        Type       Severity   Matches    Status    
+----------------------------------------------------------------------------------------------------
+rule-31fdd944    SMB signing enabled            substring  Low        0          Enabled
+rule-aee04a01    SSL certificate.*self-signed   regex      Medium     0          Enabled
+
+[*] Total rules: 2
+
+===== PENTEST-WORKFLOW RULES IMPORT =====
+[*] File contains 3 rules to import.
+[*] Current store has 2 rules.
+
+
+[+] Import complete!
+[*]   Added:   1
+[!]   Skipped: 2 (existing rules with same ID)
+[*]   Total:   3
+
+===== PENTEST-WORKFLOW RULES CLEAR =====
+[!] This will delete all 3 rules.
+
+[+] Cleared 3 rules.
+
+===== PENTEST-WORKFLOW RULES LIST (after clear) =====
+[*] No rules found.

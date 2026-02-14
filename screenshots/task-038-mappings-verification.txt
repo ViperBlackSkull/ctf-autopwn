@@ -1,0 +1,34 @@
+======================================================================
+TASK TYPE TO TOOL MAPPINGS VERIFICATION
+======================================================================
+
+1. MAPPING CONFIGURATION (TASK_TOOL_MAPPINGS):
+--------------------------------------------------
+  network_discovery    -> ['nmap']             [PASS]
+  port_scan            -> ['nmap']             [PASS]
+  smb_enum             -> ['crackmapexec']     [PASS]
+  web_enum             -> ['whatweb']          [PASS]
+  dir_fuzz             -> ['ffuf']             [PASS]
+  kerberos_enum        -> ['kerbrute']         [PASS]
+
+2. TOOL SELECTOR SELECTION TESTS:
+--------------------------------------------------
+  network_discovery    -> nmap            [PASS]
+  port_scan            -> nmap            [PASS]
+  smb_enum             -> crackmapexec    [PASS]
+  web_enum             -> whatweb         [PASS]
+  dir_fuzz             -> ffuf            [PASS]
+  kerberos_enum        -> kerbrute        [PASS]
+
+3. COMMAND TEMPLATES:
+--------------------------------------------------
+  nmap: nmap -sC -sV -oN {output_file} {target}
+  nmap: nmap -sC -sV -oN {output_file} {target}
+  crackmapexec: crackmapexec smb {target} -u {username} -p {password} -o {output_file}
+  whatweb: whatweb {target} --log-json={output_file}
+  ffuf: ffuf -u {target}/FUZZ -w {wordlist} -o {output_file} -of json
+  kerbrute: kerbrute userenum -d {domain} --dc {target} {wordlist} -o {output_file}
+
+======================================================================
+VERIFICATION COMPLETE: All 6 task type mappings are correctly configured
+======================================================================

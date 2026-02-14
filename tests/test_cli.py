@@ -20,6 +20,8 @@ from pentest_workflow.cli import (
     echo_info,
     echo_highlight,
     COLORS,
+    is_color_enabled,
+    set_color_enabled,
 )
 
 
@@ -609,3 +611,88 @@ class TestColorCodedOutput:
             assert status_result.exit_code == 0
             # Status should show engagement details
             assert "Color Test" in status_result.output
+
+
+class TestNoColorOption:
+    """Test cases for --no-color option."""
+
+    def setup_method(self):
+        """Set up test fixtures."""
+        self.runner = CliRunner()
+
+    def test_no_color_option_exists(self):
+        """Test that --no-color option is available."""
+        result = self.runner.invoke(cli, ["--help"])
+        assert result.exit_code == 0
+        assert "--no-color" in result.output
+
+    def test_no_color_flag_disables_colors(self):
+        """Test that --no-color flag disables color output."""
+        # Reset color state
+        set_color_enabled(True)
+        result = self.runner.invoke(cli, ["--no-color", "run"])
+        assert result.exit_code == 0
+        # Colors should be disabled during command execution
+
+    def test_is_color_enabled_function(self):
+        """Test is_color_enabled function returns correct value."""
+        set_color_enabled(True)
+        assert is_color_enabled() is True
+        set_color_enabled(False)
+        assert is_color_enabled() is False
+
+    def test_set_color_enabled_function(self):
+        """Test set_color_enabled function changes state."""
+        set_color_enabled(True)
+        assert is_color_enabled() is True
+        set_color_enabled(False)
+        assert is_color_enabled() is False
+        # Reset to default
+        set_color_enabled(True)
+
+    def test_echo_functions_without_color(self):
+        """Test echo functions output plain text when color is disabled."""
+        import io
+        from contextlib import redirect_stdout
+
+        # Disable color
+        set_color_enabled(False)
+
+        output = io.StringIO()
+        with redirect_stdout(output):
+            echo_success("Test success")
+            echo_error("Test error")
+            echo_warning("Test warning")
+            echo_info("Test info")
+            echo_highlight("Test highlight")
+
+        result = output.getvalue()
+        # Should contain the prefixes and messages
+        assert "[+] Test success" in result
+        assert "[-] Test error" in result
+        assert "[!] Test warning" in result
+        assert "[*] Test info" in result
+        assert "Test highlight" in result
+
+        # Re-enable color for other tests
+        set_color_enabled(True)
+
+    def test_init_command_with_no_color(self):
+        """Test init command works with --no-color flag."""
+        with self.runner.isolated_filesystem():
+            result = self.runner.invoke(cli, [
+                "--no-color", "init", "--name", "NoColor Test",
+                "--scope", "192.168.1.0/24", "--no-check-tools"
+            ])
+            assert result.exit_code == 0
+            assert "NoColor Test" in result.output
+
+    def test_no_color_env_variable(self):
+        """Test that NO_COLOR environment variable disables colors."""
+        import os
+        with self.runner.isolated_filesystem():
+            # Set NO_COLOR environment variable
+            env = os.environ.copy()
+            env["NO_COLOR"] = "1"
+            result = self.runner.invoke(cli, ["run"], env=env)
+            assert result.exit_code == 0

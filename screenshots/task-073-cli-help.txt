@@ -1,0 +1,39 @@
+Usage: pentest-workflow [OPTIONS] COMMAND [ARGS]...
+
+  Pentest Workflow - Autonomous Security Testing Workflow Orchestration Tool.
+
+  This CLI provides commands for managing penetration testing engagements,
+  running security tools, tracking findings, and generating reports.
+
+  Logging Options:
+    --verbose/-v       Enable INFO level logging
+    --debug/-d         Enable DEBUG level logging
+    --log-level LEVEL  Set explicit log level (DEBUG, INFO, WARNING, ERROR)
+    --log-file PATH    Write logs to a file
+
+  Output Options:
+    --no-color         Disable colored terminal output
+
+  Environment Variables:
+    PENTEST_WORKFLOW_LOG_LEVEL  Default log level
+    PENTEST_WORKFLOW_LOG_FILE   Default log file path
+    NO_COLOR                    Disable colored output (any value disables colors)
+
+Options:
+  -v, --verbose                   Enable verbose output (INFO level)
+  -d, --debug                     Enable debug output (DEBUG level)
+  --log-level [debug|info|warning|error]
+                                  Set explicit log level (overrides --verbose
+                                  and --debug)
+  --log-file PATH                 Path to log file for persistent logging
+  --no-color                      Disable colored output (useful for CI/non-
+                                  TTY environments)
+  --version                       Show the version and exit.
+  --help                          Show this message and exit.
+
+Commands:
+  init    Initialize a new penetration testing engagement.
+  report  Generate a report of the engagement findings.
+  run     Run a penetration testing workflow or specific tool.
+  status  Show the status of the current engagement.
+  task    Manage tasks within an engagement.

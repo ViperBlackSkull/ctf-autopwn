@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pentest Workflow - Color-Coded Output Demo</title>
+    <style>
+        body {
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            padding: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #569cd6;
+            border-bottom: 2px solid #569cd6;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #4ec9b0;
+            margin-top: 30px;
+        }
+        .terminal {
+            background-color: #0c0c0c;
+            border: 1px solid #333;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+        .success {
+            color: #4ec9b0;
+        }
+        .error {
+            color: #f14c4c;
+        }
+        .warning {
+            color: #cca700;
+        }
+        .info {
+            color: #3794ff;
+        }
+        .highlight {
+            color: #00d7ff;
+        }
+        .plain {
+            color: #d4d4d4;
+        }
+        .prefix {
+            font-weight: bold;
+        }
+        .description {
+            color: #9cdcfe;
+            margin-bottom: 5px;
+        }
+        .option {
+            color: #ce9178;
+        }
+    </style>
+</head>
+<body>
+    <h1>Pentest Workflow - Color-Coded Terminal Output</h1>
+    <p>Task-073: Add color-coded output to terminal</p>
+
+    <h2>1. Help Command (--help) with Color Options</h2>
+    <div class="terminal">
+        <div class="plain">$ pentest-workflow --help</div>
+        <br>
+        <div class="plain">Usage: pentest-workflow [OPTIONS] COMMAND [ARGS]...</div>
+        <br>
+        <div class="plain">Pentest Workflow - Autonomous Security Testing Workflow Orchestration Tool.</div>
+        <br>
+        <div class="description">Logging Options:</div>
+        <div class="option">  --verbose/-v       Enable INFO level logging</div>
+        <div class="option">  --debug/-d         Enable DEBUG level logging</div>
+        <div class="option">  --log-level LEVEL  Set explicit log level</div>
+        <div class="option">  --log-file PATH    Write logs to a file</div>
+        <br>
+        <div class="description">Output Options:</div>
+        <div class="option">  --no-color         Disable colored terminal output</div>
+        <br>
+        <div class="description">Environment Variables:</div>
+        <div class="option">  NO_COLOR           Disable colored output</div>
+    </div>
+
+    <h2>2. Success Messages (Green)</h2>
+    <div class="terminal">
+        <div class="plain">$ pentest-workflow init --name "Test" --scope 192.168.1.0/24</div>
+        <br>
+        <div class="info"><span class="prefix">[*]</span> Initializing engagement: Test</div>
+        <div class="highlight">  Scope: 192.168.1.0/24</div>
+        <div class="highlight">  Type: network</div>
+        <div class="success"><span class="prefix">[+]</span> Engagement initialized successfully!</div>
+        <br>
+        <div class="highlight">Engagement Details:</div>
+        <div class="plain">  Name:       Test</div>
+        <div class="plain">  Scope:      192.168.1.0/24</div>
+        <div class="plain">  Type:       network</div>
+        <br>
+        <div class="info"><span class="prefix">[*]</span> Use 'pentest-workflow status' to view engagement status.</div>
+    </div>
+
+    <h2>3. Info Messages (Blue)</h2>
+    <div class="terminal">
+        <div class="plain">$ pentest-workflow run</div>
+        <br>
+        <div class="info"><span class="prefix">[*]</span> Running full workflow</div>
+        <div class="success"><span class="prefix">[+]</span> Execution complete.</div>
+    </div>
+
+    <h2>4. Warning Messages (Yellow)</h2>
+    <div class="terminal">
+        <div class="plain">$ pentest-workflow status</div>
+        <br>
+        <div class="warning"><span class="prefix">[!]</span> No active engagement found.</div>
+        <div class="info"><span class="prefix">[*]</span> Use 'pentest-workflow init' to create a new engagement.</div>
+    </div>
+
+    <h2>5. Color Legend</h2>
+    <div class="terminal">
+        <div class="success"><span class="prefix">[+]</span> Success messages - GREEN</div>
+        <div class="error"><span class="prefix">[-]</span> Error messages - RED</div>
+        <div class="warning"><span class="prefix">[!]</span> Warning messages - YELLOW</div>
+        <div class="info"><span class="prefix">[*]</span> Info messages - BLUE</div>
+        <div class="highlight">Highlighted text - CYAN</div>
+    </div>
+
+    <h2>6. --no-color Option (Plain Output)</h2>
+    <div class="terminal">
+        <div class="plain">$ pentest-workflow --no-color status</div>
+        <br>
+        <div class="plain">[!] No active engagement found.</div>
+        <div class="plain">[*] Use 'pentest-workflow init' to create a new engagement.</div>
+    </div>
+
+    <h2>Implementation Details</h2>
+    <div class="terminal">
+        <div class="plain">Files Modified:</div>
+        <div class="plain">  - src/pentest_workflow/cli.py</div>
+        <div class="plain">    - Added colorama initialization for cross-platform support</div>
+        <div class="plain">    - Added --no-color option</div>
+        <div class="plain">    - Added is_color_enabled() and set_color_enabled() functions</div>
+        <div class="plain">    - Updated echo_success(), echo_error(), echo_warning(), echo_info(), echo_highlight()</div>
+        <div class="plain">  - tests/test_cli.py</div>
+        <div class="plain">    - Added TestNoColorOption test class with 7 new tests</div>
+        <br>
+        <div class="plain">Color Support:</div>
+        <div class="success">  - Success: Green (#4ec9b0)</div>
+        <div class="error">  - Error: Red (#f14c4c)</div>
+        <div class="warning">  - Warning: Yellow (#cca700)</div>
+        <div class="info">  - Info: Blue (#3794ff)</div>
+        <div class="highlight">  - Highlight: Cyan (#00d7ff)</div>
+        <br>
+        <div class="plain">Cross-Platform: Works on Linux, macOS, Windows via colorama</div>
+    </div>
+</body>
+</html>

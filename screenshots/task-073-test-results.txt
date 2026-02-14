@@ -1,0 +1,65 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-7.4.4, pluggy-1.6.0 -- /home/viper/Code/your-claude-engineer/generations/pentest-workflow/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/viper/Code/your-claude-engineer/generations/pentest-workflow
+configfile: pyproject.toml
+plugins: asyncio-0.23.8, cov-4.1.0
+asyncio: mode=Mode.AUTO
+collecting ... collected 18 items
+
+tests/test_cli.py::TestColorCodedOutput::test_colors_constant_exists PASSED [  5%]
+tests/test_cli.py::TestColorCodedOutput::test_colors_constant_values PASSED [ 11%]
+tests/test_cli.py::TestColorCodedOutput::test_echo_success_output PASSED [ 16%]
+tests/test_cli.py::TestColorCodedOutput::test_echo_success_has_prefix PASSED [ 22%]
+tests/test_cli.py::TestColorCodedOutput::test_echo_error_has_prefix PASSED [ 27%]
+tests/test_cli.py::TestColorCodedOutput::test_echo_warning_has_prefix PASSED [ 33%]
+tests/test_cli.py::TestColorCodedOutput::test_echo_info_has_prefix PASSED [ 38%]
+tests/test_cli.py::TestColorCodedOutput::test_echo_highlight_no_prefix PASSED [ 44%]
+tests/test_cli.py::TestColorCodedOutput::test_echo_functions_callable PASSED [ 50%]
+tests/test_cli.py::TestColorCodedOutput::test_echo_functions_used_in_cli_commands PASSED [ 55%]
+tests/test_cli.py::TestColorCodedOutput::test_status_command_uses_color_output PASSED [ 61%]
+tests/test_cli.py::TestNoColorOption::test_no_color_option_exists PASSED [ 66%]
+tests/test_cli.py::TestNoColorOption::test_no_color_flag_disables_colors PASSED [ 72%]
+tests/test_cli.py::TestNoColorOption::test_is_color_enabled_function PASSED [ 77%]
+tests/test_cli.py::TestNoColorOption::test_set_color_enabled_function PASSED [ 83%]
+tests/test_cli.py::TestNoColorOption::test_echo_functions_without_color PASSED [ 88%]
+tests/test_cli.py::TestNoColorOption::test_init_command_with_no_color PASSED [ 94%]
+tests/test_cli.py::TestNoColorOption::test_no_color_env_variable PASSED  [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:169: 536 warnings
+  /home/viper/Code/your-claude-engineer/generations/pentest-workflow/.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:169: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    return asyncio.iscoroutinefunction(obj) or inspect.isasyncgenfunction(obj)
+
+.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:433: 18 warnings
+  /home/viper/Code/your-claude-engineer/generations/pentest-workflow/.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:433: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    return asyncio.iscoroutinefunction(func)
+
+tests/test_cli.py::TestColorCodedOutput::test_colors_constant_exists
+  /home/viper/Code/your-claude-engineer/generations/pentest-workflow/.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:1005: DeprecationWarning: 'asyncio.get_event_loop_policy' is deprecated and slated for removal in Python 3.16
+    return asyncio.get_event_loop_policy()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+
+---------- coverage: platform linux, python 3.14.2-final-0 -----------
+Name                                         Stmts   Miss  Cover   Missing
+--------------------------------------------------------------------------
+src/pentest_workflow/__init__.py                14      0   100%
+src/pentest_workflow/cli.py                    381    184    52%   82, 84, 86, 91, 128, 136, 144, 152, 160, 224, 242, 259-260, 279, 286, 317-376, 387-416, 463-478, 507-509, 524-526, 546-548, 553, 573-575, 580-582, 585-587, 622, 626, 662-734, 754-762, 777-790, 797
+src/pentest_workflow/engagement_context.py     133     80    40%   119, 143-156, 181-201, 218-220, 240-242, 256-261, 272-273, 290-292, 309-311, 332-337, 351-356, 370-376, 390-396, 407-412, 423-428, 445-446
+src/pentest_workflow/engagement_store.py        90     66    27%   81-82, 95-133, 148, 172-181, 208-225, 246-287, 299-300, 315-324
+src/pentest_workflow/evidence.py               108     86    20%   37-38, 42, 57-64, 77-78, 98-137, 150-151, 174-184, 196-198, 210-222, 236-256, 270-298
+src/pentest_workflow/learning.py               131     97    26%   92-107, 120-160, 174, 198-206, 227-254, 267-298, 312-313, 333-342, 354, 369-374, 389-394, 406-409, 418, 427, 436, 448
+src/pentest_workflow/logging_config.py         113     49    57%   24-40, 55-56, 100-107, 122, 125, 142-145, 183-184, 211-231, 240-246, 290-292
+src/pentest_workflow/models.py                 226     53    77%   103-106, 130-132, 172-174, 180-182, 186, 207-210, 230-232, 237-238, 269-272, 277-279, 283-285, 319-321, 325-326, 330-331, 335-337, 341-344, 348-351, 355, 359
+src/pentest_workflow/storage.py                135     40    70%   95-96, 110-111, 122-124, 139, 146, 155, 161, 168, 175, 184-185, 302-303, 307-310, 334, 348-353, 385-402
+src/pentest_workflow/tool_registry.py          151     97    36%   48, 66-68, 74-76, 80-91, 154-156, 160-161, 173, 182, 191, 203, 219-249, 258, 267, 283-399, 413, 417, 421, 425, 434-437, 452-454
+src/pentest_workflow/tool_runner.py             60     47    22%   45-52, 59-64, 92-191
+src/pentest_workflow/tools/__init__.py           2      2     0%   7-15
+src/pentest_workflow/tools/registry.py          83     83     0%   9-305
+--------------------------------------------------------------------------
+TOTAL                                         1627    884    46%
+Coverage HTML written to dir htmlcov
+
+FAIL Required test coverage of 70% not reached. Total coverage: 45.67%
+======================= 18 passed, 555 warnings in 0.38s =======================

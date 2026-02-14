@@ -265,6 +265,30 @@ SMB    192.168.1.2    445    SERVER01    [+] SERVER01.example.com
         assert hosts[0].signing_enabled is False
         assert hosts[0].signing_required is False
 
+    def test_parse_output_with_signing_not_required(self):
+        """Test parsing output with signing 'not required' (same as disabled)."""
+        task = SMBEnumTask(network="192.168.1.0/24")
+
+        output = """SMB    192.168.1.2    445    SERVER01    [+] SERVER01 signing:not required OS:Windows 10
+"""
+        hosts = task.parse_output(output)
+
+        assert len(hosts) == 1
+        assert hosts[0].signing_enabled is False
+        assert hosts[0].signing_required is False
+
+    def test_parse_output_with_signing_not_required_no_space(self):
+        """Test parsing output with 'signing:notrequired' (no space variant)."""
+        task = SMBEnumTask(network="192.168.1.0/24")
+
+        output = """SMB    192.168.1.3    445    SERVER02    [+] SERVER02 signing:notrequired OS:Windows Server 2016
+"""
+        hosts = task.parse_output(output)
+
+        assert len(hosts) == 1
+        assert hosts[0].signing_enabled is False
+        assert hosts[0].signing_required is False
+
     def test_parse_output_with_null_session(self):
         """Test parsing output indicating null session access."""
         task = SMBEnumTask(network="192.168.1.0/24")
@@ -369,6 +393,47 @@ class TestSMBEnumTaskCreateFindings:
         assert "SMB Signing Disabled" in findings[0].title
         assert findings[0].severity == FindingSeverity.MEDIUM
         assert "192.168.1.2" in findings[0].affected_hosts
+
+    def test_create_findings_signing_not_required(self):
+        """Test finding creation when signing is 'not required' (same as disabled)."""
+        task = SMBEnumTask(network="192.168.1.0/24")
+
+        hosts = [
+            SMBHostInfo(
+                ip="192.168.1.5",
+                hostname="WORKSTATION01",
+                signing_enabled=False,
+                signing_required=False,
+            )
+        ]
+
+        findings = task.create_findings(hosts, "signing:not required")
+
+        assert len(findings) == 1
+        assert "SMB Signing Disabled" in findings[0].title
+        assert findings[0].severity == FindingSeverity.MEDIUM
+        assert "192.168.1.5" in findings[0].affected_hosts
+        # Verify confidence is set based on output clarity
+        assert findings[0].confidence >= 0.8
+
+    def test_create_findings_has_correct_confidence(self):
+        """Test that finding confidence is based on output clarity."""
+        task = SMBEnumTask(network="192.168.1.0/24")
+
+        hosts = [
+            SMBHostInfo(
+                ip="192.168.1.6",
+                hostname="SERVER05",
+                signing_enabled=False,
+                signing_required=False,
+            )
+        ]
+
+        findings = task.create_findings(hosts, "clear signing:disabled output")
+
+        assert len(findings) == 1
+        # Confidence should be high (0.9) for clear output
+        assert findings[0].confidence == 0.9
 
     def test_create_findings_null_session(self):
         """Test finding creation for null session access."""
@@ -802,3 +867,99 @@ SMB    192.168.1.3    445    FILESERVER    [+] FILESERVER null session allowed s
         # Should have detected null session and created finding
         assert len(result.findings) == 1
         assert "Null Session" in result.findings[0].title
+
+    @pytest.mark.asyncio
+    async def test_signing_not_required_creates_finding(self):
+        """Test that 'signing:not required' creates SMB Signing Disabled finding."""
+        context = EngagementContext()
+        task = SMBEnumTask(network="192.168.1.0/24", context=context)
+
+        mock_result = ToolResult(
+            tool="crackmapexec",
+            command="crackmapexec smb 192.168.1.0/24",
+            exit_code=0,
+            stdout="""SMB    192.168.1.10    445    WORKSTATION01    [+] WORKSTATION01 signing:not required OS:Windows 10
+""",
+            stderr="",
+            duration_seconds=5.0,
+        )
+
+        with patch("pentest_workflow.tasks.smb_enum.run_tool") as mock_run:
+            mock_run.return_value = mock_result
+
+            result = await task.execute()
+
+        # Verify finding is created for signing not required
+        assert len(result.findings) == 1
+        assert "SMB Signing Disabled" in result.findings[0].title
+        assert result.findings[0].severity == FindingSeverity.MEDIUM
+        assert "192.168.1.10" in result.findings[0].affected_hosts
+
+        # Verify finding was added to context
+        assert len(context.findings) == 1
+        assert context.findings[0].title == result.findings[0].title
+
+    @pytest.mark.asyncio
+    async def test_signing_enabled_no_finding_created(self):
+        """Test that no finding is created when signing is enabled/required."""
+        context = EngagementContext()
+        task = SMBEnumTask(network="192.168.1.0/24", context=context)
+
+        mock_result = ToolResult(
+            tool="crackmapexec",
+            command="crackmapexec smb 192.168.1.0/24",
+            exit_code=0,
+            stdout="""SMB    192.168.1.1    445    DC01    [+] DC01.example.com signing:required OS:Windows Server 2019
+SMB    192.168.1.2    445    SERVER01    [+] SERVER01 signing:enabled OS:Windows Server 2016
+""",
+            stderr="",
+            duration_seconds=5.0,
+        )
+
+        with patch("pentest_workflow.tasks.smb_enum.run_tool") as mock_run:
+            mock_run.return_value = mock_result
+
+            result = await task.execute()
+
+        # No findings should be created for signing enabled/required hosts
+        assert len(result.findings) == 0
+        assert len(context.findings) == 0
+
+    @pytest.mark.asyncio
+    async def test_mixed_signing_status_hosts(self):
+        """Test hosts with mixed signing status (some disabled, some enabled)."""
+        context = EngagementContext()
+        task = SMBEnumTask(network="192.168.1.0/24", context=context)
+
+        mock_result = ToolResult(
+            tool="crackmapexec",
+            command="crackmapexec smb 192.168.1.0/24",
+            exit_code=0,
+            stdout="""SMB    192.168.1.1    445    DC01    [+] DC01 signing:required OS:Windows Server 2019
+SMB    192.168.1.2    445    SERVER01    [+] SERVER01 signing:disabled OS:Windows Server 2016
+SMB    192.168.1.3    445    SERVER02    [+] SERVER02 signing:not required OS:Windows 10
+SMB    192.168.1.4    445    SERVER03    [+] SERVER03 signing:enabled OS:Windows Server 2019
+""",
+            stderr="",
+            duration_seconds=10.0,
+        )
+
+        with patch("pentest_workflow.tasks.smb_enum.run_tool") as mock_run:
+            mock_run.return_value = mock_result
+
+            result = await task.execute()
+
+        # Should have 2 findings: SERVER01 (disabled) and SERVER02 (not required)
+        assert len(result.findings) == 2
+
+        # Both should be SMB Signing Disabled with MEDIUM severity
+        for finding in result.findings:
+            assert "SMB Signing Disabled" in finding.title
+            assert finding.severity == FindingSeverity.MEDIUM
+
+        # Verify affected hosts
+        affected_hosts = []
+        for finding in result.findings:
+            affected_hosts.extend(finding.affected_hosts)
+        assert "192.168.1.2" in affected_hosts
+        assert "192.168.1.3" in affected_hosts

@@ -1,0 +1,102 @@
+================================================================================
+TASK-050: Unit Tests for Validator - Test Results
+================================================================================
+
+Test Command: python -m pytest tests/test_validator.py -v --no-cov
+
+================================================================================
+Test Session Info
+================================================================================
+Platform: linux
+Python: 3.14.2
+pytest: 9.0.2
+pluggy: 1.6.0
+
+================================================================================
+Test Results: 37 PASSED
+================================================================================
+
+tests/test_validator.py::TestValidateReproducible::test_validate_reproducible_returns_confirmed PASSED
+tests/test_validator.py::TestValidateReproducible::test_validate_reproducible_has_high_similarity PASSED
+tests/test_validator.py::TestValidateReproducible::test_validate_reproducible_command_executed PASSED
+tests/test_validator.py::TestValidateReproducible::test_validate_reproducible_details_message PASSED
+tests/test_validator.py::TestValidateReproducible::test_validate_reproducible_updates_finding PASSED
+tests/test_validator.py::TestValidateNonReproducible::test_validate_different_output_cannot_reproduce PASSED
+tests/test_validator.py::TestValidateNonReproducible::test_validate_different_output_has_details PASSED
+tests/test_validator.py::TestValidateNonReproducible::test_validate_no_command_returns_uncertain PASSED
+tests/test_validator.py::TestValidateNonReproducible::test_validate_no_command_has_error PASSED
+tests/test_validator.py::TestValidateNonReproducible::test_validate_nonexistent_tool_returns_uncertain PASSED
+tests/test_validator.py::TestValidateNonReproducible::test_validate_non_reproducible_updates_finding PASSED
+tests/test_validator.py::TestConfidenceScoring::test_exact_match_confidence_is_maximum PASSED
+tests/test_validator.py::TestConfidenceScoring::test_partial_match_reduced_confidence PASSED
+tests/test_validator.py::TestConfidenceScoring::test_confidence_within_valid_range PASSED
+tests/test_validator.py::TestConfidenceScoring::test_calculate_confidence_exact_match PASSED
+tests/test_validator.py::TestConfidenceScoring::test_calculate_confidence_zero_similarity PASSED
+tests/test_validator.py::TestConfidenceScoring::test_calculate_confidence_failure_reduces_score PASSED
+tests/test_validator.py::TestConfidenceScoring::test_calculate_confidence_bounds PASSED
+tests/test_validator.py::TestConfidenceScoring::test_confidence_stored_in_validation PASSED
+tests/test_validator.py::TestConfidenceScoring::test_similarity_identical_outputs PASSED
+tests/test_validator.py::TestConfidenceScoring::test_similarity_completely_different PASSED
+tests/test_validator.py::TestConfidenceScoring::test_similarity_empty_outputs PASSED
+tests/test_validator.py::TestHumanReviewPrompt::test_needs_review_for_low_confidence PASSED
+tests/test_validator.py::TestHumanReviewPrompt::test_no_review_for_high_confidence PASSED
+tests/test_validator.py::TestHumanReviewPrompt::test_review_threshold_boundary PASSED
+tests/test_validator.py::TestHumanReviewPrompt::test_prompt_for_decision_accept PASSED
+tests/test_validator.py::TestHumanReviewPrompt::test_prompt_for_decision_reject PASSED
+tests/test_validator.py::TestHumanReviewPrompt::test_prompt_for_decision_skip PASSED
+tests/test_validator.py::TestHumanReviewPrompt::test_display_finding_shows_details PASSED
+tests/test_validator.py::TestHumanReviewPrompt::test_non_interactive_auto_accepts PASSED
+tests/test_validator.py::TestHumanReviewPrompt::test_custom_threshold_affects_review PASSED
+tests/test_validator.py::TestHumanReviewPrompt::test_review_updates_finding_status PASSED
+tests/test_validator.py::TestHumanReviewPrompt::test_review_adds_validation_record PASSED
+tests/test_validator.py::TestHumanReviewPrompt::test_get_review_candidates_filters_correctly PASSED
+tests/test_validator.py::TestValidatorIntegration::test_validation_flow_confirmed_no_review PASSED
+tests/test_validator.py::TestValidatorIntegration::test_validation_flow_uncertain_triggers_review PASSED
+tests/test_validator.py::TestValidatorIntegration::test_full_validation_and_review_workflow PASSED
+
+================================================================================
+Acceptance Criteria Coverage
+================================================================================
+
+[PASS] test_validate_reproducible() tests confirmed findings
+       - 5 tests in TestValidateReproducible class covering:
+         - CONFIRMED result for reproducible findings
+         - High similarity scores
+         - Command execution tracking
+         - Appropriate details messages
+         - Validation record updates
+
+[PASS] test_validate_non_reproducible() tests uncertain findings
+       - 6 tests in TestValidateNonReproducible class covering:
+         - CANNOT_REPRODUCE result for different outputs
+         - UNCERTAIN result for missing commands
+         - UNCERTAIN result for non-existent tools
+         - Appropriate error messages
+
+[PASS] test_confidence_scoring() tests confidence calculation
+       - 11 tests in TestConfidenceScoring class covering:
+         - Exact match = 1.0 confidence
+         - Partial match reduces confidence
+         - Zero similarity = 0.0 confidence
+         - Command failure reduces confidence
+         - Confidence bounds (0.0 to 1.0)
+         - Confidence storage in validation
+
+[PASS] test_human_review_prompt() tests low confidence handling
+       - 12 tests in TestHumanReviewPrompt class covering:
+         - Low confidence findings need review
+         - High confidence findings skip review
+         - Threshold boundary testing
+         - Accept/Reject/Skip decision handling
+         - Non-interactive mode auto-accept
+         - Display finding details
+
+================================================================================
+Summary
+================================================================================
+Total Tests: 37
+Passed: 37
+Failed: 0
+Duration: 0.23s
+
+All acceptance criteria met.

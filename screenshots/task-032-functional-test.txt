@@ -1,0 +1,33 @@
+============================================================
+Task-032: Kerberos User Enumeration Task - Functional Test
+============================================================
+
+1. Task Creation:
+   Task ID: KERBEROS-00B6F6F5
+   Domain: TEST.LOCAL
+   Type: kerberos_enum
+   Command: userenum -d TEST.LOCAL --threads 20 --dc 192.168.1.10 /path/to/users.txt
+
+2. Kerbrute Output Parsing:
+   Discovered 4 valid users:
+     - administrator@test.local
+     - jsmith@test.local
+     - svc-sql@test.local
+     - guest@test.local
+
+3. Finding Generation:
+   Created 4 findings:
+     - [Medium] High-Value Kerberos User Discovered: administrator
+     - [Medium] High-Value Kerberos User Discovered: svc-sql
+     - [Medium] High-Value Kerberos User Discovered: guest
+     - [Info] Kerberos User Enumeration Success: 4 valid users found
+
+4. Import Verification:
+   Successfully imported from pentest_workflow.tasks:
+     - KerberosEnumTask
+     - KerberosEnumResult
+     - KerberosUser
+
+============================================================
+All functional tests PASSED!
+============================================================

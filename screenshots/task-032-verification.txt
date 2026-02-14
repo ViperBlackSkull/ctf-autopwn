@@ -1,0 +1,44 @@
+=== TASK-032: Kerberos User Enumeration Task ===
+
+Files Created/Modified:
+----------------------
+-rw-r--r-- 1 viper viper 21651 Feb 14 15:25 /home/viper/Code/your-claude-engineer/generations/pentest-workflow/src/pentest_workflow/tasks/kerberos_enum.py
+
+Test Results:
+-------------
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.0.2, pluggy-1.6.0 -- /home/viper/Code/your-claude-engineer/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/viper/Code/your-claude-engineer/generations/pentest-workflow
+configfile: pyproject.toml
+plugins: cov-7.0.0, anyio-4.12.1, asyncio-1.3.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 21 items
+
+tests/test_kerberos_enum.py::TestKerberosUser::test_kerberos_user_creation PASSED [  4%]
+tests/test_kerberos_enum.py::TestKerberosUser::test_kerberos_user_to_dict PASSED [  9%]
+tests/test_kerberos_enum.py::TestKerberosUser::test_kerberos_user_str PASSED [ 14%]
+tests/test_kerberos_enum.py::TestKerberosEnumResult::test_result_creation PASSED [ 19%]
+tests/test_kerberos_enum.py::TestKerberosEnumTask::test_task_initialization PASSED [ 23%]
+tests/test_kerberos_enum.py::TestKerberosEnumTask::test_task_initialization_with_custom_params PASSED [ 28%]
+tests/test_kerberos_enum.py::TestKerberosEnumTask::test_normalize_domain PASSED [ 33%]
+tests/test_kerberos_enum.py::TestKerberosEnumTask::test_get_command_basic PASSED [ 38%]
+tests/test_kerberos_enum.py::TestKerberosEnumTask::test_get_command_with_dc_ip PASSED [ 42%]
+tests/test_kerberos_enum.py::TestKerberosEnumTask::test_parse_output_valid_users PASSED [ 47%]
+tests/test_kerberos_enum.py::TestKerberosEnumTask::test_parse_output_empty PASSED [ 52%]
+tests/test_kerberos_enum.py::TestKerberosEnumTask::test_create_findings_high_value_users PASSED [ 57%]
+tests/test_kerberos_enum.py::TestKerberosEnumTask::test_create_findings_summary PASSED [ 61%]
+tests/test_kerberos_enum.py::TestKerberosEnumTask::test_to_dict PASSED   [ 66%]
+tests/test_kerberos_enum.py::TestKerberosEnumTask::test_from_dict PASSED [ 71%]
+tests/test_kerberos_enum.py::TestKerberosEnumTaskExecute::test_execute_success_with_users PASSED [ 76%]
+tests/test_kerberos_enum.py::TestKerberosEnumTaskExecute::test_execute_no_users_found PASSED [ 80%]
+tests/test_kerberos_enum.py::TestKerberosEnumTaskExecute::test_execute_with_context PASSED [ 85%]
+tests/test_kerberos_enum.py::TestKerberosEnumTaskExecute::test_execute_with_evidence_manager PASSED [ 90%]
+tests/test_kerberos_enum.py::TestKerberosEnumTaskExecute::test_execute_missing_wordlist PASSED [ 95%]
+tests/test_kerberos_enum.py::TestKerberosEnumTaskExecute::test_execute_tool_not_found PASSED [100%]
+
+============================== 21 passed in 0.13s ==============================
+
+Import Verification:
+-------------------
+Successfully imported KerberosEnumTask, KerberosEnumResult, KerberosUser from pentest_workflow.tasks

@@ -451,9 +451,10 @@ class TestSMBEnumTaskCreateFindings:
         findings = task.create_findings(hosts, "test output")
 
         assert len(findings) == 1
-        assert "Null Session" in findings[0].title
-        assert findings[0].severity == FindingSeverity.HIGH
+        assert "Null Session Available" in findings[0].title
+        assert findings[0].severity == FindingSeverity.MEDIUM
         assert "192.168.1.3" in findings[0].affected_hosts
+        assert findings[0].confidence >= 0.8
 
     def test_create_findings_multiple_vulnerabilities(self):
         """Test finding creation for host with multiple vulnerabilities."""
@@ -472,8 +473,9 @@ class TestSMBEnumTaskCreateFindings:
 
         assert len(findings) == 2
         severities = [f.severity for f in findings]
+        # Both null session and signing disabled are MEDIUM
         assert FindingSeverity.MEDIUM in severities
-        assert FindingSeverity.HIGH in severities
+        assert severities.count(FindingSeverity.MEDIUM) == 2
 
     def test_create_findings_no_vulnerabilities(self):
         """Test that no findings are created for secure hosts."""
@@ -506,7 +508,7 @@ class TestSMBEnumTaskCreateFindings:
         findings = task.create_findings(hosts, "test output")
 
         assert len(findings) == 1  # Only SERVER02 has issue (null session)
-        assert "Null Session" in findings[0].title
+        assert "Null Session Available" in findings[0].title
 
     def test_create_findings_includes_evidence(self):
         """Test that findings include evidence."""
@@ -866,7 +868,8 @@ SMB    192.168.1.3    445    FILESERVER    [+] FILESERVER null session allowed s
 
         # Should have detected null session and created finding
         assert len(result.findings) == 1
-        assert "Null Session" in result.findings[0].title
+        assert "Null Session Available" in result.findings[0].title
+        assert result.findings[0].severity == FindingSeverity.MEDIUM
 
     @pytest.mark.asyncio
     async def test_signing_not_required_creates_finding(self):
@@ -963,3 +966,217 @@ SMB    192.168.1.4    445    SERVER03    [+] SERVER03 signing:enabled OS:Windows
             affected_hosts.extend(finding.affected_hosts)
         assert "192.168.1.2" in affected_hosts
         assert "192.168.1.3" in affected_hosts
+
+
+class TestNullSessionDetection:
+    """Tests for null session detection feature (task-029)."""
+
+    def test_parse_null_session_from_output(self):
+        """Test parsing null session availability from crackmapexec output."""
+        task = SMBEnumTask(network="192.168.1.0/24")
+
+        output = """SMB    192.168.1.10    445    FILESERVER    [+] FILESERVER null session allowed OS:Windows Server 2016
+"""
+        hosts = task.parse_output(output)
+
+        assert len(hosts) == 1
+        assert hosts[0].null_session is True
+        assert hosts[0].ip == "192.168.1.10"
+
+    def test_parse_guest_session_as_null_session(self):
+        """Test that guest session is detected as null session."""
+        task = SMBEnumTask(network="192.168.1.0/24")
+
+        output = """SMB    192.168.1.11    445    SERVER01    [+] SERVER01 guest session enabled
+"""
+        hosts = task.parse_output(output)
+
+        assert len(hosts) == 1
+        assert hosts[0].null_session is True
+
+    def test_parse_anonymous_login_as_null_session(self):
+        """Test that anonymous login is detected as null session."""
+        task = SMBEnumTask(network="192.168.1.0/24")
+
+        output = """SMB    192.168.1.12    445    SERVER02    [+] SERVER02 anonymous login permitted
+"""
+        hosts = task.parse_output(output)
+
+        assert len(hosts) == 1
+        assert hosts[0].null_session is True
+
+    def test_parse_no_null_session_when_not_allowed(self):
+        """Test that null_session is False when not allowed."""
+        task = SMBEnumTask(network="192.168.1.0/24")
+
+        output = """SMB    192.168.1.13    445    SECURESERVER    [+] SECURESERVER signing:required OS:Windows Server 2019
+"""
+        hosts = task.parse_output(output)
+
+        assert len(hosts) == 1
+        assert hosts[0].null_session is False
+
+    def test_create_finding_null_session_available_title(self):
+        """Test that null session finding has correct title."""
+        task = SMBEnumTask(network="192.168.1.0/24", task_id="NULL-TEST-001")
+
+        hosts = [
+            SMBHostInfo(
+                ip="192.168.1.50",
+                hostname="VULNSERVER",
+                null_session=True,
+                signing_enabled=True,
+            )
+        ]
+
+        findings = task.create_findings(hosts, "crackmapexec output evidence")
+
+        assert len(findings) == 1
+        assert findings[0].title == "Null Session Available on 192.168.1.50"
+
+    def test_create_finding_null_session_medium_severity(self):
+        """Test that null session finding has MEDIUM severity."""
+        task = SMBEnumTask(network="192.168.1.0/24")
+
+        hosts = [
+            SMBHostInfo(
+                ip="192.168.1.51",
+                hostname="TESTSERVER",
+                null_session=True,
+                signing_enabled=True,
+            )
+        ]
+
+        findings = task.create_findings(hosts, "test output")
+
+        assert len(findings) == 1
+        assert findings[0].severity == FindingSeverity.MEDIUM
+
+    def test_create_finding_null_session_confidence(self):
+        """Test that null session finding has appropriate confidence."""
+        task = SMBEnumTask(network="192.168.1.0/24")
+
+        hosts = [
+            SMBHostInfo(
+                ip="192.168.1.52",
+                hostname="TESTSERVER2",
+                null_session=True,
+                signing_enabled=True,
+            )
+        ]
+
+        findings = task.create_findings(hosts, "null session output")
+
+        assert len(findings) == 1
+        # Confidence should be 0.85
+        assert findings[0].confidence == 0.85
+
+    def test_create_finding_null_session_includes_evidence(self):
+        """Test that null session finding includes evidence output."""
+        task = SMBEnumTask(network="192.168.1.0/24")
+
+        hosts = [
+            SMBHostInfo(
+                ip="192.168.1.53",
+                hostname="TESTSERVER3",
+                null_session=True,
+                signing_enabled=True,
+            )
+        ]
+
+        raw_output = "SMB    192.168.1.53    445    TESTSERVER3    [+] null session allowed"
+        findings = task.create_findings(hosts, raw_output)
+
+        assert len(findings) == 1
+        assert findings[0].evidence is not None
+        assert findings[0].evidence.raw_output == raw_output
+        assert findings[0].evidence.command == "crackmapexec smb 192.168.1.0/24"
+
+    @pytest.mark.asyncio
+    async def test_null_session_integrated_into_engagement_context(self):
+        """Test that null session findings are added to engagement context."""
+        context = EngagementContext()
+        task = SMBEnumTask(network="192.168.1.0/24", context=context)
+
+        mock_result = ToolResult(
+            tool="crackmapexec",
+            command="crackmapexec smb 192.168.1.0/24",
+            exit_code=0,
+            stdout="""SMB    192.168.1.100    445    TARGET    [+] TARGET null session allowed signing:enabled
+""",
+            stderr="",
+            duration_seconds=5.0,
+        )
+
+        with patch("pentest_workflow.tasks.smb_enum.run_tool") as mock_run:
+            mock_run.return_value = mock_result
+
+            result = await task.execute()
+
+        # Verify finding is in result
+        assert len(result.findings) == 1
+        assert "Null Session Available" in result.findings[0].title
+
+        # Verify finding is in context
+        assert len(context.findings) == 1
+        assert context.findings[0].severity == FindingSeverity.MEDIUM
+
+    @pytest.mark.asyncio
+    async def test_no_null_session_no_finding(self):
+        """Test that no finding is created when null sessions are not allowed."""
+        context = EngagementContext()
+        task = SMBEnumTask(network="192.168.1.0/24", context=context)
+
+        mock_result = ToolResult(
+            tool="crackmapexec",
+            command="crackmapexec smb 192.168.1.0/24",
+            exit_code=0,
+            stdout="""SMB    192.168.1.101    445    SECURESERVER    [+] SECURESERVER signing:required OS:Windows Server 2019
+""",
+            stderr="",
+            duration_seconds=5.0,
+        )
+
+        with patch("pentest_workflow.tasks.smb_enum.run_tool") as mock_run:
+            mock_run.return_value = mock_result
+
+            result = await task.execute()
+
+        # No null session finding should be created
+        assert len(result.findings) == 0
+        assert len(context.findings) == 0
+
+    @pytest.mark.asyncio
+    async def test_multiple_null_session_hosts(self):
+        """Test detection of null sessions on multiple hosts."""
+        task = SMBEnumTask(network="192.168.1.0/24")
+
+        mock_result = ToolResult(
+            tool="crackmapexec",
+            command="crackmapexec smb 192.168.1.0/24",
+            exit_code=0,
+            stdout="""SMB    192.168.1.10    445    SERVER1    [+] SERVER1 null session allowed signing:enabled
+SMB    192.168.1.11    445    SERVER2    [+] SERVER2 null session allowed signing:disabled
+SMB    192.168.1.12    445    SERVER3    [+] SERVER3 signing:required
+""",
+            stderr="",
+            duration_seconds=10.0,
+        )
+
+        with patch("pentest_workflow.tasks.smb_enum.run_tool") as mock_run:
+            mock_run.return_value = mock_result
+
+            result = await task.execute()
+
+        # Should have 3 findings: 2 null sessions + 1 signing disabled
+        assert len(result.findings) == 3
+
+        null_session_findings = [f for f in result.findings if "Null Session Available" in f.title]
+        signing_findings = [f for f in result.findings if "SMB Signing Disabled" in f.title]
+
+        assert len(null_session_findings) == 2
+        assert len(signing_findings) == 1
+
+        # All null session findings should be MEDIUM severity
+        for finding in null_session_findings:
+            assert finding.severity == FindingSeverity.MEDIUM

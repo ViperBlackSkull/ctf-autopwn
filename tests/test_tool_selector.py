@@ -521,3 +521,208 @@ class TestSelectToolConvenience:
         result = select_tool(TaskType.NETWORK_DISCOVERY, context)
         assert result is not None
         assert "target" in result.command_args
+
+
+class TestAllSixTaskTypesMapping:
+    """Comprehensive tests for all 6 required task type mappings."""
+
+    @pytest.fixture
+    def selector(self):
+        """Create a fresh ToolSelector for each test."""
+        selector = ToolSelector()
+        selector.clear_cache()
+        return selector
+
+    def test_network_discovery_returns_nmap(self, selector):
+        """Test that network_discovery returns nmap tool."""
+        with patch.object(selector, "_check_tool_availability", return_value=True):
+            result = selector.select_tool(TaskType.NETWORK_DISCOVERY)
+            assert result is not None
+            assert result.tool.name == "nmap"
+            assert result.is_available is True
+
+    def test_port_scan_returns_nmap(self, selector):
+        """Test that port_scan returns nmap tool."""
+        with patch.object(selector, "_check_tool_availability", return_value=True):
+            result = selector.select_tool(TaskType.PORT_SCAN)
+            assert result is not None
+            assert result.tool.name == "nmap"
+            assert result.is_available is True
+
+    def test_smb_enum_returns_crackmapexec(self, selector):
+        """Test that smb_enum returns crackmapexec tool."""
+        with patch.object(selector, "_check_tool_availability", return_value=True):
+            result = selector.select_tool(TaskType.SMB_ENUM)
+            assert result is not None
+            assert result.tool.name == "crackmapexec"
+            assert result.is_available is True
+
+    def test_web_enum_returns_whatweb(self, selector):
+        """Test that web_enum returns whatweb tool."""
+        with patch.object(selector, "_check_tool_availability", return_value=True):
+            result = selector.select_tool(TaskType.WEB_ENUM)
+            assert result is not None
+            assert result.tool.name == "whatweb"
+            assert result.is_available is True
+
+    def test_dir_fuzz_returns_ffuf(self, selector):
+        """Test that dir_fuzz returns ffuf tool."""
+        with patch.object(selector, "_check_tool_availability", return_value=True):
+            result = selector.select_tool(TaskType.DIR_FUZZ)
+            assert result is not None
+            assert result.tool.name == "ffuf"
+            assert result.is_available is True
+
+    def test_kerberos_enum_returns_kerbrute(self, selector):
+        """Test that kerberos_enum returns kerbrute tool."""
+        with patch.object(selector, "_check_tool_availability", return_value=True):
+            result = selector.select_tool(TaskType.KERBEROS_ENUM)
+            assert result is not None
+            assert result.tool.name == "kerbrute"
+            assert result.is_available is True
+
+
+class TestInvalidTaskTypeAndNoToolAvailable:
+    """Tests for invalid task types and tasks with no available tools."""
+
+    @pytest.fixture
+    def selector(self):
+        """Create a fresh ToolSelector for each test."""
+        selector = ToolSelector()
+        selector.clear_cache()
+        return selector
+
+    def test_validation_task_type_returns_none_or_no_tool(self, selector):
+        """Test that validation task type (no tools mapped) returns None."""
+        result = selector.select_tool(TaskType.VALIDATION)
+        # VALIDATION has no primary tools, so should return None
+        assert result is None
+
+    def test_custom_task_type_returns_none_or_no_tool(self, selector):
+        """Test that custom task type (no tools mapped by default) returns None."""
+        # Get a fresh selector and clear any modifications
+        fresh_selector = ToolSelector()
+        fresh_selector.clear_cache()
+        # Reset CUSTOM mapping to empty (in case previous tests modified it)
+        fresh_selector.add_custom_mapping(
+            task_type=TaskType.CUSTOM,
+            primary_tools=[],
+            fallback_tools=[],
+        )
+        result = fresh_selector.select_tool(TaskType.CUSTOM)
+        # CUSTOM has no primary tools, so should return None
+        assert result is None
+
+    def test_task_with_no_available_tool_returns_unavailable(self, selector):
+        """Test that when a tool is not installed, is_available is False."""
+        # Simulate tool not being installed
+        with patch.object(selector, "_check_tool_availability", return_value=False):
+            result = selector.select_tool(TaskType.NETWORK_DISCOVERY)
+            assert result is not None
+            assert result.tool.name == "nmap"  # Tool is still identified
+            assert result.is_available is False  # But marked as unavailable
+            assert result.fallback_reason is not None
+            assert "not installed" in result.fallback_reason.lower()
+
+    def test_all_six_tools_unavailable_scenario(self, selector):
+        """Test all 6 task types when tools are not installed."""
+        task_types = [
+            TaskType.NETWORK_DISCOVERY,
+            TaskType.PORT_SCAN,
+            TaskType.SMB_ENUM,
+            TaskType.WEB_ENUM,
+            TaskType.DIR_FUZZ,
+            TaskType.KERBEROS_ENUM,
+        ]
+
+        with patch.object(selector, "_check_tool_availability", return_value=False):
+            for task_type in task_types:
+                result = selector.select_tool(task_type)
+                assert result is not None, f"No result for {task_type}"
+                assert result.is_available is False, f"Tool should be unavailable for {task_type}"
+                assert result.fallback_reason is not None, f"No fallback reason for {task_type}"
+
+    def test_get_available_tools_returns_empty_when_none_available(self, selector):
+        """Test that get_available_tools returns empty list when no tools available."""
+        with patch.object(selector, "_check_tool_availability", return_value=False):
+            tools = selector.get_available_tools(TaskType.NETWORK_DISCOVERY)
+            assert tools == []
+
+    def test_get_available_tools_returns_tool_when_available(self, selector):
+        """Test that get_available_tools returns tool when available."""
+        with patch.object(selector, "_check_tool_availability", return_value=True):
+            tools = selector.get_available_tools(TaskType.NETWORK_DISCOVERY)
+            assert len(tools) == 1
+            assert tools[0].name == "nmap"
+
+
+class TestCommandTemplateRendering:
+    """Tests for rendering commands from tool selections."""
+
+    @pytest.fixture
+    def selector(self):
+        """Create a fresh ToolSelector for each test."""
+        selector = ToolSelector()
+        selector.clear_cache()
+        return selector
+
+    def test_render_nmap_command_for_network_discovery(self, selector):
+        """Test rendering nmap command for network discovery."""
+        context = {"target": "192.168.1.0/24"}
+        with patch.object(selector, "_check_tool_availability", return_value=True):
+            result = selector.select_tool(TaskType.NETWORK_DISCOVERY, context)
+            assert result is not None
+            cmd = result.render_command(output_file="scan.txt")
+            assert "nmap" in cmd
+            assert "192.168.1.0/24" in cmd
+            assert "scan.txt" in cmd
+
+    def test_render_crackmapexec_command_for_smb_enum(self, selector):
+        """Test rendering crackmapexec command for SMB enumeration."""
+        context = {"target": "192.168.1.100", "username": "admin", "password": "pass"}
+        with patch.object(selector, "_check_tool_availability", return_value=True):
+            result = selector.select_tool(TaskType.SMB_ENUM, context)
+            assert result is not None
+            cmd = result.render_command(output_file="smb.txt")
+            assert "crackmapexec" in cmd
+            assert "192.168.1.100" in cmd
+            assert "admin" in cmd
+            assert "pass" in cmd
+
+    def test_render_whatweb_command_for_web_enum(self, selector):
+        """Test rendering whatweb command for web enumeration."""
+        context = {"target": "http://example.com"}
+        with patch.object(selector, "_check_tool_availability", return_value=True):
+            result = selector.select_tool(TaskType.WEB_ENUM, context)
+            assert result is not None
+            cmd = result.render_command(output_file="web.json")
+            assert "whatweb" in cmd
+            assert "example.com" in cmd
+            assert "web.json" in cmd
+
+    def test_render_ffuf_command_for_dir_fuzz(self, selector):
+        """Test rendering ffuf command for directory fuzzing."""
+        context = {"target": "http://example.com", "wordlist": "/path/to/wordlist.txt"}
+        with patch.object(selector, "_check_tool_availability", return_value=True):
+            result = selector.select_tool(TaskType.DIR_FUZZ, context)
+            assert result is not None
+            cmd = result.render_command(output_file="ffuf.json")
+            assert "ffuf" in cmd
+            assert "example.com" in cmd
+            assert "/path/to/wordlist.txt" in cmd
+
+    def test_render_kerbrute_command_for_kerberos_enum(self, selector):
+        """Test rendering kerbrute command for Kerberos enumeration."""
+        context = {
+            "target": "dc.example.com",
+            "domain": "example.com",
+            "wordlist": "/path/to/users.txt",
+        }
+        with patch.object(selector, "_check_tool_availability", return_value=True):
+            result = selector.select_tool(TaskType.KERBEROS_ENUM, context)
+            assert result is not None
+            cmd = result.render_command(output_file="kerbrute.txt")
+            assert "kerbrute" in cmd
+            assert "dc.example.com" in cmd
+            assert "example.com" in cmd
+            assert "/path/to/users.txt" in cmd

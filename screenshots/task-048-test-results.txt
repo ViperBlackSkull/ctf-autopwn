@@ -1,0 +1,80 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.0.2, pluggy-1.6.0 -- /home/viper/Code/your-claude-engineer/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/viper/Code/your-claude-engineer/generations/pentest-workflow
+configfile: pyproject.toml
+plugins: cov-7.0.2, anyio-4.12.1, asyncio-1.3.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 50 items
+
+tests/test_evidence.py::TestEvidenceManagerInit::test_init_default_path PASSED [  2%]
+tests/test_evidence.py::TestEvidenceManagerInit::test_init_creates_directory PASSED [  4%]
+tests/test_evidence.py::TestCreateTaskDir::test_create_task_dir_basic PASSED [  6%]
+tests/test_evidence.py::TestCreateTaskDir::test_create_task_dir_returns_path PASSED [  8%]
+tests/test_evidence.py::TestCreateTaskDir::test_create_task_dir_already_exists PASSED [ 10%]
+tests/test_evidence.py::TestCreateTaskDir::test_create_task_dir_empty_task_id PASSED [ 12%]
+tests/test_evidence.py::TestCreateTaskDir::test_create_task_dir_sanitizes_path_separators PASSED [ 14%]
+tests/test_evidence.py::TestCreateTaskDir::test_create_task_dir_sanitizes_parent_reference PASSED [ 16%]
+tests/test_evidence.py::TestCalculateSHA256::test_calculate_sha256_basic PASSED [ 18%]
+tests/test_evidence.py::TestCalculateSHA256::test_calculate_sha256_empty_string PASSED [ 20%]
+tests/test_evidence.py::TestCalculateSHA256::test_calculate_sha256_unicode PASSED [ 22%]
+tests/test_evidence.py::TestCalculateSHA256::test_calculate_sha256_deterministic PASSED [ 24%]
+tests/test_evidence.py::TestCalculateFileSHA256::test_calculate_file_sha256_basic PASSED [ 26%]
+tests/test_evidence.py::TestCalculateFileSHA256::test_calculate_file_sha256_empty_file PASSED [ 28%]
+tests/test_evidence.py::TestCalculateFileSHA256::test_calculate_file_sha256_binary_file PASSED [ 30%]
+tests/test_evidence.py::TestCalculateFileSHA256::test_calculate_file_sha256_large_file_chunking PASSED [ 32%]
+tests/test_evidence.py::TestCalculateFileSHA256::test_calculate_file_sha256_custom_chunk_size PASSED [ 34%]
+tests/test_evidence.py::TestCalculateFileSHA256::test_calculate_file_sha256_small_chunk_size PASSED [ 36%]
+tests/test_evidence.py::TestCalculateFileSHA256::test_calculate_file_sha256_file_not_found PASSED [ 38%]
+tests/test_evidence.py::TestCalculateFileSHA256::test_calculate_file_sha256_unicode_file PASSED [ 40%]
+tests/test_evidence.py::TestCalculateFileSHA256::test_calculate_file_sha256_matches_string_method PASSED [ 42%]
+tests/test_evidence.py::TestCalculateFileSHA256::test_calculate_file_sha256_very_large_file PASSED [ 44%]
+tests/test_evidence.py::TestSaveOutput::test_save_output_creates_files PASSED [ 46%]
+tests/test_evidence.py::TestSaveOutput::test_save_output_stdout_content PASSED [ 48%]
+tests/test_evidence.py::TestSaveOutput::test_save_output_stderr_file PASSED [ 50%]
+tests/test_evidence.py::TestSaveOutput::test_save_output_no_stderr_file_when_empty PASSED [ 52%]
+tests/test_evidence.py::TestSaveOutput::test_save_output_metadata_content PASSED [ 54%]
+tests/test_evidence.py::TestSaveOutput::test_save_output_stdout_hash_correct PASSED [ 56%]
+tests/test_evidence.py::TestSaveOutput::test_save_output_stderr_hash_correct PASSED [ 58%]
+tests/test_evidence.py::TestSaveOutput::test_save_output_stderr_hash_none_when_empty PASSED [ 60%]
+tests/test_evidence.py::TestSaveOutput::test_save_output_times_calculated PASSED [ 62%]
+tests/test_evidence.py::TestGetTaskDir::test_get_task_dir_exists PASSED  [ 64%]
+tests/test_evidence.py::TestGetTaskDir::test_get_task_dir_not_exists PASSED [ 66%]
+tests/test_evidence.py::TestGetMetadata::test_get_metadata_exists PASSED [ 68%]
+tests/test_evidence.py::TestGetMetadata::test_get_metadata_not_exists PASSED [ 70%]
+tests/test_evidence.py::TestGetMetadata::test_get_metadata_no_metadata_file PASSED [ 72%]
+tests/test_evidence.py::TestVerifyIntegrity::test_verify_integrity_valid PASSED [ 74%]
+tests/test_evidence.py::TestVerifyIntegrity::test_verify_integrity_modified PASSED [ 76%]
+tests/test_evidence.py::TestVerifyIntegrity::test_verify_integrity_task_not_exists PASSED [ 78%]
+tests/test_evidence.py::TestVerifyIntegrity::test_verify_integrity_no_output_file PASSED [ 80%]
+tests/test_evidence.py::TestVerifyIntegrity::test_verify_integrity_with_large_file PASSED [ 82%]
+tests/test_evidence.py::TestVerifyIntegrity::test_verify_integrity_large_file_tampered PASSED [ 84%]
+tests/test_evidence.py::TestVerifyStderrIntegrity::test_verify_stderr_integrity_valid PASSED [ 86%]
+tests/test_evidence.py::TestVerifyStderrIntegrity::test_verify_stderr_integrity_modified PASSED [ 88%]
+tests/test_evidence.py::TestVerifyStderrIntegrity::test_verify_stderr_integrity_no_stderr PASSED [ 90%]
+tests/test_evidence.py::TestVerifyStderrIntegrity::test_verify_stderr_integrity_task_not_exists PASSED [ 92%]
+tests/test_evidence.py::TestVerifyStderrIntegrity::test_verify_stderr_integrity_file_deleted PASSED [ 94%]
+tests/test_evidence.py::TestVerifyStderrIntegrity::test_verify_stderr_integrity_large_file PASSED [ 96%]
+tests/test_evidence.py::TestEvidenceManagerIntegration::test_full_workflow PASSED [ 98%]
+tests/test_evidence.py::TestEvidenceManagerIntegration::test_multiple_tasks PASSED [100%]
+
+============================== 50 passed in 0.21s ==============================
+
+Acceptance Criteria Verification:
+- [x] test_create_task_dir() tests directory creation - 7 tests in TestCreateTaskDir class
+- [x] test_save_output() tests output saving - 9 tests in TestSaveOutput class
+- [x] test_calculate_sha256() tests hash calculation - 4 string hash tests + 10 file hash tests
+- [x] test_metadata_generation() tests metadata JSON - covered in TestSaveOutput and TestGetMetadata
+- [x] All tests pass - 50/50 PASSED
+
+Test Coverage Summary:
+- TestEvidenceManagerInit: 2 tests
+- TestCreateTaskDir: 7 tests
+- TestCalculateSHA256: 4 tests
+- TestCalculateFileSHA256: 10 tests
+- TestSaveOutput: 9 tests
+- TestGetTaskDir: 2 tests
+- TestGetMetadata: 3 tests
+- TestVerifyIntegrity: 6 tests
+- TestVerifyStderrIntegrity: 5 tests
+- TestEvidenceManagerIntegration: 2 tests

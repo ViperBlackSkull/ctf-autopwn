@@ -1,0 +1,50 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.0.2, pluggy-1.6.0 -- /home/viper/Code/your-claude-engineer/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/viper/Code/your-claude-engineer/generations/pentest-workflow
+configfile: pyproject.toml
+plugins: cov-7.0.0, anyio-4.12.1, asyncio-1.3.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 39 items
+
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserBasic::test_parser_creation PASSED [  2%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserBasic::test_parser_custom_name PASSED [  5%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserCanParse::test_can_parse_valid_cme_output PASSED [  7%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserCanParse::test_can_parse_single_line PASSED [ 10%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserCanParse::test_can_parse_invalid_output PASSED [ 12%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserCanParse::test_can_parse_empty_output PASSED [ 15%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserParsing::test_parse_returns_parse_result PASSED [ 17%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserParsing::test_parse_success_true PASSED [ 20%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserParsing::test_parse_empty_output PASSED [ 23%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserParsing::test_parse_extracts_hosts PASSED [ 25%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserParsing::test_parse_total_hosts_metadata PASSED [ 28%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserHostInfo::test_extract_ip_address PASSED [ 30%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserHostInfo::test_extract_hostname PASSED [ 33%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserHostInfo::test_extract_domain PASSED [ 35%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserHostInfo::test_extract_os_info PASSED [ 38%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserSigningStatus::test_signing_not_required_detection PASSED [ 41%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserSigningStatus::test_signing_required_detection PASSED [ 43%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserSigningStatus::test_signing_status_preserved_across_lines PASSED [ 46%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserNullSession::test_null_session_detection PASSED [ 48%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserNullSession::test_no_null_session_when_not_present PASSED [ 51%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserFindings::test_findings_created PASSED [ 53%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserFindings::test_signing_finding_created PASSED [ 56%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserFindings::test_null_session_finding_created PASSED [ 58%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserFindings::test_no_finding_for_required_signing PASSED [ 61%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserFindings::test_finding_severity_high_for_disabled_signing PASSED [ 64%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserFindings::test_finding_severity_medium_for_null_session PASSED [ 66%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserFindings::test_finding_has_affected_hosts PASSED [ 69%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserFindings::test_finding_has_evidence PASSED [ 71%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserFindings::test_finding_has_tags PASSED [ 74%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserFindingIds::test_finding_ids_format PASSED [ 76%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserFindingIds::test_finding_ids_are_unique PASSED [ 79%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserFindingIds::test_finding_counter_resets PASSED [ 82%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserInputTypes::test_parse_from_string PASSED [ 84%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserInputTypes::test_parse_from_tool_result PASSED [ 87%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserInputTypes::test_parse_from_path PASSED [ 89%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserSMBHostInfo::test_smb_host_info_creation PASSED [ 92%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserSMBHostInfo::test_smb_host_info_defaults PASSED [ 94%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserSMBHostInfo::test_smb_host_info_to_dict PASSED [ 97%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserIntegration::test_full_parse_workflow PASSED [100%]
+
+============================== 39 passed in 0.13s ==============================

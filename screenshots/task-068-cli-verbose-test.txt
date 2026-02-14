@@ -1,0 +1,9 @@
+=== CLI with --verbose flag ===
+[*] Running full workflow
+[+] Execution complete.
+
+=== CLI with --debug flag ===
+[*] Running full workflow
+[+] Execution complete.
+
+=== CLI without flags (default) ===

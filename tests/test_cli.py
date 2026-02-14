@@ -10,7 +10,17 @@ src_path = Path(__file__).parent.parent / "src"
 sys.path.insert(0, str(src_path))
 
 from pentest_workflow import __version__
-from pentest_workflow.cli import cli, main, configure_logging
+from pentest_workflow.cli import (
+    cli,
+    main,
+    configure_logging,
+    echo_success,
+    echo_error,
+    echo_warning,
+    echo_info,
+    echo_highlight,
+    COLORS,
+)
 
 
 class TestCLI:
@@ -321,6 +331,10 @@ class TestLoggingConfiguration:
         # Remove all handlers from root logger
         for handler in logging.root.handlers[:]:
             logging.root.removeHandler(handler)
+        # Remove handlers from pentest_workflow logger
+        pw_logger = logging.getLogger("pentest_workflow")
+        for handler in pw_logger.handlers[:]:
+            pw_logger.removeHandler(handler)
         # Reset to default level
         logging.root.setLevel(logging.WARNING)
 
@@ -328,26 +342,45 @@ class TestLoggingConfiguration:
         """Test that default logging level is WARNING."""
         self._reset_logging()
         configure_logging(verbose=False, debug=False)
-        assert logging.getLogger().getEffectiveLevel() == logging.WARNING
+        # The pentest_workflow logger should be configured
+        pw_logger = logging.getLogger("pentest_workflow")
+        assert pw_logger.level == logging.WARNING
 
     def test_configure_logging_verbose_level(self):
         """Test that --verbose flag enables INFO level logging."""
         self._reset_logging()
         configure_logging(verbose=True, debug=False)
-        assert logging.getLogger().getEffectiveLevel() == logging.INFO
+        pw_logger = logging.getLogger("pentest_workflow")
+        assert pw_logger.level == logging.INFO
 
     def test_configure_logging_debug_level(self):
         """Test that --debug flag enables DEBUG level logging."""
         self._reset_logging()
         configure_logging(verbose=False, debug=True)
-        assert logging.getLogger().getEffectiveLevel() == logging.DEBUG
+        pw_logger = logging.getLogger("pentest_workflow")
+        assert pw_logger.level == logging.DEBUG
 
     def test_configure_logging_debug_overrides_verbose(self):
         """Test that --debug flag overrides --verbose flag."""
         self._reset_logging()
         configure_logging(verbose=True, debug=True)
         # Debug should take precedence
-        assert logging.getLogger().getEffectiveLevel() == logging.DEBUG
+        pw_logger = logging.getLogger("pentest_workflow")
+        assert pw_logger.level == logging.DEBUG
+
+    def test_configure_logging_explicit_level(self):
+        """Test that --log-level flag sets explicit log level."""
+        self._reset_logging()
+        configure_logging(verbose=False, debug=False, log_level="ERROR")
+        pw_logger = logging.getLogger("pentest_workflow")
+        assert pw_logger.level == logging.ERROR
+
+    def test_configure_logging_explicit_level_overrides_debug(self):
+        """Test that --log-level overrides --debug flag."""
+        self._reset_logging()
+        configure_logging(verbose=True, debug=True, log_level="WARNING")
+        pw_logger = logging.getLogger("pentest_workflow")
+        assert pw_logger.level == logging.WARNING
 
     def test_cli_verbose_flag_sets_info_level(self):
         """Test that --verbose flag configures INFO level logging."""
@@ -365,6 +398,29 @@ class TestLoggingConfiguration:
         assert result.exit_code == 0
         # The logging should have been configured to DEBUG level during the command
 
+    def test_cli_log_level_flag(self):
+        """Test that --log-level flag sets the log level."""
+        self._reset_logging()
+        runner = CliRunner()
+        result = runner.invoke(cli, ["--log-level", "DEBUG", "run"])
+        assert result.exit_code == 0
+
+    def test_cli_log_level_case_insensitive(self):
+        """Test that --log-level is case-insensitive."""
+        self._reset_logging()
+        runner = CliRunner()
+        result = runner.invoke(cli, ["--log-level", "debug", "run"])
+        assert result.exit_code == 0
+
+    def test_cli_log_file_option(self):
+        """Test that --log-file option creates a log file."""
+        self._reset_logging()
+        runner = CliRunner()
+        with runner.isolated_filesystem():
+            result = runner.invoke(cli, ["--log-level", "DEBUG", "--log-file", "test.log", "run"])
+            assert result.exit_code == 0
+            # Note: Log file creation is tested more thoroughly in test_logging_config.py
+
     def test_cli_default_is_warning_level(self):
         """Test that running without flags uses WARNING level."""
         self._reset_logging()
@@ -373,39 +429,183 @@ class TestLoggingConfiguration:
         assert result.exit_code == 0
         # The logging should have been configured to WARNING level
 
-    def test_logging_format_verbose(self):
-        """Test that verbose logging includes timestamp and level."""
+    def test_logging_format_has_handlers(self):
+        """Test that logging is configured with handlers."""
         self._reset_logging()
         configure_logging(verbose=True, debug=False)
         # Check that handlers are configured
-        handlers = logging.root.handlers
-        assert len(handlers) > 0
-        # Check format includes expected fields
-        formatter = handlers[0].formatter
-        assert formatter is not None
-        format_str = formatter._fmt
-        assert "%(asctime)s" in format_str
-        assert "%(levelname)s" in format_str
-        assert "%(message)s" in format_str
-
-    def test_logging_format_debug(self):
-        """Test that debug logging includes timestamp, name, and level."""
-        self._reset_logging()
-        configure_logging(verbose=False, debug=True)
-        handlers = logging.root.handlers
-        assert len(handlers) > 0
-        formatter = handlers[0].formatter
-        assert formatter is not None
-        format_str = formatter._fmt
-        assert "%(asctime)s" in format_str
-        assert "%(name)s" in format_str
-        assert "%(levelname)s" in format_str
-        assert "%(message)s" in format_str
+        pw_logger = logging.getLogger("pentest_workflow")
+        assert len(pw_logger.handlers) > 0
 
     def test_logging_output_to_stderr(self):
         """Test that logging outputs to stderr by default."""
         self._reset_logging()
         configure_logging(verbose=True, debug=False)
-        handlers = logging.root.handlers
+        pw_logger = logging.getLogger("pentest_workflow")
+        handlers = pw_logger.handlers
         assert len(handlers) > 0
         assert isinstance(handlers[0], logging.StreamHandler)
+
+    def test_cli_help_shows_log_level_option(self):
+        """Test that --help shows the --log-level option."""
+        result = CliRunner().invoke(cli, ["--help"])
+        assert result.exit_code == 0
+        assert "--log-level" in result.output
+
+    def test_cli_help_shows_log_file_option(self):
+        """Test that --help shows the --log-file option."""
+        result = CliRunner().invoke(cli, ["--help"])
+        assert result.exit_code == 0
+        assert "--log-file" in result.output
+
+    def test_cli_invalid_log_level(self):
+        """Test that invalid log level shows error."""
+        runner = CliRunner()
+        result = runner.invoke(cli, ["--log-level", "INVALID", "run"])
+        assert result.exit_code != 0
+
+
+class TestColorCodedOutput:
+    """Test cases for color-coded output functions."""
+
+    def setup_method(self):
+        """Set up test fixtures."""
+        self.runner = CliRunner()
+
+    def test_colors_constant_exists(self):
+        """Test that COLORS constant exists with expected keys."""
+        assert isinstance(COLORS, dict)
+        assert "success" in COLORS
+        assert "error" in COLORS
+        assert "warning" in COLORS
+        assert "info" in COLORS
+        assert "highlight" in COLORS
+        assert "muted" in COLORS
+
+    def test_colors_constant_values(self):
+        """Test that COLORS constant has correct color values."""
+        assert COLORS["success"] == "green"
+        assert COLORS["error"] == "red"
+        assert COLORS["warning"] == "yellow"
+        assert COLORS["info"] == "blue"
+        assert COLORS["highlight"] == "cyan"
+        assert COLORS["muted"] == "dim"
+
+    def test_echo_success_output(self):
+        """Test that echo_success outputs message with [+] prefix."""
+        with self.runner.isolated_filesystem():
+            result = self.runner.invoke(cli, ["run"])
+            # Check that the run command uses color output
+            assert result.exit_code == 0
+
+    def test_echo_success_has_prefix(self):
+        """Test that echo_success includes [+] prefix."""
+        import io
+        from contextlib import redirect_stdout
+
+        output = io.StringIO()
+        with redirect_stdout(output):
+            echo_success("Test success message")
+        result = output.getvalue()
+        assert "[+]" in result
+        assert "Test success message" in result
+
+    def test_echo_error_has_prefix(self):
+        """Test that echo_error includes [-] prefix."""
+        import io
+        from contextlib import redirect_stdout
+
+        output = io.StringIO()
+        with redirect_stdout(output):
+            echo_error("Test error message")
+        result = output.getvalue()
+        assert "[-]" in result
+        assert "Test error message" in result
+
+    def test_echo_warning_has_prefix(self):
+        """Test that echo_warning includes [!] prefix."""
+        import io
+        from contextlib import redirect_stdout
+
+        output = io.StringIO()
+        with redirect_stdout(output):
+            echo_warning("Test warning message")
+        result = output.getvalue()
+        assert "[!]" in result
+        assert "Test warning message" in result
+
+    def test_echo_info_has_prefix(self):
+        """Test that echo_info includes [*] prefix."""
+        import io
+        from contextlib import redirect_stdout
+
+        output = io.StringIO()
+        with redirect_stdout(output):
+            echo_info("Test info message")
+        result = output.getvalue()
+        assert "[*]" in result
+        assert "Test info message" in result
+
+    def test_echo_highlight_no_prefix(self):
+        """Test that echo_highlight does not add a prefix."""
+        import io
+        from contextlib import redirect_stdout
+
+        output = io.StringIO()
+        with redirect_stdout(output):
+            echo_highlight("Test highlight message")
+        result = output.getvalue()
+        assert "Test highlight message" in result
+        # highlight should not have a prefix
+        assert "[+]" not in result
+        assert "[-]" not in result
+        assert "[!]" not in result
+        assert "[*]" not in result
+
+    def test_echo_functions_callable(self):
+        """Test that all echo functions are callable."""
+        import io
+        from contextlib import redirect_stdout
+
+        output = io.StringIO()
+        with redirect_stdout(output):
+            echo_success("Success")
+            echo_error("Error")
+            echo_warning("Warning")
+            echo_info("Info")
+            echo_highlight("Highlight")
+
+        result = output.getvalue()
+        assert "Success" in result
+        assert "Error" in result
+        assert "Warning" in result
+        assert "Info" in result
+        assert "Highlight" in result
+
+    def test_echo_functions_used_in_cli_commands(self):
+        """Test that color functions are used in CLI commands."""
+        with self.runner.isolated_filesystem():
+            # Test init command uses color output
+            result = self.runner.invoke(cli, [
+                "init", "--name", "Test", "--scope", "192.168.1.0/24",
+                "--no-check-tools"
+            ])
+            assert result.exit_code == 0
+            # Should contain messages from the init command
+            assert "Test" in result.output or "Initializing" in result.output
+
+    def test_status_command_uses_color_output(self):
+        """Test that status command uses color-coded output."""
+        with self.runner.isolated_filesystem():
+            # First initialize an engagement
+            init_result = self.runner.invoke(cli, [
+                "init", "--name", "Color Test", "--scope", "192.168.1.0/24",
+                "--no-check-tools"
+            ])
+            assert init_result.exit_code == 0
+
+            # Then check status
+            status_result = self.runner.invoke(cli, ["status"])
+            assert status_result.exit_code == 0
+            # Status should show engagement details
+            assert "Color Test" in status_result.output

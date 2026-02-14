@@ -1,0 +1,72 @@
+============================================================
+TASK-042: Rejection Rule Storage Demo
+============================================================
+
+1. CREATING REJECTION RULES
+----------------------------------------
+Created rule: rule-b42da0ae
+  Pattern: SMB signing
+  Reason: SMB signing is not a security vulnerability, it's a security feature
+  Severity: Low
+  Tags: ['smb', 'false-positive', 'network']
+
+Created rule: rule-e87c4e96
+  Pattern: port \d+ open
+  Pattern Type: regex
+  Reason: Open ports by themselves are not findings without context
+
+Created rule: rule-63104af4
+  Pattern: *certificate*
+  Pattern Type: glob
+  Reason: SSL certificate issues are out of scope for this engagement
+
+Total rules in store: 3
+
+2. MATCHING FINDINGS AGAINST RULES
+----------------------------------------
+
+Finding: SMB Signing Enabled
+Matches: 1 rule(s)
+  - SMB signing (severity: Low)
+    Action: SMB signing is not a security vulnerability, it's a security feature
+
+Finding: Open Port Discovered
+Matches: 1 rule(s)
+  - port \d+ open (regex)
+    Action: Open ports by themselves are not findings without context
+
+Finding: SSL Certificate Warning
+Matches: 1 rule(s)
+  - *certificate* (glob)
+    Action: SSL certificate issues are out of scope for this engagement
+
+Finding: SMB Signing Issue (severity: High)
+Matches with severity filter: 0 rule(s)
+
+3. JSON PERSISTENCE
+----------------------------------------
+Storage path: /tmp/tmpb3oisg2x/learned_rules.json
+File contains 3 rules
+Version: 1
+Updated: 2026-02-14T16:43:57.114540
+
+4. EXPORT/IMPORT FOR BACKUP
+----------------------------------------
+Exported 3 rules
+Export timestamp: 2026-02-14T16:43:57.114739
+Import complete: 3 added, 0 skipped
+New store has 3 rules
+
+5. RULE MANAGEMENT
+----------------------------------------
+Total rules: 3
+Enabled rules: 3
+Retrieved rule by ID: SMB signing
+Match count: 1
+
+Deleted rule rule-e87c4e96: True
+Remaining rules: 2
+
+============================================================
+DEMO COMPLETE - All features working!
+============================================================

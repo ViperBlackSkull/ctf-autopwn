@@ -203,9 +203,7 @@ class TestLearningStoreAddRule:
         )
 
         # Mock os.replace to fail
-        with patch("pentest_workflow.learning.os.replace") as mock_replace:
-            mock_replace.side_effect = OSError("Mock error")
-
+        with patch("pentest_workflow.learning.os.replace", side_effect=OSError("Mock error")):
             with pytest.raises(LearningStoreError):
                 store.add_rule(rule)
 

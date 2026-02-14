@@ -1,0 +1,25 @@
+
+
+def configure_logging(verbose: bool, debug: bool) -> None:
+    """
+    Configure logging for the CLI.
+
+    Args:
+        verbose: Enable verbose (INFO level) logging
+        debug: Enable debug (DEBUG level) logging
+    """
+    if debug:
+        level = logging.DEBUG
+        format_str = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+    elif verbose:
+        level = logging.INFO
+        format_str = "%(asctime)s - %(levelname)s - %(message)s"
+    else:
+        level = logging.WARNING
+        format_str = "%(levelname)s: %(message)s"
+
+    logging.basicConfig(
+        level=level,
+        format=format_str,
+        datefmt="%Y-%m-%d %H:%M:%S",
+        handlers=[logging.StreamHandler(sys.stderr)],

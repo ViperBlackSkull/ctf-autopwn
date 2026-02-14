@@ -1,0 +1,28 @@
+WARNING:   [WARNING] This message SHOULD appear
+ERROR:   [ERROR] This message SHOULD appear
+2026-02-13 19:05:39 - INFO -   [INFO] This message SHOULD appear
+2026-02-13 19:05:39 - WARNING -   [WARNING] This message SHOULD appear
+2026-02-13 19:05:39 - ERROR -   [ERROR] This message SHOULD appear
+2026-02-13 19:05:39 - pentest_workflow - DEBUG -   [DEBUG] This message SHOULD appear
+2026-02-13 19:05:39 - pentest_workflow - INFO -   [INFO] This message SHOULD appear
+2026-02-13 19:05:39 - pentest_workflow - WARNING -   [WARNING] This message SHOULD appear
+2026-02-13 19:05:39 - pentest_workflow - ERROR -   [ERROR] This message SHOULD appear
+======================================================================
+TASK-068: Logging Configuration Test
+======================================================================
+
+[TEST 1] Default logging (WARNING level) - verbose=False, debug=False
+----------------------------------------------------------------------
+Logger level set to: 30 (WARNING=30)
+
+[TEST 2] Verbose logging (INFO level) - verbose=True, debug=False
+----------------------------------------------------------------------
+Logger level set to: 20 (INFO=20)
+
+[TEST 3] Debug logging (DEBUG level) - verbose=False, debug=True
+----------------------------------------------------------------------
+Logger level set to: 10 (DEBUG=10)
+
+======================================================================
+All logging configuration tests passed!
+======================================================================

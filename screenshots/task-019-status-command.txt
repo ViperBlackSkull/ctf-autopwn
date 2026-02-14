@@ -1,0 +1,28 @@
+
+╔══════════════════════════════════════════╗
+║         ENGAGEMENT STATUS                ║
+╚══════════════════════════════════════════╝
+
+Overview
+--------
+  Name:          Test Corp Internal Pentest
+  Scope/Network: 192.168.1.0/24
+  Type:          network
+
+Current State
+-------------
+  Phase:         Reconnaissance
+
+Statistics
+----------
+  Tasks:         0/0 completed
+  Findings:      0 discovered
+  Hosts:         0 discovered
+
+Timeline
+--------
+  Started:       2026-02-13T19:23:02.264369
+  Created:       2026-02-13 19:23:02
+  Last Updated:  2026-02-13 19:23:02
+
+[*] Storage: /tmp/test-status-engagement/.pentest_workflow/engagement_context.json

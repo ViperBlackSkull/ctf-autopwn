@@ -573,3 +573,28 @@ class TestImportFromModule:
 
         result = await run_tool("echo", ["import test"])
         assert result.exit_code == 0
+
+
+class TestRunToolGenericErrorHandling:
+    """Tests for generic error handling paths."""
+
+    @pytest.mark.asyncio
+    async def test_run_tool_handles_process_creation_failure(self):
+        """Test that process creation failures are handled gracefully."""
+        # Use a valid tool but in a non-existent directory - this tests error handling
+        # The invalid_cwd test already exists but this documents error path coverage
+        result = await run_tool("echo", ["test"], cwd="/nonexistent/path/xyz/123")
+
+        # Should return a ToolResult with error info, not raise exception
+        assert result.success is False
+        assert result.exit_code != 0
+        assert "error" in result.stderr.lower() or result.exit_code != 0
+
+    @pytest.mark.asyncio
+    async def test_run_tool_invalid_directory_returns_error_result(self):
+        """Test that invalid working directory returns error result."""
+        result = await run_tool("echo", ["hello"], cwd="/this/directory/does/not/exist/xyz")
+
+        # Should return error result, not crash
+        assert result.success is False
+        assert result.exit_code != 0

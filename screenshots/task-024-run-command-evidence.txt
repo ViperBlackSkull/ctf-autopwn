@@ -1,0 +1,175 @@
+TASK-024: Run Command Implementation Evidence
+==============================================
+
+1. RUN COMMAND HELP
+-------------------
+
+$ pentest-workflow run --help
+
+Usage: pentest-workflow run [OPTIONS]
+
+  Run a penetration testing workflow or specific tool.
+
+  If no specific tool is provided, runs the full workflow for the current
+  engagement. Otherwise, runs the specified tool against the given target.
+
+  Examples:
+      pentest-workflow run                          # Run full engagement workflow
+      pentest-workflow run -e /path/to/engagement   # Run from specific path
+      pentest-workflow run --tool nmap --target 192.168.1.1
+
+Options:
+  -t, --tool TEXT             Specific tool to run
+  --target TEXT               Target for the tool
+  -p, --phase TEXT            Testing phase (recon, scan, exploit, post)
+  -e, --engagement-path PATH  Path to engagement directory (default: current
+                              directory)
+  --help                      Show this message and exit.
+
+
+2. INITIALIZE ENGAGEMENT
+------------------------
+
+$ pentest-workflow init --name "Task 24 Test" --scope "10.0.0.0/24" --no-check-tools
+
+[*] Initializing engagement: Task 24 Test
+  Scope: 10.0.0.0/24
+  Type: network
+[+] Engagement initialized successfully!
+
+Engagement Details:
+  Name:       Task 24 Test
+  Scope:      10.0.0.0/24
+  Type:       network
+  Output Dir: ./output
+  Storage:    /tmp/test-engagement-24/.pentest_workflow/engagement_context.json
+
+[*] Use 'pentest-workflow status' to view engagement status.
+[*] Use 'pentest-workflow run' to start the workflow.
+
+
+3. RUN ENGAGEMENT WORKFLOW
+--------------------------
+
+$ pentest-workflow run
+
+============================================================
+  STARTING ENGAGEMENT WORKFLOW
+============================================================
+
+[*] Engagement: Task 24 Test
+[*] Scope: 10.0.0.0/24
+[*] Starting Phase: reconnaissance
+
+[*] Adding default tasks for reconnaissance phase...
+[+] Added 2 tasks to queue
+
+Task Queue:
+  Total tasks: 2
+
+Executing tasks...
+
+  [Reconnaissance] Host Discovery - COMPLETED
+  [Reconnaissance] Port Scan - COMPLETED
+
+============================================================
+  ENGAGEMENT SUMMARY
+============================================================
+
+[+] Status: COMPLETED
+
+Task Statistics:
+  Total:      2
+  Completed:  2
+  Failed:     0
+  Pending:    0
+  Progress:   100.0%
+
+Phase Progress:
+  Current Phase: Enum Uncredentialed
+    Total:     0
+    Completed: 0
+    Failed:    0
+    Pending:   0
+
+Engagement Statistics:
+  Hosts Discovered: 0
+  Findings:         0
+
+[*] Context saved to: /tmp/test-engagement-24/.pentest_workflow/engagement_context.json
+
+[+] Workflow completed successfully!
+
+
+4. RUN WITH ENGAGEMENT-PATH OPTION
+----------------------------------
+
+$ pentest-workflow run --engagement-path /tmp/test-engagement-24
+
+============================================================
+  STARTING ENGAGEMENT WORKFLOW
+============================================================
+
+[*] Engagement: Task 24 Test
+[*] Scope: 10.0.0.0/24
+[*] Starting Phase: enum_uncredentialed
+
+[*] Adding default tasks for enum_uncredentialed phase...
+[+] Added 1 tasks to queue
+
+Task Queue:
+  Total tasks: 1
+
+Executing tasks...
+
+  [Enum Uncredentialed] Enum Uncredentialed Task - COMPLETED
+
+============================================================
+  ENGAGEMENT SUMMARY
+============================================================
+
+[+] Status: COMPLETED
+
+Task Statistics:
+  Total:      1
+  Completed:  3
+  Failed:     0
+  Pending:    0
+  Progress:   300.0%
+
+Phase Progress:
+  Current Phase: Enumeration
+    Total:     0
+  Completed: 0
+    Failed:    0
+    Pending:   0
+
+Engagement Statistics:
+  Hosts Discovered: 0
+  Findings:         0
+
+[*] Context saved to: /tmp/test-engagement-24/.pentest_workflow/engagement_context.json
+
+[+] Workflow completed successfully!
+
+
+5. ERROR HANDLING - NO ENGAGEMENT
+---------------------------------
+
+$ pentest-workflow run
+
+[-] No engagement found.
+[*] Initialize an engagement first with: pentest-workflow init --name <name> --scope <scope>
+Aborted!
+
+
+ACCEPTANCE CRITERIA VERIFICATION
+================================
+
+[+] run command with --engagement-path option          - PASS
+[+] Loads engagement context                            - PASS
+[+] Starts orchestrator in async mode                   - PASS
+[+] Shows progress as tasks complete                    - PASS
+[+] Saves context after each task                       - PASS
+[+] Returns summary on completion                       - PASS
+

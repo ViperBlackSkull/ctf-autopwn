@@ -1,0 +1,86 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.0.2, pluggy-1.6.0 -- /home/viper/Code/your-claude-engineer/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/viper/Code/your-claude-engineer/generations/pentest-workflow
+configfile: pyproject.toml
+plugins: cov-7.0.0, anyio-4.12.1, asyncio-1.3.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 36 items
+
+tests/test_tool_selector.py::TestToolSelectionResult::test_tool_selection_result_creation PASSED [  2%]
+tests/test_tool_selector.py::TestToolSelectionResult::test_tool_selection_result_render_command PASSED [  5%]
+tests/test_tool_selector.py::TestToolSelectionResult::test_tool_selection_result_with_fallback_reason PASSED [  8%]
+tests/test_tool_selector.py::TestToolMapping::test_tool_mapping_creation PASSED [ 11%]
+tests/test_tool_selector.py::TestToolMapping::test_tool_mapping_defaults PASSED [ 13%]
+tests/test_tool_selector.py::TestTaskToolMappings::test_mappings_exist_for_all_task_types PASSED [ 16%]
+tests/test_tool_selector.py::TestTaskToolMappings::test_network_discovery_mapping PASSED [ 19%]
+tests/test_tool_selector.py::TestTaskToolMappings::test_smb_enum_mapping PASSED [ 22%]
+tests/test_tool_selector.py::TestTaskToolMappings::test_web_enum_mapping PASSED [ 25%]
+tests/test_tool_selector.py::TestTaskToolMappings::test_kerberos_enum_mapping PASSED [ 27%]
+tests/test_tool_selector.py::TestTaskToolMappings::test_dir_fuzz_mapping PASSED [ 30%]
+tests/test_tool_selector.py::TestToolSelector::test_selector_creation PASSED [ 33%]
+tests/test_tool_selector.py::TestToolSelector::test_selector_with_custom_registry PASSED [ 36%]
+tests/test_tool_selector.py::TestToolSelector::test_select_tool_smb_enum PASSED [ 38%]
+tests/test_tool_selector.py::TestToolSelector::test_select_tool_web_enum_whatweb PASSED [ 41%]
+tests/test_tool_selector.py::TestToolSelector::test_select_tool_dir_fuzz_ffuf PASSED [ 44%]
+tests/test_tool_selector.py::TestToolSelector::test_select_tool_network_discovery PASSED [ 47%]
+tests/test_tool_selector.py::TestToolSelector::test_select_tool_kerberos_enum PASSED [ 50%]
+tests/test_tool_selector.py::TestToolSelector::test_select_tool_dir_fuzz PASSED [ 52%]
+tests/test_tool_selector.py::TestToolSelector::test_select_tool_with_context PASSED [ 55%]
+tests/test_tool_selector.py::TestToolSelector::test_select_tool_tool_not_available PASSED [ 58%]
+tests/test_tool_selector.py::TestToolSelector::test_select_tool_unsupported_task_type PASSED [ 61%]
+tests/test_tool_selector.py::TestToolSelector::test_check_tool_availability_caching PASSED [ 63%]
+tests/test_tool_selector.py::TestToolSelector::test_clear_cache PASSED   [ 66%]
+tests/test_tool_selector.py::TestToolSelector::test_get_available_tools PASSED [ 69%]
+tests/test_tool_selector.py::TestToolSelector::test_get_supported_task_types PASSED [ 72%]
+tests/test_tool_selector.py::TestToolSelector::test_get_mapping PASSED   [ 75%]
+tests/test_tool_selector.py::TestToolSelector::test_add_custom_mapping PASSED [ 77%]
+tests/test_tool_selector.py::TestToolSelectorFallbackBehavior::test_fallback_to_secondary_tool PASSED [ 80%]
+tests/test_tool_selector.py::TestToolSelectorFallbackBehavior::test_no_tools_available_returns_unavailable_result PASSED [ 83%]
+tests/test_tool_selector.py::TestToolSelectorIntegration::test_select_tool_with_real_availability_check PASSED [ 86%]
+tests/test_tool_selector.py::TestToolSelectorIntegration::test_render_command_from_selection PASSED [ 88%]
+tests/test_tool_selector.py::TestGetSelector::test_get_selector_returns_selector PASSED [ 91%]
+tests/test_tool_selector.py::TestGetSelector::test_get_selector_returns_same_instance PASSED [ 94%]
+tests/test_tool_selector.py::TestSelectToolConvenience::test_select_tool_function PASSED [ 97%]
+tests/test_tool_selector.py::TestSelectToolConvenience::test_select_tool_with_context PASSED [100%]
+ERROR: Coverage failure: total of 19 is less than fail-under=70
+
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.14.2-final-0 ________________
+
+Name                                                  Stmts   Miss  Cover   Missing
+-----------------------------------------------------------------------------------
+src/pentest_workflow/__init__.py                         16      0   100%
+src/pentest_workflow/cli.py                             780    670    14%   62, 68, 89-101, 120-126, 135-138, 143-146, 151-154, 159-162, 167-170, 229-250, 263-268, 286-299, 310-311, 325-384, 395-424, 450-537, 599-1026, 1039-1207, 1224-1232, 1247-1260, 1285, 1305-1347, 1360-1372, 1397-1428, 1438-1456, 1468-1502, 1518-1539, 1556-1582, 1588
+src/pentest_workflow/config.py                          169    107    37%   120-124, 173-174, 186-191, 201, 217-233, 251-279, 294-307, 319-330, 346-358, 373-384, 397-434, 445, 470-473, 479
+src/pentest_workflow/engagement_context.py              188    124    34%   129, 153-166, 191-212, 229-231, 251-253, 267-272, 283-284, 301-303, 320-322, 343-348, 362-367, 381-387, 401-407, 418-423, 434-439, 456-457, 484-492, 510-515, 533-538, 560-565, 593-595, 618-623, 650-659
+src/pentest_workflow/engagement_store.py                 90     66    27%   81-82, 95-133, 148, 172-181, 208-225, 246-287, 299-300, 315-324
+src/pentest_workflow/evidence.py                        108     86    20%   37-38, 42, 57-64, 77-78, 98-137, 150-151, 174-184, 196-198, 210-222, 236-256, 270-298
+src/pentest_workflow/learning.py                        131     97    26%   92-107, 120-160, 174, 198-206, 227-254, 267-298, 312-313, 333-342, 354, 369-374, 389-394, 406-409, 418, 427, 436, 448
+src/pentest_workflow/logging_config.py                  113     81    28%   24-40, 53-56, 60, 94-95, 100-107, 120-128, 140-146, 158, 181-249, 277-279, 290-292
+src/pentest_workflow/models.py                          227     53    77%   104-107, 131-133, 173-175, 181-183, 187, 208-211, 231-233, 238-239, 270-273, 278-280, 284-286, 320-322, 326-327, 331-332, 336-338, 342-345, 349-352, 356, 360
+src/pentest_workflow/orchestrator.py                    306    223    27%   95-97, 101, 105, 126, 204-225, 229-235, 239-244, 248-261, 270-288, 301-308, 333-341, 353-356, 360, 364, 368, 372, 387-401, 410, 414, 418, 433-491, 505-595, 609-625, 637, 646, 658-659, 668-675, 679-681, 685-687, 696-723, 732-741, 761-764, 768-776
+src/pentest_workflow/parsers/__init__.py                  5      5     0%   8-19
+src/pentest_workflow/parsers/base.py                    192    192     0%   8-648
+src/pentest_workflow/parsers/crackmapexec_parser.py     195    195     0%   9-588
+src/pentest_workflow/parsers/ffuf_parser.py             214    214     0%   8-635
+src/pentest_workflow/parsers/nmap_parser.py             279    279     0%   8-640
+src/pentest_workflow/storage.py                         135    106    21%   87-96, 108-111, 120-124, 137-185, 199, 223-232, 262-317, 333-364, 373, 385-402, 411
+src/pentest_workflow/tasks/__init__.py                    7      7     0%   8-15
+src/pentest_workflow/tasks/ffuf_enum.py                 205    205     0%   8-692
+src/pentest_workflow/tasks/kerberos_enum.py             175    175     0%   8-616
+src/pentest_workflow/tasks/network_discovery.py         100    100     0%   8-319
+src/pentest_workflow/tasks/port_scan.py                 129    129     0%   8-415
+src/pentest_workflow/tasks/smb_enum.py                  166    166     0%   9-539
+src/pentest_workflow/tasks/web_enum.py                  163    163     0%   8-580
+src/pentest_workflow/tool_registry.py                   151     97    36%   48, 66-68, 74-76, 80-91, 154-156, 160-161, 173, 182, 191, 203, 219-249, 258, 267, 283-399, 413, 417, 421, 425, 434-437, 452-454
+src/pentest_workflow/tool_runner.py                      60     47    22%   45-52, 59-64, 92-191
+src/pentest_workflow/tools/__init__.py                    3      0   100%
+src/pentest_workflow/tools/registry.py                   83     25    70%   61, 69, 74-83, 107, 192, 201, 213, 222, 234, 238, 246, 255-258, 287, 302
+src/pentest_workflow/tools/selector.py                   82      3    96%   175, 199, 241
+-----------------------------------------------------------------------------------
+TOTAL                                                  4472   3615    19%
+Coverage HTML written to dir htmlcov
+FAIL Required test coverage of 70% not reached. Total coverage: 19.16%
+============================== 36 passed in 0.59s ==============================

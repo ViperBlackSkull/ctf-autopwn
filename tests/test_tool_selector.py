@@ -108,6 +108,7 @@ class TestTaskToolMappings:
             TaskType.PORT_SCAN,
             TaskType.SMB_ENUM,
             TaskType.WEB_ENUM,
+            TaskType.DIR_FUZZ,
             TaskType.KERBEROS_ENUM,
             TaskType.VALIDATION,
             TaskType.CUSTOM,
@@ -121,20 +122,141 @@ class TestTaskToolMappings:
         assert "nmap" in mapping.primary_tools
         assert "output_file" in mapping.default_args
 
+    def test_port_scan_mapping(self):
+        """Test port_scan task mapping."""
+        mapping = TASK_TOOL_MAPPINGS[TaskType.PORT_SCAN]
+        assert "nmap" in mapping.primary_tools
+        assert "output_file" in mapping.default_args
+
     def test_smb_enum_mapping(self):
         """Test smb_enum task mapping."""
         mapping = TASK_TOOL_MAPPINGS[TaskType.SMB_ENUM]
         assert "crackmapexec" in mapping.primary_tools
+        assert "output_file" in mapping.default_args
+        assert "username" in mapping.default_args
+        assert "password" in mapping.default_args
 
     def test_web_enum_mapping(self):
         """Test web_enum task mapping."""
         mapping = TASK_TOOL_MAPPINGS[TaskType.WEB_ENUM]
-        assert "whatweb" in mapping.primary_tools or "ffuf" in mapping.primary_tools
+        assert "whatweb" in mapping.primary_tools
+        assert "output_file" in mapping.default_args
 
     def test_kerberos_enum_mapping(self):
         """Test kerberos_enum task mapping."""
         mapping = TASK_TOOL_MAPPINGS[TaskType.KERBEROS_ENUM]
         assert "kerbrute" in mapping.primary_tools
+        assert "output_file" in mapping.default_args
+        assert "domain" in mapping.default_args
+        assert "wordlist" in mapping.default_args
+
+    def test_dir_fuzz_mapping(self):
+        """Test dir_fuzz task mapping."""
+        mapping = TASK_TOOL_MAPPINGS[TaskType.DIR_FUZZ]
+        assert "ffuf" in mapping.primary_tools
+        assert "wordlist" in mapping.default_args
+        assert "output_file" in mapping.default_args
+
+
+class TestTaskToolMappingsCommandTemplates:
+    """Tests to verify command templates exist for all 6 main task type mappings."""
+
+    @pytest.fixture
+    def registry(self):
+        """Create a fresh registry for tests."""
+        return ToolRegistry()
+
+    def test_network_discovery_has_command_template(self, registry):
+        """Test that network_discovery maps to nmap with valid command template."""
+        mapping = TASK_TOOL_MAPPINGS[TaskType.NETWORK_DISCOVERY]
+        tool_name = mapping.primary_tools[0]
+        tool = registry.get_tool(tool_name)
+        assert tool is not None, f"Tool '{tool_name}' not found in registry"
+        assert tool.command_template != ""
+        assert "nmap" in tool.command_template
+        assert "{target}" in tool.command_template
+        assert "{output_file}" in tool.command_template
+
+    def test_port_scan_has_command_template(self, registry):
+        """Test that port_scan maps to nmap with valid command template."""
+        mapping = TASK_TOOL_MAPPINGS[TaskType.PORT_SCAN]
+        tool_name = mapping.primary_tools[0]
+        tool = registry.get_tool(tool_name)
+        assert tool is not None, f"Tool '{tool_name}' not found in registry"
+        assert tool.command_template != ""
+        assert "nmap" in tool.command_template
+        assert "{target}" in tool.command_template
+        assert "{output_file}" in tool.command_template
+
+    def test_smb_enum_has_command_template(self, registry):
+        """Test that smb_enum maps to crackmapexec with valid command template."""
+        mapping = TASK_TOOL_MAPPINGS[TaskType.SMB_ENUM]
+        tool_name = mapping.primary_tools[0]
+        tool = registry.get_tool(tool_name)
+        assert tool is not None, f"Tool '{tool_name}' not found in registry"
+        assert tool.command_template != ""
+        assert "crackmapexec" in tool.command_template
+        assert "{target}" in tool.command_template
+        assert "{output_file}" in tool.command_template
+
+    def test_web_enum_has_command_template(self, registry):
+        """Test that web_enum maps to whatweb with valid command template."""
+        mapping = TASK_TOOL_MAPPINGS[TaskType.WEB_ENUM]
+        tool_name = mapping.primary_tools[0]
+        tool = registry.get_tool(tool_name)
+        assert tool is not None, f"Tool '{tool_name}' not found in registry"
+        assert tool.command_template != ""
+        assert "whatweb" in tool.command_template
+        assert "{target}" in tool.command_template
+        assert "{output_file}" in tool.command_template
+
+    def test_dir_fuzz_has_command_template(self, registry):
+        """Test that dir_fuzz maps to ffuf with valid command template."""
+        mapping = TASK_TOOL_MAPPINGS[TaskType.DIR_FUZZ]
+        tool_name = mapping.primary_tools[0]
+        tool = registry.get_tool(tool_name)
+        assert tool is not None, f"Tool '{tool_name}' not found in registry"
+        assert tool.command_template != ""
+        assert "ffuf" in tool.command_template
+        assert "{target}" in tool.command_template
+        assert "{output_file}" in tool.command_template
+        assert "{wordlist}" in tool.command_template
+
+    def test_kerberos_enum_has_command_template(self, registry):
+        """Test that kerberos_enum maps to kerbrute with valid command template."""
+        mapping = TASK_TOOL_MAPPINGS[TaskType.KERBEROS_ENUM]
+        tool_name = mapping.primary_tools[0]
+        tool = registry.get_tool(tool_name)
+        assert tool is not None, f"Tool '{tool_name}' not found in registry"
+        assert tool.command_template != ""
+        assert "kerbrute" in tool.command_template
+        assert "{target}" in tool.command_template
+        assert "{output_file}" in tool.command_template
+        assert "{domain}" in tool.command_template
+        assert "{wordlist}" in tool.command_template
+
+    def test_all_six_task_types_have_tool_mappings(self, registry):
+        """Test that all 6 required task types have complete tool mappings."""
+        required_mappings = {
+            TaskType.NETWORK_DISCOVERY: "nmap",
+            TaskType.PORT_SCAN: "nmap",
+            TaskType.SMB_ENUM: "crackmapexec",
+            TaskType.WEB_ENUM: "whatweb",
+            TaskType.DIR_FUZZ: "ffuf",
+            TaskType.KERBEROS_ENUM: "kerbrute",
+        }
+
+        for task_type, expected_tool in required_mappings.items():
+            mapping = TASK_TOOL_MAPPINGS.get(task_type)
+            assert mapping is not None, f"No mapping found for {task_type}"
+            assert expected_tool in mapping.primary_tools, (
+                f"Expected '{expected_tool}' in primary tools for {task_type}, "
+                f"got {mapping.primary_tools}"
+            )
+            # Verify the tool exists in registry
+            tool = registry.get_tool(expected_tool)
+            assert tool is not None, f"Tool '{expected_tool}' not found in registry"
+            assert tool.command_template != "", f"Tool '{expected_tool}' has empty command template"
 
 
 class TestToolSelector:
@@ -172,20 +294,16 @@ class TestToolSelector:
 
     def test_select_tool_web_enum_whatweb(self, selector):
         """Test selecting tool for web_enum task - whatweb first."""
-        with patch.object(selector, "_check_tool_availability") as mock_check:
-            # whatweb is available
-            mock_check.side_effect = lambda name: name == "whatweb"
+        with patch.object(selector, "_check_tool_availability", return_value=True):
             result = selector.select_tool(TaskType.WEB_ENUM)
             assert result is not None
             assert result.tool.name == "whatweb"
             assert result.is_available is True
 
-    def test_select_tool_web_enum_ffuf_fallback(self, selector):
-        """Test selecting tool for web_enum task - ffuf when whatweb unavailable."""
-        with patch.object(selector, "_check_tool_availability") as mock_check:
-            # whatweb not available, ffuf is available
-            mock_check.side_effect = lambda name: name == "ffuf"
-            result = selector.select_tool(TaskType.WEB_ENUM)
+    def test_select_tool_dir_fuzz_ffuf(self, selector):
+        """Test selecting tool for dir_fuzz task - ffuf."""
+        with patch.object(selector, "_check_tool_availability", return_value=True):
+            result = selector.select_tool(TaskType.DIR_FUZZ)
             assert result is not None
             assert result.tool.name == "ffuf"
             assert result.is_available is True
@@ -204,6 +322,14 @@ class TestToolSelector:
             result = selector.select_tool(TaskType.KERBEROS_ENUM)
             assert result is not None
             assert result.tool.name == "kerbrute"
+            assert result.is_available is True
+
+    def test_select_tool_dir_fuzz(self, selector):
+        """Test selecting tool for dir_fuzz task."""
+        with patch.object(selector, "_check_tool_availability", return_value=True):
+            result = selector.select_tool(TaskType.DIR_FUZZ)
+            assert result is not None
+            assert result.tool.name == "ffuf"
             assert result.is_available is True
 
     def test_select_tool_with_context(self, selector):

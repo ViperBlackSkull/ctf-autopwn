@@ -1,0 +1,64 @@
+================================================================================
+FFUF Directory Fuzzing Task - Task 031
+================================================================================
+
+Issue #43: Create directory fuzzing task using ffuf
+Feature: Web Enumeration
+Status: COMPLETED
+
+--------------------------------------------------------------------------------
+Files Changed
+--------------------------------------------------------------------------------
+CREATED:   src/pentest_workflow/tasks/ffuf_enum.py (24,362 bytes)
+CREATED:   tests/test_ffuf_enum.py (comprehensive test suite)
+MODIFIED:  src/pentest_workflow/tasks/__init__.py (added exports)
+
+--------------------------------------------------------------------------------
+Test Results
+--------------------------------------------------------------------------------
+All 52 ffuf_enum tests PASSED
+All 228 total enumeration task tests PASSED
+
+--------------------------------------------------------------------------------
+Feature Demonstration
+--------------------------------------------------------------------------------
+Task ID: FFUF-6DD97E4A
+Target URL: http://example.com
+Type: web_enum
+
+Discovered Directories:
+  [403] /admin (512 bytes)
+  [200] /backup (1024 bytes)
+  [200] /phpmyadmin (256 bytes)
+
+Security Findings: 3
+  [Info] Sensitive Path Discovered: /admin
+  [Info] Sensitive Path Discovered: /backup
+  [Info] Sensitive Path Discovered: /phpmyadmin
+
+--------------------------------------------------------------------------------
+Implementation Features
+--------------------------------------------------------------------------------
+1. Uses ffuf for directory/path fuzzing on web servers
+2. Accepts target URL, custom wordlist, file extensions, threads, rate_limit
+3. JSON output parsing for discovered directories with status codes
+4. Automatic finding creation for sensitive paths (admin, backup, config, etc.)
+5. Evidence storage with SHA256 hash verification
+6. Engagement context integration for findings and metadata
+7. Follows existing task patterns (WebEnumTask, NetworkDiscoveryTask)
+
+--------------------------------------------------------------------------------
+Command Pattern
+--------------------------------------------------------------------------------
+ffuf -u <target>/FUZZ -w <wordlist> -json -o <output_file> -t <threads> \
+     -mc 200,201,204,301,302,303,307,308,401,403 -noninteractive
+
+--------------------------------------------------------------------------------
+Sensitive Patterns Detected
+--------------------------------------------------------------------------------
+- admin, backup, config, console, dashboard
+- db, debug, dev, git, login, manager
+- phpmyadmin, private, secret, sql, staging
+- test, upload, wp-admin, wp-login
+
+================================================================================

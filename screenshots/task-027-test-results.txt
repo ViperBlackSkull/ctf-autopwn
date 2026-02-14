@@ -1,0 +1,55 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.0.2, pluggy-1.6.0 -- /home/viper/Code/your-claude-engineer/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/viper/Code/your-claude-engineer/generations/pentest-workflow
+configfile: pyproject.toml
+plugins: cov-7.0.0, anyio-4.12.1, asyncio-1.3.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 44 items
+
+tests/test_smb_enum.py::TestSMBHostInfo::test_host_info_defaults PASSED  [  2%]
+tests/test_smb_enum.py::TestSMBHostInfo::test_host_info_with_values PASSED [  4%]
+tests/test_smb_enum.py::TestSMBHostInfo::test_host_info_to_dict PASSED   [  6%]
+tests/test_smb_enum.py::TestSMBEnumResult::test_result_defaults PASSED   [  9%]
+tests/test_smb_enum.py::TestSMBEnumResult::test_result_with_values PASSED [ 11%]
+tests/test_smb_enum.py::TestSMBEnumTaskInit::test_init_basic PASSED      [ 13%]
+tests/test_smb_enum.py::TestSMBEnumTaskInit::test_init_with_custom_id PASSED [ 15%]
+tests/test_smb_enum.py::TestSMBEnumTaskInit::test_init_with_context PASSED [ 18%]
+tests/test_smb_enum.py::TestSMBEnumTaskInit::test_init_with_evidence_manager PASSED [ 20%]
+tests/test_smb_enum.py::TestSMBEnumTaskInit::test_init_with_timeout PASSED [ 22%]
+tests/test_smb_enum.py::TestSMBEnumTaskInit::test_init_normalizes_network_without_cidr PASSED [ 25%]
+tests/test_smb_enum.py::TestSMBEnumTaskInit::test_init_strips_whitespace PASSED [ 27%]
+tests/test_smb_enum.py::TestSMBEnumTaskGetCommand::test_get_command_basic PASSED [ 29%]
+tests/test_smb_enum.py::TestSMBEnumTaskGetCommand::test_get_command_with_single_host PASSED [ 31%]
+tests/test_smb_enum.py::TestSMBEnumTaskParseOutput::test_parse_output_basic PASSED [ 34%]
+tests/test_smb_enum.py::TestSMBEnumTaskParseOutput::test_parse_output_with_signing_enabled PASSED [ 36%]
+tests/test_smb_enum.py::TestSMBEnumTaskParseOutput::test_parse_output_with_signing_required PASSED [ 38%]
+tests/test_smb_enum.py::TestSMBEnumTaskParseOutput::test_parse_output_with_signing_disabled PASSED [ 40%]
+tests/test_smb_enum.py::TestSMBEnumTaskParseOutput::test_parse_output_with_null_session PASSED [ 43%]
+tests/test_smb_enum.py::TestSMBEnumTaskParseOutput::test_parse_output_with_os_detection PASSED [ 45%]
+tests/test_smb_enum.py::TestSMBEnumTaskParseOutput::test_parse_output_with_domain PASSED [ 47%]
+tests/test_smb_enum.py::TestSMBEnumTaskParseOutput::test_parse_output_empty PASSED [ 50%]
+tests/test_smb_enum.py::TestSMBEnumTaskParseOutput::test_parse_output_no_hosts PASSED [ 52%]
+tests/test_smb_enum.py::TestSMBEnumTaskParseOutput::test_parse_output_multiple_hosts_with_varying_status PASSED [ 54%]
+tests/test_smb_enum.py::TestSMBEnumTaskCreateFindings::test_create_findings_signing_disabled PASSED [ 56%]
+tests/test_smb_enum.py::TestSMBEnumTaskCreateFindings::test_create_findings_null_session PASSED [ 59%]
+tests/test_smb_enum.py::TestSMBEnumTaskCreateFindings::test_create_findings_multiple_vulnerabilities PASSED [ 61%]
+tests/test_smb_enum.py::TestSMBEnumTaskCreateFindings::test_create_findings_no_vulnerabilities PASSED [ 63%]
+tests/test_smb_enum.py::TestSMBEnumTaskCreateFindings::test_create_findings_multiple_hosts PASSED [ 65%]
+tests/test_smb_enum.py::TestSMBEnumTaskCreateFindings::test_create_findings_includes_evidence PASSED [ 68%]
+tests/test_smb_enum.py::TestSMBEnumTaskExecute::test_execute_success PASSED [ 70%]
+tests/test_smb_enum.py::TestSMBEnumTaskExecute::test_execute_updates_context PASSED [ 72%]
+tests/test_smb_enum.py::TestSMBEnumTaskExecute::test_execute_adds_findings_to_context PASSED [ 75%]
+tests/test_smb_enum.py::TestSMBEnumTaskExecute::test_execute_saves_evidence PASSED [ 77%]
+tests/test_smb_enum.py::TestSMBEnumTaskExecute::test_execute_tool_not_found PASSED [ 79%]
+tests/test_smb_enum.py::TestSMBEnumTaskExecute::test_execute_timeout PASSED [ 81%]
+tests/test_smb_enum.py::TestSMBEnumTaskExecute::test_execute_no_hosts_found PASSED [ 84%]
+tests/test_smb_enum.py::TestSMBEnumTaskSerialization::test_to_dict PASSED [ 86%]
+tests/test_smb_enum.py::TestSMBEnumTaskSerialization::test_from_dict PASSED [ 88%]
+tests/test_smb_enum.py::TestSMBEnumTaskSerialization::test_roundtrip_serialization PASSED [ 90%]
+tests/test_smb_enum.py::TestSMBEnumTaskIntegration::test_full_workflow PASSED [ 93%]
+tests/test_smb_enum.py::TestSMBEnumTaskIntegration::test_network_with_no_smb PASSED [ 95%]
+tests/test_smb_enum.py::TestSMBEnumTaskIntegration::test_single_host_scan PASSED [ 97%]
+tests/test_smb_enum.py::TestSMBEnumTaskIntegration::test_detects_null_session_from_status_messages PASSED [100%]
+
+============================== 44 passed in 0.21s ==============================

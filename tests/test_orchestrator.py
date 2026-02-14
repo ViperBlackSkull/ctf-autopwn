@@ -255,9 +255,9 @@ class TestOrchestratorPhaseTransitions:
 
     def test_valid_phase_transition(self, orchestrator):
         """Test valid phase transition."""
-        result = orchestrator.transition_to_phase(Phase.ENUMERATION)
+        result = orchestrator.transition_to_phase(Phase.ENUM_UNCREDENTIALED)
         assert result is True
-        assert orchestrator.context.current_phase == Phase.ENUMERATION
+        assert orchestrator.context.current_phase == Phase.ENUM_UNCREDENTIALED
 
     def test_invalid_phase_transition(self, orchestrator):
         """Test invalid phase transition raises error."""
@@ -268,7 +268,7 @@ class TestOrchestratorPhaseTransitions:
         """Test advancing to next phase."""
         result = orchestrator.advance_phase()
         assert result is True
-        assert orchestrator.context.current_phase == Phase.ENUMERATION
+        assert orchestrator.context.current_phase == Phase.ENUM_UNCREDENTIALED
 
     def test_advance_phase_to_reporting(self, orchestrator):
         """Test that REPORTING is terminal phase."""
@@ -278,13 +278,13 @@ class TestOrchestratorPhaseTransitions:
 
     def test_can_transition_to(self, orchestrator):
         """Test checking valid transitions."""
-        assert orchestrator.can_transition_to(Phase.ENUMERATION) is True
+        assert orchestrator.can_transition_to(Phase.ENUM_UNCREDENTIALED) is True
         assert orchestrator.can_transition_to(Phase.EXPLOITATION) is False
 
     def test_get_valid_transitions(self, orchestrator):
         """Test getting valid transitions."""
         transitions = orchestrator.get_valid_transitions()
-        assert Phase.ENUMERATION in transitions
+        assert Phase.ENUM_UNCREDENTIALED in transitions
         assert Phase.REPORTING in transitions
 
     def test_phase_change_callback(self, orchestrator):
@@ -295,10 +295,10 @@ class TestOrchestratorPhaseTransitions:
             callback_calls.append((old, new))
 
         orchestrator.on_phase_change = on_change
-        orchestrator.transition_to_phase(Phase.ENUMERATION)
+        orchestrator.transition_to_phase(Phase.ENUM_UNCREDENTIALED)
 
         assert len(callback_calls) == 1
-        assert callback_calls[0] == (Phase.RECONNAISSANCE, Phase.ENUMERATION)
+        assert callback_calls[0] == (Phase.RECONNAISSANCE, Phase.ENUM_UNCREDENTIALED)
 
 
 class TestOrchestratorStatePersistence:

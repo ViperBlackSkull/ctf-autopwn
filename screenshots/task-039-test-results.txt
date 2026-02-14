@@ -1,0 +1,96 @@
+================================================================================
+TASK-039: Finding Validator Test Results
+================================================================================
+
+Test Command: .venv/bin/python -m pytest tests/test_finding_validator.py -v
+Date: 2026-02-14
+
+================================================================================
+TEST RESULTS SUMMARY
+================================================================================
+
+40 tests PASSED in 0.70s
+
+Test Categories:
+- TestFindingValidatorInit: 5 tests - PASSED
+- TestValidationResultData: 2 tests - PASSED
+- TestFindingValidatorValidate: 8 tests - PASSED
+- TestFindingValidatorValidateAndUpdate: 3 tests - PASSED
+- TestFindingValidatorCalculateSimilarity: 6 tests - PASSED
+- TestFindingValidatorNormalizeOutput: 4 tests - PASSED
+- TestFindingValidatorCalculateConfidence: 4 tests - PASSED
+- TestFindingValidatorEdgeCases: 4 tests - PASSED
+- TestImportFromModule: 3 tests - PASSED
+- TestFindingValidatorWithMultipleFindings: 1 test - PASSED
+
+================================================================================
+DETAILED TEST OUTPUT
+================================================================================
+
+tests/test_finding_validator.py::TestFindingValidatorInit::test_init_default_params PASSED [  2%]
+tests/test_finding_validator.py::TestFindingValidatorInit::test_init_custom_similarity_threshold PASSED [  5%]
+tests/test_finding_validator.py::TestFindingValidatorInit::test_init_custom_timeout PASSED [  7%]
+tests/test_finding_validator.py::TestFindingValidatorInit::test_init_invalid_similarity_threshold_low PASSED [ 10%]
+tests/test_finding_validator.py::TestFindingValidatorInit::test_init_invalid_similarity_threshold_high PASSED [ 12%]
+tests/test_finding_validator.py::TestValidationResultData::test_validation_result_data_creation PASSED [ 15%]
+tests/test_finding_validator.py::TestValidationResultData::test_validation_result_data_with_all_fields PASSED [ 17%]
+tests/test_finding_validator.py::TestFindingValidatorValidate::test_validate_reproducible_finding PASSED [ 20%]
+tests/test_finding_validator.py::TestFindingValidatorValidate::test_validate_finding_without_command PASSED [ 22%]
+tests/test_finding_validator.py::TestFindingValidatorValidate::test_validate_finding_empty_command PASSED [ 25%]
+tests/test_finding_validator.py::TestFindingValidatorValidate::test_validate_nonexistent_tool PASSED [ 27%]
+tests/test_finding_validator.py::TestFindingValidatorValidate::test_validate_different_output PASSED [ 30%]
+tests/test_finding_validator.py::TestFindingValidatorValidate::test_validate_no_original_output PASSED [ 32%]
+tests/test_finding_validator.py::TestFindingValidatorValidate::test_validate_with_timeout PASSED [ 35%]
+tests/test_finding_validator.py::TestFindingValidatorValidate::test_validate_custom_similarity_threshold PASSED [ 37%]
+tests/test_finding_validator.py::TestFindingValidatorValidateAndUpdate::test_validate_and_update_sets_validation PASSED [ 40%]
+tests/test_finding_validator.py::TestFindingValidatorValidateAndUpdate::test_validate_and_updates_timestamp PASSED [ 42%]
+tests/test_finding_validator.py::TestFindingValidatorValidateAndUpdate::test_validate_and_update_returns_result PASSED [ 45%]
+tests/test_finding_validator.py::TestFindingValidatorCalculateSimilarity::test_identical_outputs PASSED [ 47%]
+tests/test_finding_validator.py::TestFindingValidatorCalculateSimilarity::test_completely_different_outputs PASSED [ 50%]
+tests/test_finding_validator.py::TestFindingValidatorCalculateSimilarity::test_empty_outputs PASSED [ 52%]
+tests/test_finding_validator.py::TestFindingValidatorCalculateSimilarity::test_one_empty_output PASSED [ 55%]
+tests/test_finding_validator.py::TestFindingValidatorCalculateSimilarity::test_similar_outputs PASSED [ 57%]
+tests/test_finding_validator.py::TestFindingValidatorCalculateSimilarity::test_multiline_outputs PASSED [ 60%]
+tests/test_finding_validator.py::TestFindingValidatorNormalizeOutput::test_normalize_timestamps PASSED [ 62%]
+tests/test_finding_validator.py::TestFindingValidatorNormalizeOutput::test_normalize_whitespace PASSED [ 65%]
+tests/test_finding_validator.py::TestFindingValidatorNormalizeOutput::test_normalize_empty_output PASSED [ 67%]
+tests/test_finding_validator.py::TestFindingValidatorNormalizeOutput::test_normalize_line_endings PASSED [ 70%]
+tests/test_finding_validator.py::TestFindingValidatorCalculateConfidence::test_high_similarity_success PASSED [ 72%]
+tests/test_finding_validator.py::TestFindingValidatorCalculateConfidence::test_high_similarity_failure PASSED [ 75%]
+tests/test_finding_validator.py::TestFindingValidatorCalculateConfidence::test_low_similarity PASSED [ 77%]
+tests/test_finding_validator.py::TestFindingValidatorCalculateConfidence::test_zero_similarity PASSED [ 80%]
+tests/test_finding_validator.py::TestFindingValidatorEdgeCases::test_validate_command_with_special_characters PASSED [ 82%]
+tests/test_finding_validator.py::TestFindingValidatorEdgeCases::test_validate_very_long_output PASSED [ 85%]
+tests/test_finding_validator.py::TestFindingValidatorEdgeCases::test_validate_unicode_output PASSED [ 87%]
+tests/test_finding_validator.py::TestFindingValidatorEdgeCases::test_validate_command_with_pipe_syntax PASSED [ 90%]
+tests/test_finding_validator.py::TestImportFromModule::test_import_finding_validator PASSED [ 92%]
+tests/test_finding_validator.py::TestImportFromModule::test_import_validation_result_data PASSED [ 95%]
+tests/test_finding_validator.py::TestImportFromModule::test_finding_validator_is_callable PASSED [ 97%]
+tests/test_finding_validator.py::TestFindingValidatorWithMultipleFindings::test_validate_multiple_findings PASSED [100%]
+
+================================================================================
+COVERAGE FOR FINDING_VALIDATOR.PY
+================================================================================
+
+src/pentest_workflow/validators/__init__.py: 100% coverage
+src/pentest_workflow/validators/finding_validator.py: 90% coverage
+
+================================================================================
+ACCEPTANCE CRITERIA VERIFICATION
+================================================================================
+
+[X] FindingValidator class with validate(finding) method
+[X] Re-runs detection command from finding.evidence
+[X] Compares new output with original output
+[X] Sets validation result in finding
+[X] Returns confidence score
+
+================================================================================
+FILES CREATED
+================================================================================
+
+1. /home/viper/Code/your-claude-engineer/generations/pentest-workflow/src/pentest_workflow/validators/__init__.py
+2. /home/viper/Code/your-claude-engineer/generations/pentest-workflow/src/pentest_workflow/validators/finding_validator.py
+3. /home/viper/Code/your-claude-engineer/generations/pentest-workflow/tests/test_finding_validator.py
+
+================================================================================

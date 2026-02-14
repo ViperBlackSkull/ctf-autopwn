@@ -696,3 +696,181 @@ class TestNoColorOption:
             env["NO_COLOR"] = "1"
             result = self.runner.invoke(cli, ["run"], env=env)
             assert result.exit_code == 0
+
+
+class TestStatusCommandEnhanced:
+    """Test cases for enhanced status command functionality."""
+
+    def setup_method(self):
+        """Set up test fixtures."""
+        self.runner = CliRunner()
+
+    def test_status_shows_engagement_name(self):
+        """Test that status shows engagement name."""
+        with self.runner.isolated_filesystem():
+            self.runner.invoke(cli, [
+                "init", "--name", "My Test Engagement", "--scope", "10.0.0.0/24",
+                "--no-check-tools"
+            ])
+            result = self.runner.invoke(cli, ["status"])
+            assert result.exit_code == 0
+            assert "My Test Engagement" in result.output
+
+    def test_status_shows_scope(self):
+        """Test that status shows scope/network."""
+        with self.runner.isolated_filesystem():
+            self.runner.invoke(cli, [
+                "init", "--name", "Test", "--scope", "10.10.10.0/24",
+                "--no-check-tools"
+            ])
+            result = self.runner.invoke(cli, ["status"])
+            assert result.exit_code == 0
+            assert "10.10.10.0/24" in result.output
+
+    def test_status_shows_phase(self):
+        """Test that status shows current phase."""
+        with self.runner.isolated_filesystem():
+            self.runner.invoke(cli, [
+                "init", "--name", "Test", "--scope", "192.168.1.0/24",
+                "--no-check-tools"
+            ])
+            result = self.runner.invoke(cli, ["status"])
+            assert result.exit_code == 0
+            assert "Phase" in result.output
+            assert "Reconnaissance" in result.output
+
+    def test_status_shows_task_count(self):
+        """Test that status shows task count."""
+        with self.runner.isolated_filesystem():
+            self.runner.invoke(cli, [
+                "init", "--name", "Test", "--scope", "192.168.1.0/24",
+                "--no-check-tools"
+            ])
+            result = self.runner.invoke(cli, ["status"])
+            assert result.exit_code == 0
+            assert "Tasks:" in result.output
+            assert "completed" in result.output.lower()
+
+    def test_status_shows_finding_count(self):
+        """Test that status shows finding count."""
+        with self.runner.isolated_filesystem():
+            self.runner.invoke(cli, [
+                "init", "--name", "Test", "--scope", "192.168.1.0/24",
+                "--no-check-tools"
+            ])
+            result = self.runner.invoke(cli, ["status"])
+            assert result.exit_code == 0
+            assert "Findings:" in result.output
+
+    def test_status_shows_host_count(self):
+        """Test that status shows host count."""
+        with self.runner.isolated_filesystem():
+            self.runner.invoke(cli, [
+                "init", "--name", "Test", "--scope", "192.168.1.0/24",
+                "--no-check-tools"
+            ])
+            result = self.runner.invoke(cli, ["status"])
+            assert result.exit_code == 0
+            assert "Hosts:" in result.output
+
+    def test_status_detailed_shows_configuration(self):
+        """Test that status --detailed shows configuration."""
+        with self.runner.isolated_filesystem():
+            self.runner.invoke(cli, [
+                "init", "--name", "Test", "--scope", "192.168.1.0/24",
+                "--no-check-tools"
+            ])
+            result = self.runner.invoke(cli, ["status", "--detailed"])
+            assert result.exit_code == 0
+            assert "Configuration" in result.output
+            assert "Output Dir" in result.output
+            assert "Evidence Dir" in result.output
+
+    def test_status_detailed_shows_phase_transitions(self):
+        """Test that status --detailed shows available phase transitions."""
+        with self.runner.isolated_filesystem():
+            self.runner.invoke(cli, [
+                "init", "--name", "Test", "--scope", "192.168.1.0/24",
+                "--no-check-tools"
+            ])
+            result = self.runner.invoke(cli, ["status", "--detailed"])
+            assert result.exit_code == 0
+            assert "Phase Transitions" in result.output
+            assert "Enumeration" in result.output
+
+    def test_status_detailed_shows_custom_settings(self):
+        """Test that status --detailed shows custom settings."""
+        with self.runner.isolated_filesystem():
+            self.runner.invoke(cli, [
+                "init", "--name", "Test", "--scope", "192.168.1.0/24",
+                "--no-check-tools"
+            ])
+            result = self.runner.invoke(cli, ["status", "--detailed"])
+            assert result.exit_code == 0
+            assert "Custom Settings" in result.output
+
+    def test_status_shows_timeline(self):
+        """Test that status shows timeline information."""
+        with self.runner.isolated_filesystem():
+            self.runner.invoke(cli, [
+                "init", "--name", "Test", "--scope", "192.168.1.0/24",
+                "--no-check-tools"
+            ])
+            result = self.runner.invoke(cli, ["status"])
+            assert result.exit_code == 0
+            assert "Timeline" in result.output
+            assert "Started" in result.output
+            assert "Created" in result.output
+            assert "Updated" in result.output
+
+    def test_status_no_engagement_message(self):
+        """Test that status shows helpful message when no engagement exists."""
+        with self.runner.isolated_filesystem():
+            result = self.runner.invoke(cli, ["status"])
+            assert result.exit_code == 0
+            assert "No active engagement" in result.output
+            assert "init" in result.output.lower()
+
+    def test_status_has_overview_section(self):
+        """Test that status has an overview section."""
+        with self.runner.isolated_filesystem():
+            self.runner.invoke(cli, [
+                "init", "--name", "Test", "--scope", "192.168.1.0/24",
+                "--no-check-tools"
+            ])
+            result = self.runner.invoke(cli, ["status"])
+            assert result.exit_code == 0
+            assert "Overview" in result.output
+
+    def test_status_has_current_state_section(self):
+        """Test that status has a current state section."""
+        with self.runner.isolated_filesystem():
+            self.runner.invoke(cli, [
+                "init", "--name", "Test", "--scope", "192.168.1.0/24",
+                "--no-check-tools"
+            ])
+            result = self.runner.invoke(cli, ["status"])
+            assert result.exit_code == 0
+            assert "Current State" in result.output
+
+    def test_status_has_statistics_section(self):
+        """Test that status has a statistics section."""
+        with self.runner.isolated_filesystem():
+            self.runner.invoke(cli, [
+                "init", "--name", "Test", "--scope", "192.168.1.0/24",
+                "--no-check-tools"
+            ])
+            result = self.runner.invoke(cli, ["status"])
+            assert result.exit_code == 0
+            assert "Statistics" in result.output
+
+    def test_status_detailed_has_detailed_information_header(self):
+        """Test that status --detailed has detailed information section."""
+        with self.runner.isolated_filesystem():
+            self.runner.invoke(cli, [
+                "init", "--name", "Test", "--scope", "192.168.1.0/24",
+                "--no-check-tools"
+            ])
+            result = self.runner.invoke(cli, ["status", "--detailed"])
+            assert result.exit_code == 0
+            assert "DETAILED INFORMATION" in result.output

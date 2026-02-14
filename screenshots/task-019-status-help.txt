@@ -1,0 +1,10 @@
+Usage: pentest-workflow status [OPTIONS]
+
+  Show the status of the current engagement.
+
+  Displays information about the current engagement including active tasks,
+  completed findings, and overall progress.
+
+Options:
+  -d, --detailed  Show detailed status information
+  --help          Show this message and exit.

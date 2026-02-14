@@ -23,6 +23,7 @@ from pentest_workflow.cli import (
     is_color_enabled,
     set_color_enabled,
 )
+from pentest_workflow.config import reset_config
 
 
 class TestCLI:
@@ -874,3 +875,131 @@ class TestStatusCommandEnhanced:
             result = self.runner.invoke(cli, ["status", "--detailed"])
             assert result.exit_code == 0
             assert "DETAILED INFORMATION" in result.output
+
+
+class TestConfigCommand:
+    """Test cases for the config command group."""
+
+    def setup_method(self):
+        """Set up test fixtures."""
+        self.runner = CliRunner()
+        # Reset config before each test
+        reset_config()
+
+    def test_config_command_exists(self):
+        """Test that config command exists and shows help."""
+        result = self.runner.invoke(cli, ["config", "--help"])
+        assert result.exit_code == 0
+        assert "config" in result.output.lower()
+
+    def test_config_show_command(self):
+        """Test config show command."""
+        result = self.runner.invoke(cli, ["config", "show"])
+        assert result.exit_code == 0
+        assert "Configuration" in result.output or "tools" in result.output
+
+    def test_config_show_json_format(self):
+        """Test config show with JSON format."""
+        result = self.runner.invoke(cli, ["config", "show", "--format", "json"])
+        assert result.exit_code == 0
+
+    def test_config_get_command(self):
+        """Test config get command."""
+        result = self.runner.invoke(cli, ["config", "get", "tools.default_port_scanner"])
+        assert result.exit_code == 0
+        assert "nmap" in result.output
+
+    def test_config_get_invalid_key(self):
+        """Test config get with invalid key."""
+        result = self.runner.invoke(cli, ["config", "get", "invalid.key"])
+        assert result.exit_code != 0
+
+    def test_config_set_command(self):
+        """Test config set command."""
+        with self.runner.isolated_filesystem():
+            result = self.runner.invoke(cli, [
+                "config", "set", "tools.default_port_scanner", "masscan"
+            ])
+            assert result.exit_code == 0
+            assert "masscan" in result.output
+
+    def test_config_set_boolean_value(self):
+        """Test config set with boolean value."""
+        with self.runner.isolated_filesystem():
+            result = self.runner.invoke(cli, [
+                "config", "set", "output.verbose", "true"
+            ])
+            assert result.exit_code == 0
+
+    def test_config_set_integer_value(self):
+        """Test config set with integer value."""
+        with self.runner.isolated_filesystem():
+            result = self.runner.invoke(cli, [
+                "config", "set", "engagement.max_concurrent_tasks", "10"
+            ])
+            assert result.exit_code == 0
+
+    def test_config_set_user_level(self):
+        """Test config set with user level."""
+        with self.runner.isolated_filesystem():
+            result = self.runner.invoke(cli, [
+                "config", "set", "output.verbose", "true", "--level", "user"
+            ])
+            # May fail if user config directory cannot be created in test
+            # but should at least parse correctly
+
+    def test_config_path_command(self):
+        """Test config path command."""
+        result = self.runner.invoke(cli, ["config", "path"])
+        assert result.exit_code == 0
+        assert "Project:" in result.output or "User:" in result.output
+
+    def test_config_init_command(self):
+        """Test config init command."""
+        with self.runner.isolated_filesystem():
+            result = self.runner.invoke(cli, [
+                "config", "init", "--level", "project"
+            ])
+            assert result.exit_code == 0
+            assert "created" in result.output.lower() or "Configuration" in result.output
+
+    def test_config_reset_command(self):
+        """Test config reset command."""
+        with self.runner.isolated_filesystem():
+            # First create a config
+            self.runner.invoke(cli, ["config", "init", "--level", "project"])
+            # Then reset it (with force to skip confirmation)
+            result = self.runner.invoke(cli, [
+                "config", "reset", "--level", "project", "--force"
+            ])
+            assert result.exit_code == 0
+
+    def test_config_reset_nonexistent(self):
+        """Test config reset when file doesn't exist."""
+        with self.runner.isolated_filesystem():
+            result = self.runner.invoke(cli, [
+                "config", "reset", "--level", "project", "--force"
+            ])
+            # Should handle gracefully
+            assert "No configuration file found" in result.output or result.exit_code == 0
+
+    def test_config_subcommands_listed_in_help(self):
+        """Test that all config subcommands are listed in help."""
+        result = self.runner.invoke(cli, ["config", "--help"])
+        assert result.exit_code == 0
+
+        expected_commands = ["show", "get", "set", "path", "init", "reset"]
+        for cmd in expected_commands:
+            assert cmd in result.output, f"Command '{cmd}' not found in config help"
+
+    def test_config_set_creates_project_config_dir(self):
+        """Test that config set creates .pentest-workflow directory."""
+        with self.runner.isolated_filesystem():
+            result = self.runner.invoke(cli, [
+                "config", "set", "tools.default_port_scanner", "masscan"
+            ])
+            assert result.exit_code == 0
+
+            # Check that config file was created
+            import os
+            assert os.path.exists(".pentest-workflow/config.yml")

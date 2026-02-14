@@ -1,0 +1,26 @@
+<frozen runpy>:128: RuntimeWarning: 'pentest_workflow.cli' found in sys.modules after import of package 'pentest_workflow', but prior to execution of 'pentest_workflow.cli'; this may result in unpredictable behaviour
+Effective Configuration (merged from all levels)
+==================================================
+
+tools:
+  default_port_scanner: nmap
+  default_web_scanner: nikto
+  default_smb_scanner: enum4linux
+  install_missing_tools: false
+  tool_timeout: 3600
+output:
+  default_output_dir: ./output
+  default_evidence_dir: ./evidence
+  default_report_format: markdown
+  color_output: true
+  verbose: true
+engagement:
+  default_engagement_type: network
+  auto_validate_findings: true
+  max_concurrent_tasks: 5
+  check_tools_on_init: true
+logging:
+  log_level: WARNING
+  log_file: null
+custom: {}
+

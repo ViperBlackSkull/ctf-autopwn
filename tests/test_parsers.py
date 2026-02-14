@@ -838,3 +838,364 @@ class TestFindingParserAbstractMethods:
 
         with pytest.raises(TypeError):
             IncompleteParser()
+
+
+class TestFfufParser:
+    """Tests for the FfufParser class."""
+
+    import json
+
+    @pytest.fixture
+    def parser(self):
+        """Create an FfufParser instance for testing."""
+        from pentest_workflow.parsers.ffuf_parser import FfufParser
+        return FfufParser()
+
+    @pytest.fixture
+    def sample_ffuf_output(self):
+        """Sample ffuf JSON output."""
+        return json.dumps({
+            "results": [
+                {
+                    "url": "http://example.com/admin",
+                    "status": 403,
+                    "length": 512,
+                    "words": 50,
+                    "lines": 10,
+                    "content-type": "text/html",
+                    "redirectlocation": ""
+                },
+                {
+                    "url": "http://example.com/backup",
+                    "status": 200,
+                    "length": 1024,
+                    "words": 100,
+                    "lines": 20,
+                    "content-type": "text/html",
+                    "redirectlocation": ""
+                },
+                {
+                    "url": "http://example.com/.git",
+                    "status": 200,
+                    "length": 4096,
+                    "words": 200,
+                    "lines": 50,
+                    "content-type": "text/html",
+                    "redirectlocation": ""
+                }
+            ]
+        })
+
+    # ==================== Parser Creation Tests ====================
+
+    def test_parser_creation(self, parser):
+        """Test FfufParser creation."""
+        assert parser.name == "FfufParser"
+
+    def test_parser_custom_name(self):
+        """Test FfufParser with custom name."""
+        from pentest_workflow.parsers.ffuf_parser import FfufParser
+        parser = FfufParser(name="CustomParser")
+        assert parser.name == "CustomParser"
+
+    # ==================== can_parse Tests ====================
+
+    def test_can_parse_valid_ffuf_json(self, parser, sample_ffuf_output):
+        """Test can_parse with valid ffuf JSON."""
+        assert parser.can_parse(sample_ffuf_output) is True
+
+    def test_can_parse_valid_ffuf_list(self, parser):
+        """Test can_parse with list format ffuf output."""
+        output = json.dumps([
+            {"url": "http://example.com/admin", "status": 200, "length": 512}
+        ])
+        assert parser.can_parse(output) is True
+
+    def test_can_parse_invalid_json(self, parser):
+        """Test can_parse with invalid JSON."""
+        assert parser.can_parse("not json") is False
+
+    def test_can_parse_non_ffuf_json(self, parser):
+        """Test can_parse with JSON that is not ffuf output."""
+        output = json.dumps({"key": "value"})
+        assert parser.can_parse(output) is False
+
+    # ==================== Parse Tests ====================
+
+    def test_parse_basic_output(self, parser, sample_ffuf_output):
+        """Test parsing basic ffuf output."""
+        result = parser.parse(sample_ffuf_output)
+
+        assert result.success is True
+        assert result.parser_name == "FfufParser"
+        assert result.raw_output == sample_ffuf_output
+
+    def test_parse_extracts_paths(self, parser, sample_ffuf_output):
+        """Test that parsing extracts discovered paths."""
+        result = parser.parse(sample_ffuf_output)
+
+        assert "discovered_paths" in result.metadata
+        assert result.metadata["total_paths"] == 3
+
+        paths = [p.path for p in result.metadata["discovered_paths"]]
+        assert "/admin" in paths
+        assert "/backup" in paths
+        assert "/.git" in paths
+
+    def test_parse_tracks_status_codes(self, parser, sample_ffuf_output):
+        """Test that parsing tracks status codes."""
+        result = parser.parse(sample_ffuf_output)
+
+        # Check status codes are in the discovered paths
+        paths = result.metadata["discovered_paths"]
+        status_codes = {p.status for p in paths}
+        assert 200 in status_codes
+        assert 403 in status_codes
+
+    def test_parse_creates_findings_for_interesting_paths(self, parser, sample_ffuf_output):
+        """Test that findings are created for interesting paths."""
+        result = parser.parse(sample_ffuf_output)
+
+        # Should create findings for admin, backup, and .git
+        assert result.finding_count >= 1
+
+        # Check that findings have appropriate severities
+        titles = [f.title.lower() for f in result.findings]
+        assert any("admin" in t or "backup" in t or "git" in t for t in titles)
+
+    def test_parse_empty_output(self, parser):
+        """Test parsing empty ffuf output."""
+        result = parser.parse("")
+
+        # Empty output cannot be parsed as JSON, so it fails
+        assert result.success is False
+        assert result.has_errors is True
+
+    def test_parse_empty_results(self, parser):
+        """Test parsing ffuf output with empty results."""
+        output = json.dumps({"results": []})
+        result = parser.parse(output)
+
+        assert result.success is True
+        assert result.finding_count == 0
+        assert result.metadata["total_paths"] == 0
+
+    def test_parse_list_format(self, parser):
+        """Test parsing ffuf output in list format."""
+        output = json.dumps([
+            {"url": "http://example.com/admin", "status": 403, "length": 512,
+             "words": 50, "lines": 10}
+        ])
+        result = parser.parse(output)
+
+        assert result.success is True
+        assert result.metadata["total_paths"] == 1
+
+    def test_parse_groups_by_host(self, parser, sample_ffuf_output):
+        """Test that results are grouped by host."""
+        result = parser.parse(sample_ffuf_output)
+
+        assert "hosts" in result.metadata
+        assert "example.com" in result.metadata["hosts"]
+        assert "paths_by_host" in result.metadata
+
+    # ==================== FfufResult Tests ====================
+
+    def test_ffuf_result_properties(self, parser):
+        """Test FfufResult properties."""
+        from pentest_workflow.parsers.ffuf_parser import FfufResult
+
+        result = FfufResult(
+            url="http://example.com/admin/login",
+            status=200,
+            length=1024
+        )
+
+        assert result.path == "/admin/login"
+        assert result.host == "example.com"
+
+    def test_ffuf_result_to_dict(self, parser):
+        """Test FfufResult to_dict method."""
+        from pentest_workflow.parsers.ffuf_parser import FfufResult
+
+        result = FfufResult(
+            url="http://example.com/test",
+            status=200,
+            length=512,
+            words=50,
+            lines=10,
+            content_type="text/html"
+        )
+
+        d = result.to_dict()
+
+        assert d["url"] == "http://example.com/test"
+        assert d["status"] == 200
+        assert d["length"] == 512
+        assert d["words"] == 50
+        assert d["lines"] == 10
+        assert d["content_type"] == "text/html"
+
+    # ==================== Severity Assessment Tests ====================
+
+    def test_finding_severity_for_admin(self, parser):
+        """Test finding severity for admin paths."""
+        output = json.dumps({
+            "results": [
+                {"url": "http://example.com/admin", "status": 200, "length": 512}
+            ]
+        })
+        result = parser.parse(output)
+
+        admin_findings = [f for f in result.findings if "admin" in f.title.lower()]
+        assert len(admin_findings) >= 1
+        assert admin_findings[0].severity in [
+            FindingSeverity.MEDIUM, FindingSeverity.HIGH
+        ]
+
+    def test_finding_severity_for_backup(self, parser):
+        """Test finding severity for backup paths."""
+        output = json.dumps({
+            "results": [
+                {"url": "http://example.com/backup", "status": 200, "length": 1024}
+            ]
+        })
+        result = parser.parse(output)
+
+        backup_findings = [f for f in result.findings if "backup" in f.title.lower()]
+        assert len(backup_findings) >= 1
+        assert backup_findings[0].severity == FindingSeverity.HIGH
+
+    def test_finding_severity_for_git(self, parser):
+        """Test finding severity for .git paths."""
+        output = json.dumps({
+            "results": [
+                {"url": "http://example.com/.git", "status": 200, "length": 4096}
+            ]
+        })
+        result = parser.parse(output)
+
+        git_findings = [f for f in result.findings if "git" in f.title.lower()]
+        assert len(git_findings) >= 1
+        assert git_findings[0].severity == FindingSeverity.HIGH
+
+    def test_finding_severity_for_forbidden(self, parser):
+        """Test finding severity for 403 status."""
+        output = json.dumps({
+            "results": [
+                {"url": "http://example.com/admin", "status": 403, "length": 512}
+            ]
+        })
+        result = parser.parse(output)
+
+        # 403 responses should still create findings for interesting paths
+        admin_findings = [f for f in result.findings if "admin" in f.title.lower()]
+        assert len(admin_findings) >= 1
+
+    # ==================== Finding Content Tests ====================
+
+    def test_finding_includes_evidence(self, parser, sample_ffuf_output):
+        """Test that findings include evidence."""
+        result = parser.parse(sample_ffuf_output)
+
+        for finding in result.findings:
+            assert finding.evidence is not None
+            assert finding.evidence.raw_output is not None
+
+    def test_finding_includes_tags(self, parser, sample_ffuf_output):
+        """Test that findings include tags."""
+        result = parser.parse(sample_ffuf_output)
+
+        for finding in result.findings:
+            assert len(finding.tags) > 0
+            assert "web" in finding.tags or "directory-enum" in finding.tags
+
+    def test_finding_includes_affected_hosts(self, parser, sample_ffuf_output):
+        """Test that findings include affected hosts."""
+        result = parser.parse(sample_ffuf_output)
+
+        for finding in result.findings:
+            if finding.affected_hosts:
+                assert "example.com" in finding.affected_hosts
+
+    # ==================== Edge Cases ====================
+
+    def test_parse_with_redirect(self, parser):
+        """Test parsing results with redirect."""
+        output = json.dumps({
+            "results": [
+                {"url": "http://example.com/old", "status": 301,
+                 "redirectlocation": "http://example.com/new", "length": 0}
+            ]
+        })
+        result = parser.parse(output)
+
+        assert result.success is True
+        paths = result.metadata["discovered_paths"]
+        redirect_paths = [p for p in paths if p.status == 301]
+        assert len(redirect_paths) == 1
+
+    def test_parse_with_content_type(self, parser):
+        """Test parsing results with content type."""
+        output = json.dumps({
+            "results": [
+                {"url": "http://example.com/api", "status": 200,
+                 "content-type": "application/json", "length": 256}
+            ]
+        })
+        result = parser.parse(output)
+
+        paths = result.metadata["discovered_paths"]
+        assert any(p.content_type == "application/json" for p in paths)
+
+    def test_parse_from_tool_result(self, parser, sample_ffuf_output):
+        """Test parsing from ToolResult object."""
+        tool_result = ToolResult(
+            tool="ffuf",
+            command="ffuf -u http://example.com/FUZZ",
+            exit_code=0,
+            stdout=sample_ffuf_output,
+            stderr="",
+        )
+        result = parser.parse(tool_result)
+
+        assert result.success is True
+        assert result.metadata["tool"] == "ffuf"
+
+    def test_parse_from_file(self, parser, sample_ffuf_output):
+        """Test parsing from file."""
+        import tempfile
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
+            f.write(sample_ffuf_output)
+            f.flush()
+            path = Path(f.name)
+
+        try:
+            result = parser.parse(path)
+            assert result.success is True
+            assert result.metadata["total_paths"] == 3
+        finally:
+            path.unlink()
+
+    def test_parse_malformed_json(self, parser):
+        """Test handling of malformed JSON."""
+        result = parser.parse("{not valid json}")
+
+        assert result.success is False
+        assert result.has_errors is True
+
+    # ==================== Import Tests ====================
+
+    def test_import_from_parsers_module(self):
+        """Test importing FfufParser from parsers module."""
+        from pentest_workflow.parsers import FfufParser, FfufResult
+
+        parser = FfufParser()
+        assert parser.name == "FfufParser"
+
+    def test_import_from_ffuf_parser_module(self):
+        """Test importing from ffuf_parser module."""
+        from pentest_workflow.parsers.ffuf_parser import FfufParser, FfufResult
+
+        parser = FfufParser()
+        assert isinstance(parser, FindingParser)

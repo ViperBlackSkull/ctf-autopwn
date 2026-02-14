@@ -1,0 +1,34 @@
+[*] Initializing engagement: Test Engagement
+  Scope: 192.168.1.0/24
+  Type: network
+[+] Engagement initialized successfully!
+
+Engagement Details:
+  Name:       Test Engagement
+  Scope:      192.168.1.0/24
+  Type:       network
+  Output Dir: ./output
+  Storage:    /tmp/test_task018/.pentest_workflow/engagement_context.json
+
+[*] Checking tool availability...
+
+  nmap            [INSTALLED]  - Network discovery and security auditing scanner
+  crackmapexec    [MISSING]  - Swiss army knife for pentesting Windows/Active Directory
+  whatweb         [MISSING]  - Web scanner to identify what websites are running
+  ffuf            [MISSING]  - Fast web fuzzer written in Go
+  kerbrute        [MISSING]  - Tool to perform Kerberos pre-auth bruteforcing
+
+[!] 4 of 5 tools are missing.
+
+Missing tools:
+  - crackmapexec: pip install crackmapexec
+  - whatweb: sudo apt-get install -y whatweb
+  - ffuf: sudo apt-get install -y ffuf
+  - kerbrute: wget https://github.com/ropnop/kerbrute/releases/latest/download/kerbrute_linux_amd64
+
+Would you like to install the missing tools now? [Y/n]: n
+[*] Skipping tool installation. You can install them manually later.
+
+[*] Use 'pentest-workflow status' to view engagement status.
+[*] Use 'pentest-workflow run' to start the workflow.
+

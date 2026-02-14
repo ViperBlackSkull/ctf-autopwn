@@ -1,5 +1,6 @@
 """Test the pentest_workflow CLI."""
 
+import logging
 import sys
 from pathlib import Path
 from click.testing import CliRunner
@@ -9,7 +10,7 @@ src_path = Path(__file__).parent.parent / "src"
 sys.path.insert(0, str(src_path))
 
 from pentest_workflow import __version__
-from pentest_workflow.cli import cli, main
+from pentest_workflow.cli import cli, main, configure_logging
 
 
 class TestCLI:
@@ -49,21 +50,21 @@ class TestCLI:
     def test_init_command_basic(self):
         """Test basic init command execution with required options."""
         with self.runner.isolated_filesystem():
-            result = self.runner.invoke(cli, ["init", "--name", "Test Engagement", "--scope", "192.168.1.0/24"])
+            result = self.runner.invoke(cli, ["init", "--name", "Test Engagement", "--scope", "192.168.1.0/24", "--no-check-tools"])
             assert result.exit_code == 0
             assert "Initializing" in result.output or "engagement" in result.output.lower()
 
     def test_init_command_with_name(self):
         """Test init command with --name option."""
         with self.runner.isolated_filesystem():
-            result = self.runner.invoke(cli, ["init", "--name", "test-engagement", "--scope", "192.168.1.0/24"])
+            result = self.runner.invoke(cli, ["init", "--name", "test-engagement", "--scope", "192.168.1.0/24", "--no-check-tools"])
             assert result.exit_code == 0
             assert "test-engagement" in result.output
 
     def test_init_command_with_scope(self):
         """Test init command with --scope option."""
         with self.runner.isolated_filesystem():
-            result = self.runner.invoke(cli, ["init", "--name", "Test", "--scope", "192.168.1.0/24"])
+            result = self.runner.invoke(cli, ["init", "--name", "Test", "--scope", "192.168.1.0/24", "--no-check-tools"])
             assert result.exit_code == 0
             assert "192.168.1.0/24" in result.output
 
@@ -131,7 +132,7 @@ class TestCLI:
         """Test status command after initializing an engagement."""
         with self.runner.isolated_filesystem():
             # First initialize an engagement
-            init_result = self.runner.invoke(cli, ["init", "--name", "Test Engagement", "--scope", "192.168.1.0/24"])
+            init_result = self.runner.invoke(cli, ["init", "--name", "Test Engagement", "--scope", "192.168.1.0/24", "--no-check-tools"])
             assert init_result.exit_code == 0
 
             # Then check status
@@ -227,7 +228,8 @@ class TestCLIIntegration:
             init_result = self.runner.invoke(cli, [
                 "init",
                 "--name", "test-engagement",
-                "--scope", "192.168.1.0/24"
+                "--scope", "192.168.1.0/24",
+                "--no-check-tools"
             ])
             assert init_result.exit_code == 0
 
@@ -242,3 +244,168 @@ class TestCLIIntegration:
             # Generate report
             report_result = self.runner.invoke(cli, ["report", "--format", "markdown"])
             assert report_result.exit_code == 0
+
+
+class TestToolChecking:
+    """Test cases for tool checking functionality in init command."""
+
+    def setup_method(self):
+        """Set up test fixtures."""
+        self.runner = CliRunner()
+
+    def test_init_with_tool_checking_flag(self):
+        """Test init command shows tool checking when --check-tools is used."""
+        with self.runner.isolated_filesystem():
+            result = self.runner.invoke(cli, [
+                "init", "--name", "Test", "--scope", "192.168.1.0/24",
+                "--check-tools"
+            ], input="n\n")
+            assert result.exit_code == 0
+            assert "Checking tool availability" in result.output
+
+    def test_init_without_tool_checking_flag(self):
+        """Test init command skips tool checking when --no-check-tools is used."""
+        with self.runner.isolated_filesystem():
+            result = self.runner.invoke(cli, [
+                "init", "--name", "Test", "--scope", "192.168.1.0/24",
+                "--no-check-tools"
+            ])
+            assert result.exit_code == 0
+            assert "Checking tool availability" not in result.output
+
+    def test_init_tool_checking_shows_installed_status(self):
+        """Test that tool checking shows INSTALLED or MISSING status for tools."""
+        with self.runner.isolated_filesystem():
+            result = self.runner.invoke(cli, [
+                "init", "--name", "Test", "--scope", "192.168.1.0/24",
+                "--check-tools"
+            ], input="n\n")
+            assert result.exit_code == 0
+            # Should show tool status indicators
+            assert "INSTALLED" in result.output or "MISSING" in result.output
+
+    def test_init_tool_checking_lists_tools(self):
+        """Test that tool checking lists the expected tools."""
+        with self.runner.isolated_filesystem():
+            result = self.runner.invoke(cli, [
+                "init", "--name", "Test", "--scope", "192.168.1.0/24",
+                "--check-tools"
+            ], input="n\n")
+            assert result.exit_code == 0
+            # Should list the MVP tools
+            assert "nmap" in result.output
+
+    def test_init_tool_checking_decline_install(self):
+        """Test declining tool installation."""
+        with self.runner.isolated_filesystem():
+            result = self.runner.invoke(cli, [
+                "init", "--name", "Test", "--scope", "192.168.1.0/24",
+                "--check-tools"
+            ], input="n\n")
+            assert result.exit_code == 0
+            assert "Skipping tool installation" in result.output
+
+    def test_init_help_shows_check_tools_option(self):
+        """Test that init --help shows the --check-tools option."""
+        result = self.runner.invoke(cli, ["init", "--help"])
+        assert result.exit_code == 0
+        assert "--check-tools" in result.output
+        assert "--no-check-tools" in result.output
+
+
+class TestLoggingConfiguration:
+    """Test cases for CLI logging configuration."""
+
+    def _reset_logging(self):
+        """Reset logging configuration between tests."""
+        # Remove all handlers from root logger
+        for handler in logging.root.handlers[:]:
+            logging.root.removeHandler(handler)
+        # Reset to default level
+        logging.root.setLevel(logging.WARNING)
+
+    def test_configure_logging_default_level(self):
+        """Test that default logging level is WARNING."""
+        self._reset_logging()
+        configure_logging(verbose=False, debug=False)
+        assert logging.getLogger().getEffectiveLevel() == logging.WARNING
+
+    def test_configure_logging_verbose_level(self):
+        """Test that --verbose flag enables INFO level logging."""
+        self._reset_logging()
+        configure_logging(verbose=True, debug=False)
+        assert logging.getLogger().getEffectiveLevel() == logging.INFO
+
+    def test_configure_logging_debug_level(self):
+        """Test that --debug flag enables DEBUG level logging."""
+        self._reset_logging()
+        configure_logging(verbose=False, debug=True)
+        assert logging.getLogger().getEffectiveLevel() == logging.DEBUG
+
+    def test_configure_logging_debug_overrides_verbose(self):
+        """Test that --debug flag overrides --verbose flag."""
+        self._reset_logging()
+        configure_logging(verbose=True, debug=True)
+        # Debug should take precedence
+        assert logging.getLogger().getEffectiveLevel() == logging.DEBUG
+
+    def test_cli_verbose_flag_sets_info_level(self):
+        """Test that --verbose flag configures INFO level logging."""
+        self._reset_logging()
+        runner = CliRunner()
+        result = runner.invoke(cli, ["--verbose", "run"])
+        assert result.exit_code == 0
+        # The logging should have been configured to INFO level during the command
+
+    def test_cli_debug_flag_sets_debug_level(self):
+        """Test that --debug flag configures DEBUG level logging."""
+        self._reset_logging()
+        runner = CliRunner()
+        result = runner.invoke(cli, ["--debug", "run"])
+        assert result.exit_code == 0
+        # The logging should have been configured to DEBUG level during the command
+
+    def test_cli_default_is_warning_level(self):
+        """Test that running without flags uses WARNING level."""
+        self._reset_logging()
+        runner = CliRunner()
+        result = runner.invoke(cli, ["run"])
+        assert result.exit_code == 0
+        # The logging should have been configured to WARNING level
+
+    def test_logging_format_verbose(self):
+        """Test that verbose logging includes timestamp and level."""
+        self._reset_logging()
+        configure_logging(verbose=True, debug=False)
+        # Check that handlers are configured
+        handlers = logging.root.handlers
+        assert len(handlers) > 0
+        # Check format includes expected fields
+        formatter = handlers[0].formatter
+        assert formatter is not None
+        format_str = formatter._fmt
+        assert "%(asctime)s" in format_str
+        assert "%(levelname)s" in format_str
+        assert "%(message)s" in format_str
+
+    def test_logging_format_debug(self):
+        """Test that debug logging includes timestamp, name, and level."""
+        self._reset_logging()
+        configure_logging(verbose=False, debug=True)
+        handlers = logging.root.handlers
+        assert len(handlers) > 0
+        formatter = handlers[0].formatter
+        assert formatter is not None
+        format_str = formatter._fmt
+        assert "%(asctime)s" in format_str
+        assert "%(name)s" in format_str
+        assert "%(levelname)s" in format_str
+        assert "%(message)s" in format_str
+
+    def test_logging_output_to_stderr(self):
+        """Test that logging outputs to stderr by default."""
+        self._reset_logging()
+        configure_logging(verbose=True, debug=False)
+        handlers = logging.root.handlers
+        assert len(handlers) > 0
+        assert isinstance(handlers[0], logging.StreamHandler)

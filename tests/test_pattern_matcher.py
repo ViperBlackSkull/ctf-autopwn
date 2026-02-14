@@ -8,6 +8,7 @@ This module tests the PatternMatcher class including:
 - Confirmation prompts
 - times_applied increment
 - Non-matching findings
+- Rule deletion option
 """
 
 import tempfile
@@ -23,6 +24,7 @@ from pentest_workflow.learning import (
     PatternMatchResult,
 )
 from pentest_workflow.learning.pattern_matcher import PatternMatchResult as PMResult
+from pentest_workflow.learning.pattern_matcher import ConfirmResponse
 from pentest_workflow.models import (
     Evidence,
     Finding,
@@ -473,6 +475,224 @@ class TestPatternMatcherConfirmation:
         result = matcher.should_skip(finding, confirm=False)
         assert result.should_skip is True
         assert not callback.called  # Callback should not be called
+
+
+class TestPatternMatcherDeleteRule:
+    """Tests for the delete rule option during confirmation."""
+
+    @pytest.fixture
+    def temp_dir(self):
+        """Create a temporary directory for testing."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            yield Path(tmpdir)
+
+    @pytest.fixture
+    def store(self, temp_dir):
+        """Create a LearningStore instance with a rule."""
+        store = LearningStore(storage_dir=temp_dir)
+        rule = LearnedRule(
+            id="rule-001",
+            pattern="test-pattern",
+            trigger=Trigger(host_pattern="*"),
+            action=RuleAction.SKIP,
+            reason="Test reason",
+        )
+        store.add_rule(rule)
+        return store
+
+    def test_delete_option_with_string_callback(self, store):
+        """Test delete option using string 'delete' in callback."""
+        callback = MagicMock(return_value="delete")
+        matcher = PatternMatcher(store, confirm_callback=callback)
+
+        finding = {
+            "title": "Test Finding",
+            "affected_hosts": ["192.168.1.1"],
+        }
+
+        result = matcher.should_skip(finding, confirm=True)
+        assert result.should_skip is False
+        assert result.rule_deleted is True
+        assert "deleted" in result.reason.lower()
+        assert callback.called
+
+        # Verify rule was deleted from store
+        assert store.get_rule_by_id("rule-001") is None
+
+    def test_delete_option_with_d_callback(self, store):
+        """Test delete option using string 'd' in callback."""
+        callback = MagicMock(return_value="d")
+        matcher = PatternMatcher(store, confirm_callback=callback)
+
+        finding = {
+            "title": "Test Finding",
+            "affected_hosts": ["192.168.1.1"],
+        }
+
+        result = matcher.should_skip(finding, confirm=True)
+        assert result.should_skip is False
+        assert result.rule_deleted is True
+        assert store.get_rule_by_id("rule-001") is None
+
+    def test_delete_option_with_enum_callback(self, store):
+        """Test delete option using ConfirmResponse enum in callback."""
+        callback = MagicMock(return_value=ConfirmResponse.DELETE)
+        matcher = PatternMatcher(store, confirm_callback=callback)
+
+        finding = {
+            "title": "Test Finding",
+            "affected_hosts": ["192.168.1.1"],
+        }
+
+        result = matcher.should_skip(finding, confirm=True)
+        assert result.should_skip is False
+        assert result.rule_deleted is True
+        assert store.get_rule_by_id("rule-001") is None
+
+    def test_yes_response_applies_rule(self, store):
+        """Test that yes response applies the rule and skips finding."""
+        callback = MagicMock(return_value=ConfirmResponse.YES)
+        matcher = PatternMatcher(store, confirm_callback=callback)
+
+        finding = {
+            "title": "Test Finding",
+            "affected_hosts": ["192.168.1.1"],
+        }
+
+        result = matcher.should_skip(finding, confirm=True)
+        assert result.should_skip is True
+        assert result.user_confirmed is True
+        assert result.rule_deleted is False
+        assert result.matched_rule.id == "rule-001"
+
+        # Verify times_applied was incremented
+        updated_rule = store.get_rule_by_id("rule-001")
+        assert updated_rule.times_applied == 1
+
+    def test_no_response_continues_validation(self, store):
+        """Test that no response continues with normal validation."""
+        callback = MagicMock(return_value=ConfirmResponse.NO)
+        matcher = PatternMatcher(store, confirm_callback=callback)
+
+        finding = {
+            "title": "Test Finding",
+            "affected_hosts": ["192.168.1.1"],
+        }
+
+        result = matcher.should_skip(finding, confirm=True)
+        assert result.should_skip is False
+        assert result.user_confirmed is False
+        assert result.rule_deleted is False
+        assert "declined" in result.reason.lower()
+
+        # Verify times_applied was NOT incremented
+        updated_rule = store.get_rule_by_id("rule-001")
+        assert updated_rule.times_applied == 0
+
+    def test_prompt_shows_rule_details(self, store):
+        """Test that the prompt shows rule details (pattern, reason, etc.)."""
+        captured_prompt = []
+        def capture_prompt(prompt):
+            captured_prompt.append(prompt)
+            return ConfirmResponse.NO
+
+        matcher = PatternMatcher(store, confirm_callback=capture_prompt)
+
+        finding = {
+            "title": "Test Finding",
+            "affected_hosts": ["192.168.1.1"],
+        }
+
+        result = matcher.should_skip(finding, confirm=True)
+
+        # Verify prompt contains required details
+        prompt = captured_prompt[0]
+        assert "test-pattern" in prompt  # pattern
+        assert "rule-001" in prompt  # rule ID
+        assert "Test reason" in prompt  # reason
+        assert "Times applied" in prompt
+        assert "Accuracy" in prompt
+        assert "[y]es" in prompt  # yes option
+        assert "[n]o" in prompt  # no option
+        assert "[d]elete" in prompt  # delete option
+
+    def test_delete_rule_removes_from_store(self, store):
+        """Test that deleting a rule removes it completely from store."""
+        # Add another rule to ensure we're not deleting all rules
+        rule2 = LearnedRule(
+            id="rule-002",
+            pattern="other-pattern",
+            trigger=Trigger(host_pattern="10.*"),
+            action=RuleAction.SKIP,
+            reason="Another test reason",
+        )
+        store.add_rule(rule2)
+
+        callback = MagicMock(return_value=ConfirmResponse.DELETE)
+        matcher = PatternMatcher(store, confirm_callback=callback)
+
+        finding = {
+            "title": "Test Finding",
+            "affected_hosts": ["192.168.1.1"],
+        }
+
+        result = matcher.should_skip(finding, confirm=True)
+        assert result.rule_deleted is True
+
+        # First rule should be deleted
+        assert store.get_rule_by_id("rule-001") is None
+        # Second rule should still exist
+        assert store.get_rule_by_id("rule-002") is not None
+
+
+class TestConfirmResponse:
+    """Tests for the ConfirmResponse enum."""
+
+    def test_confirm_response_values(self):
+        """Test ConfirmResponse enum has correct values."""
+        assert ConfirmResponse.YES.value == "yes"
+        assert ConfirmResponse.NO.value == "no"
+        assert ConfirmResponse.DELETE.value == "delete"
+
+    def test_confirm_response_members(self):
+        """Test ConfirmResponse enum members."""
+        assert ConfirmResponse.YES == ConfirmResponse.YES
+        assert ConfirmResponse.NO == ConfirmResponse.NO
+        assert ConfirmResponse.DELETE == ConfirmResponse.DELETE
+        assert ConfirmResponse.YES != ConfirmResponse.NO
+        assert ConfirmResponse.YES != ConfirmResponse.DELETE
+        assert ConfirmResponse.NO != ConfirmResponse.DELETE
+
+
+class TestPatternMatchResultDelete:
+    """Tests for PatternMatchResult with delete functionality."""
+
+    def test_result_with_rule_deleted(self):
+        """Test creating a result with rule_deleted=True."""
+        rule = LearnedRule(
+            id="rule-001",
+            pattern="test-pattern",
+            trigger=Trigger(host_pattern="*"),
+            action=RuleAction.SKIP,
+            reason="Test reason",
+        )
+        result = PatternMatchResult(
+            should_skip=False,
+            matched_rule=rule,
+            reason="Rule deleted by user",
+            user_confirmed=False,
+            rule_deleted=True,
+        )
+        assert result.should_skip is False
+        assert result.matched_rule == rule
+        assert result.reason == "Rule deleted by user"
+        assert result.user_confirmed is False
+        assert result.rule_deleted is True
+
+    def test_result_default_rule_deleted(self):
+        """Test that rule_deleted defaults to False."""
+        result = PatternMatchResult(should_skip=True)
+        assert result.rule_deleted is False
 
 
 class TestPatternMatcherTimesApplied:

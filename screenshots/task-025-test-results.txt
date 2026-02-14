@@ -1,0 +1,107 @@
+=============================================================================
+TASK-025: Network Discovery Task - Test Results
+=============================================================================
+
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.0.2, pluggy-1.6.0
+rootdir: /home/viper/Code/your-claude-engineer/generations/pentest-workflow
+configfile: pyproject.toml
+plugins: cov-7.0.0, anyio-4.12.1, asyncio-1.3-0
+asyncio: mode=Mode.AUTO
+
+collected 33 items
+
+tests/test_network_discovery.py::TestNetworkDiscoveryTaskInit::test_init_basic PASSED
+tests/test_network_discovery.py::TestNetworkDiscoveryTaskInit::test_init_with_custom_id PASSED
+tests/test_network_discovery.py::TestNetworkDiscoveryTaskInit::test_init_with_context PASSED
+tests/test_network_discovery.py::TestNetworkDiscoveryTaskInit::test_init_with_evidence_manager PASSED
+tests/test_network_discovery.py::TestNetworkDiscoveryTaskInit::test_init_normalizes_network_without_cidr PASSED
+tests/test_network_discovery.py::TestNetworkDiscoveryTaskInit::test_init_with_timeout PASSED
+
+tests/test_network_discovery.py::TestNetworkDiscoveryTaskNormalizeNetwork::test_normalize_network_with_cidr PASSED
+tests/test_network_discovery.py::TestNetworkDiscoveryTaskNormalizeNetwork::test_normalize_network_without_cidr PASSED
+tests/test_network_discovery.py::TestNetworkDiscoveryTaskNormalizeNetwork::test_normalize_network_with_whitespace PASSED
+
+tests/test_network_discovery.py::TestNetworkDiscoveryTaskGetNmapCommand::test_get_nmap_command_basic PASSED
+tests/test_network_discovery.py::TestNetworkDiscoveryTaskGetNmapCommand::test_get_nmap_command_single_host PASSED
+tests/test_network_discovery.py::TestNetworkDiscoveryTaskGetNmapCommand::test_get_nmap_command_different_network PASSED
+
+tests/test_network_discovery.py::TestNetworkDiscoveryTaskParseOutput::test_parse_output_basic PASSED
+tests/test_network_discovery.py::TestNetworkDiscoveryTaskParseOutput::test_parse_output_with_hostnames PASSED
+tests/test_network_discovery.py::TestNetworkDiscoveryTaskParseOutput::test_parse_output_no_hosts PASSED
+tests/test_network_discovery.py::TestNetworkDiscoveryTaskParseOutput::test_parse_output_single_host PASSED
+tests/test_network_discovery.py::TestNetworkDiscoveryTaskParseOutput::test_parse_output_many_hosts PASSED
+tests/test_network_discovery.py::TestNetworkDiscoveryTaskParseOutput::test_parse_output_removes_duplicates PASSED
+tests/test_network_discovery.py::TestNetworkDiscoveryTaskParseOutput::test_parse_output_case_insensitive PASSED
+
+tests/test_network_discovery.py::TestNetworkDiscoveryTaskExecute::test_execute_success PASSED
+tests/test_network_discovery.py::TestNetworkDiscoveryTaskExecute::test_execute_updates_context PASSED
+tests/test_network_discovery.py::TestNetworkDiscoveryTaskExecute::test_execute_saves_evidence PASSED
+tests/test_network_discovery.py::TestNetworkDiscoveryTaskExecute::test_execute_single_host PASSED
+tests/test_network_discovery.py::TestNetworkDiscoveryTaskExecute::test_execute_tool_not_found PASSED
+tests/test_network_discovery.py::TestNetworkDiscoveryTaskExecute::test_execute_timeout PASSED
+tests/test_network_discovery.py::TestNetworkDiscoveryTaskExecute::test_execute_no_hosts_found PASSED
+
+tests/test_network_discovery.py::TestNetworkDiscoveryTaskSerialization::test_to_dict PASSED
+tests/test_network_discovery.py::TestNetworkDiscoveryTaskSerialization::test_from_dict PASSED
+tests/test_network_discovery.py::TestNetworkDiscoveryTaskSerialization::test_roundtrip_serialization PASSED
+
+tests/test_network_discovery.py::TestNetworkDiscoveryResult::test_result_defaults PASSED
+tests/test_network_discovery.py::TestNetworkDiscoveryResult::test_result_with_values PASSED
+
+tests/test_network_discovery.py::TestNetworkDiscoveryTaskIntegration::test_full_workflow PASSED
+tests/test_network_discovery.py::TestNetworkDiscoveryTaskIntegration::test_context_does_not_duplicate_hosts PASSED
+
+============================== 33 passed in 0.17s ==============================
+
+=============================================================================
+ACCEPTANCE CRITERIA VERIFICATION
+=============================================================================
+
+- [x] NetworkDiscoveryTask class
+      Tests: test_init_basic, test_init_with_custom_id, test_init_with_context
+
+- [x] Generates nmap -sn {network} command
+      Tests: test_get_nmap_command_basic, test_get_nmap_command_single_host,
+             test_get_nmap_command_different_network
+      Verified command format: ["-sn", "192.168.1.0/24"]
+
+- [x] Parses nmap output for alive hosts
+      Tests: test_parse_output_basic, test_parse_output_with_hostnames,
+             test_parse_output_no_hosts, test_parse_output_single_host,
+             test_parse_output_many_hosts
+
+- [x] Extracts IP addresses from output
+      Tests: test_parse_output_basic, test_parse_output_with_hostnames,
+             test_parse_output_removes_duplicates, test_parse_output_case_insensitive
+
+- [x] Adds discovered hosts to engagement context
+      Tests: test_execute_updates_context, test_full_workflow,
+             test_context_does_not_duplicate_hosts
+
+=============================================================================
+TEST STEP VERIFICATION (from Issue)
+=============================================================================
+
+1. Create NetworkDiscoveryTask for 192.168.1.0/24 - PASSED
+   Test: test_init_basic, test_execute_success
+
+2. Execute task and verify nmap command - PASSED
+   Test: test_get_nmap_command_basic, test_execute_success
+
+3. Verify hosts are parsed from output - PASSED
+   Test: test_parse_output_basic, test_parse_output_many_hosts
+
+4. Verify hosts are added to context - PASSED
+   Test: test_execute_updates_context, test_full_workflow
+
+5. Test with /32 single host - PASSED
+   Test: test_init_normalizes_network_without_cidr, test_execute_single_host
+
+=============================================================================
+MODULE COVERAGE
+=============================================================================
+
+src/pentest_workflow/tasks/network_discovery.py: 94% coverage
+
+ALL ACCEPTANCE CRITERIA MET - TASK COMPLETE

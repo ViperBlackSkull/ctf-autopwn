@@ -1,0 +1,95 @@
+=== Step 1: Initialize engagement ===
+[*] Initializing engagement: Archive Test Engagement
+  Scope: 10.0.0.0/24
+  Type: network
+[+] Engagement initialized successfully!
+
+Engagement Details:
+  Name:       Archive Test Engagement
+  Scope:      10.0.0.0/24
+  Type:       network
+  Output Dir: ./output
+  Storage:    /tmp/tmpq6glv6w3/.pentest_workflow/engagement_context.json
+
+[*] Checking tool availability...
+
+  nmap            [INSTALLED]  - Network discovery and security auditing scanner
+  crackmapexec    [MISSING]  - Swiss army knife for pentesting Windows/Active Directory
+  whatweb         [MISSING]  - Web scanner to identify what websites are running
+  ffuf            [MISSING]  - Fast web fuzzer written in Go
+  kerbrute        [MISSING]  - Tool to perform Kerberos pre-auth bruteforcing
+
+[!] 4 of 5 tools are missing.
+
+Missing t
+
+=== Step 2: Evidence files created ===
+Evidence directory: /tmp/tmpq6glv6w3/output/evidence
+  TASK-002-webenum/metadata.json (59 bytes)
+  TASK-002-webenum/output.txt (109 bytes)
+  TASK-001-nmap/metadata.json (48 bytes)
+  TASK-001-nmap/output.txt (193 bytes)
+
+=== Step 3: Create archive with --create-archive ===
+[*] Generating report in markdown format...
+## Archive Test Engagement
+7. [Evidence References](#evidence-references)
+This report presents the findings from the penetration testing engagement for **Archive Test Engagement**.
+| **Name** | Archive Test Engagement |
+- **name:** Archive Test Engagement
+## Evidence References
+This section provides a consolidated view of all evidence collected during the engagement.
+No evidence was collected during this engagement.
+[*] Total findings in report: 0
+[*] Creating evidence archive...
+[+] Evidence archive created: /tmp/tmpq6glv6w3/Archive_Test_Engagement_2026-02-15_01-49-43.tar.gz
+[*]   Files included: 7
+[*]   Archive size: 0.00 MB (2,283 bytes)
+[*]   Includes: evidence files, report, checksums.sha256, MANIFEST.txt
+
+=== Step 4: Archive contents ===
+Archive: Archive_Test_Engagement_2026-02-15_01-49-43.tar.gz
+Size: 2,283 bytes
+
+Files in archive:
+  evidence/TASK-002-webenum/metadata.json (59 bytes)
+  evidence/TASK-002-webenum/output.txt (109 bytes)
+  evidence/TASK-001-nmap/metadata.json (48 bytes)
+  evidence/TASK-001-nmap/output.txt (193 bytes)
+  report.md (2,784 bytes)
+  checksums.sha256 (568 bytes)
+  MANIFEST.txt (387 bytes)
+
+=== checksums.sha256 ===
+# SHA256 Checksums for Evidence Archive
+# Generated: 2026-02-15T01:49:43.856207
+
+ee44b816188226e7ad6326ebeb387e6b0df773e4358a6a5f83a4e10920ddc6a6  evidence/TASK-002-webenum/metadata.json
+4e12e2b09ed8fe4ab34e6d2da8e47a9333be47770b099b46a83212e34cd7deed  evidence/TASK-002-webenum/output.txt
+21ae87301b386b9aec1cecb00696398b7ba1d4f0abc070bbefd613f3df9125a2  evidence/TASK-001-nmap/metadata.json
+3f7d0de9bf4fa69ffe5e6ee40312b1dfbf0fb8bf861f52c07b48b2441b14ddf7  evidence/TASK-001-nmap/output.txt
+9b10c20f3b39728d3d29ca5790f41e581d1e3ca69347dde8892a64b4dfb2ceea  report.md
+=== MANIFEST.txt ===
+# Evidence Archive Manifest
+# Engagement: Archive Test Engagement
+# Created: 2026-02-15T01:49:43.856279
+# Total Files: 5
+# Total Size: 3,193 bytes
+
+# Contents:
+  evidence/TASK-002-webenum/metadata.json (59 bytes)
+  evidence/TASK-002-webenum/output.txt (109 bytes)
+  evidence/TASK-001-nmap/metadata.json (48 bytes)
+  evidence/TASK-001-nmap/output.txt (193 bytes)
+  report.md (2,784 bytes)
+
+=== Step 5: Test --archive-output option ===
+## Archive Test Engagement
+This report presents the findings from the penetration testing engagement for **Archive Test Engagement**.
+| **Name** | Archive Test Engagement |
+- **name:** Archive Test Engagement
+[*] Creating evidence archive...
+[+] Evidence archive created: /tmp/tmpq6glv6w3/custom_location/my_archive.tar.gz
+[*]   Archive size: 0.00 MB (2,263 bytes)
+Archive created at: /tmp/tmpq6glv6w3/custom_location/my_archive.tar.gz
+Archive exists: True

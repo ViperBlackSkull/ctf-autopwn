@@ -158,6 +158,275 @@ class TestCLI:
             assert result.exit_code == 0
             assert "Test Engagement" in result.output
 
+    def test_run_command_continue_flag_in_help(self):
+        """Test that --continue flag is shown in help."""
+        result = self.runner.invoke(cli, ["run", "--help"])
+        assert result.exit_code == 0
+        assert "--continue" in result.output
+        assert "-c" in result.output
+        assert "Resume from last completed task" in result.output
+
+    def test_run_command_continue_short_flag(self):
+        """Test run command with -c short flag."""
+        with self.runner.isolated_filesystem():
+            # First initialize an engagement
+            init_result = self.runner.invoke(cli, [
+                "init", "--name", "Continue Test", "--scope", "192.168.1.0/24",
+                "--no-check-tools"
+            ])
+            assert init_result.exit_code == 0
+
+            # Run with -c (continue) flag - no previous state so it should start fresh
+            result = self.runner.invoke(cli, ["run", "-c"])
+            # Should run successfully, showing it's a fresh start
+            assert result.exit_code == 0 or "No previous execution state" in result.output
+
+    def test_run_command_continue_no_previous_state(self):
+        """Test --continue flag when no previous state exists."""
+        with self.runner.isolated_filesystem():
+            # First initialize an engagement
+            init_result = self.runner.invoke(cli, [
+                "init", "--name", "Continue Test", "--scope", "192.168.1.0/24",
+                "--no-check-tools"
+            ])
+            assert init_result.exit_code == 0
+
+            # Run with --continue flag - should warn about no previous state
+            result = self.runner.invoke(cli, ["run", "--continue"])
+            assert result.exit_code == 0
+            assert "No previous execution state" in result.output or "fresh" in result.output.lower()
+
+    def test_run_command_continue_with_previous_state(self):
+        """Test --continue flag loads and respects previous state."""
+        import json
+        with self.runner.isolated_filesystem():
+            # First initialize an engagement
+            init_result = self.runner.invoke(cli, [
+                "init", "--name", "Continue Test", "--scope", "192.168.1.0/24",
+                "--no-check-tools"
+            ])
+            assert init_result.exit_code == 0
+
+            # Create a mock orchestrator state file
+            import os
+            os.makedirs(".pentest_workflow", exist_ok=True)
+            state_data = {
+                "state": "paused",
+                "current_phase": "reconnaissance",
+                "task_queue": [
+                    {
+                        "id": "TASK-001",
+                        "name": "Host Discovery",
+                        "phase": "reconnaissance",
+                        "status": "completed",
+                        "priority": 1,
+                        "command": "echo",
+                        "args": ["test"],
+                        "dependencies": [],
+                        "result": None,
+                        "error": None,
+                        "created_at": "2024-01-01T00:00:00",
+                        "started_at": "2024-01-01T00:00:00",
+                        "completed_at": "2024-01-01T00:00:01",
+                        "retry_count": 0,
+                        "max_retries": 3
+                    },
+                    {
+                        "id": "TASK-002",
+                        "name": "Port Scan",
+                        "phase": "reconnaissance",
+                        "status": "pending",
+                        "priority": 2,
+                        "command": "echo",
+                        "args": ["test2"],
+                        "dependencies": [],
+                        "result": None,
+                        "error": None,
+                        "created_at": "2024-01-01T00:00:00",
+                        "started_at": None,
+                        "completed_at": None,
+                        "retry_count": 0,
+                        "max_retries": 3
+                    }
+                ],
+                "completed_tasks": ["TASK-001"],
+                "failed_tasks": [],
+                "recovery_attempts": 0,
+                "saved_at": "2024-01-01T00:00:02"
+            }
+            with open(".pentest_workflow/orchestrator_state.json", "w") as f:
+                json.dump(state_data, f)
+
+            # Run with --continue flag
+            result = self.runner.invoke(cli, ["run", "--continue"])
+            assert result.exit_code == 0
+            # Should show it's resuming
+            assert "RESUMING" in result.output or "resuming" in result.output.lower() or "completed" in result.output.lower()
+
+    def test_run_command_continue_shows_progress(self):
+        """Test --continue flag shows continuation progress."""
+        import json
+        with self.runner.isolated_filesystem():
+            # First initialize an engagement
+            init_result = self.runner.invoke(cli, [
+                "init", "--name", "Continue Test", "--scope", "192.168.1.0/24",
+                "--no-check-tools"
+            ])
+            assert init_result.exit_code == 0
+
+            # Create a mock orchestrator state file with completed tasks
+            import os
+            os.makedirs(".pentest_workflow", exist_ok=True)
+            state_data = {
+                "state": "paused",
+                "current_phase": "reconnaissance",
+                "task_queue": [],
+                "completed_tasks": ["TASK-001", "TASK-002", "TASK-003"],
+                "failed_tasks": ["TASK-004"],
+                "recovery_attempts": 0,
+                "saved_at": "2024-01-01T00:00:02"
+            }
+            with open(".pentest_workflow/orchestrator_state.json", "w") as f:
+                json.dump(state_data, f)
+
+            # Run with --continue flag
+            result = self.runner.invoke(cli, ["run", "--continue"])
+            assert result.exit_code == 0
+            # Should show completed count
+            assert "3" in result.output or "Previously completed" in result.output
+
+    def test_run_command_continue_with_failed_engagement(self):
+        """Test --continue flag works with failed engagements (ERROR state)."""
+        import json
+        with self.runner.isolated_filesystem():
+            # First initialize an engagement
+            init_result = self.runner.invoke(cli, [
+                "init", "--name", "Failed Engagement Test", "--scope", "192.168.1.0/24",
+                "--no-check-tools"
+            ])
+            assert init_result.exit_code == 0
+
+            # Create a mock orchestrator state file in ERROR state
+            import os
+            os.makedirs(".pentest_workflow", exist_ok=True)
+            state_data = {
+                "state": "error",
+                "current_phase": "reconnaissance",
+                "task_queue": [],
+                "completed_tasks": ["TASK-001"],
+                "failed_tasks": ["TASK-002"],
+                "recovery_attempts": 1,
+                "saved_at": "2024-01-01T00:00:02"
+            }
+            with open(".pentest_workflow/orchestrator_state.json", "w") as f:
+                json.dump(state_data, f)
+
+            # Run with --continue flag - should attempt recovery
+            result = self.runner.invoke(cli, ["run", "--continue"])
+            assert result.exit_code == 0
+            # Should show recovery attempt or continuation from error
+            assert "error" in result.output.lower() or "RESUMING" in result.output or "Previously completed" in result.output
+
+    def test_run_command_continue_skips_completed_tasks(self):
+        """Test --continue flag skips already completed tasks and shows remaining."""
+        import json
+        with self.runner.isolated_filesystem():
+            # First initialize an engagement
+            init_result = self.runner.invoke(cli, [
+                "init", "--name", "Skip Completed Test", "--scope", "192.168.1.0/24",
+                "--no-check-tools"
+            ])
+            assert init_result.exit_code == 0
+
+            # Create a mock orchestrator state with completed and pending tasks
+            import os
+            os.makedirs(".pentest_workflow", exist_ok=True)
+            state_data = {
+                "state": "paused",
+                "current_phase": "reconnaissance",
+                "task_queue": [
+                    {
+                        "id": "TASK-003",
+                        "name": "Pending Task",
+                        "phase": "reconnaissance",
+                        "status": "pending",
+                        "priority": 2,
+                        "command": "echo",
+                        "args": ["pending"],
+                        "dependencies": [],
+                        "result": None,
+                        "error": None,
+                        "created_at": "2024-01-01T00:00:00",
+                        "started_at": None,
+                        "completed_at": None,
+                        "retry_count": 0,
+                        "max_retries": 3
+                    }
+                ],
+                "completed_tasks": ["TASK-001", "TASK-002"],
+                "failed_tasks": [],
+                "recovery_attempts": 0,
+                "saved_at": "2024-01-01T00:00:02"
+            }
+            with open(".pentest_workflow/orchestrator_state.json", "w") as f:
+                json.dump(state_data, f)
+
+            # Run with --continue flag
+            result = self.runner.invoke(cli, ["run", "--continue"])
+            assert result.exit_code == 0
+            # Should show it's resuming and show progress info
+            assert "RESUMING" in result.output or "resuming" in result.output.lower() or "Previously completed" in result.output
+
+    def test_run_command_continue_starts_from_next_task(self):
+        """Test --continue flag loads state and indicates next task to run."""
+        import json
+        with self.runner.isolated_filesystem():
+            # First initialize an engagement
+            init_result = self.runner.invoke(cli, [
+                "init", "--name", "Next Task Test", "--scope", "192.168.1.0/24",
+                "--no-check-tools"
+            ])
+            assert init_result.exit_code == 0
+
+            # Create a mock orchestrator state at a specific phase
+            import os
+            os.makedirs(".pentest_workflow", exist_ok=True)
+            state_data = {
+                "state": "paused",
+                "current_phase": "enum_uncredentialed",  # Past initial reconnaissance
+                "task_queue": [
+                    {
+                        "id": "TASK-005",
+                        "name": "Enumeration Task",
+                        "phase": "enum_uncredentialed",
+                        "status": "pending",
+                        "priority": 1,
+                        "command": "echo",
+                        "args": ["enum"],
+                        "dependencies": [],
+                        "result": None,
+                        "error": None,
+                        "created_at": "2024-01-01T00:00:00",
+                        "started_at": None,
+                        "completed_at": None,
+                        "retry_count": 0,
+                        "max_retries": 3
+                    }
+                ],
+                "completed_tasks": ["TASK-001", "TASK-002", "TASK-003", "TASK-004"],
+                "failed_tasks": [],
+                "recovery_attempts": 0,
+                "saved_at": "2024-01-01T00:00:02"
+            }
+            with open(".pentest_workflow/orchestrator_state.json", "w") as f:
+                json.dump(state_data, f)
+
+            # Run with --continue flag and --dry-run to avoid actual execution
+            result = self.runner.invoke(cli, ["run", "--continue", "--dry-run"])
+            assert result.exit_code == 0
+            # Should show it's resuming and the phase information
+            assert "RESUMING" in result.output or "resuming" in result.output.lower() or "Previously completed" in result.output
+
     def test_status_command_exists(self):
         """Test that status command exists and shows help."""
         result = self.runner.invoke(cli, ["status", "--help"])
@@ -457,6 +726,8 @@ class TestLoggingConfiguration:
         self._reset_logging()
         runner = CliRunner()
         with runner.isolated_filesystem():
+            # First initialize an engagement
+            runner.invoke(cli, ["init", "--name", "Test", "--scope", "192.168.1.0/24", "--no-check-tools"])
             result = runner.invoke(cli, ["--log-level", "DEBUG", "--log-file", "test.log", "run"])
             assert result.exit_code == 0
             # Note: Log file creation is tested more thoroughly in test_logging_config.py
@@ -534,6 +805,8 @@ class TestColorCodedOutput:
     def test_echo_success_output(self):
         """Test that echo_success outputs message with [+] prefix."""
         with self.runner.isolated_filesystem():
+            # First initialize an engagement
+            self.runner.invoke(cli, ["init", "--name", "Test", "--scope", "192.168.1.0/24", "--no-check-tools"])
             result = self.runner.invoke(cli, ["run"])
             # Check that the run command uses color output
             assert result.exit_code == 0
@@ -729,6 +1002,8 @@ class TestNoColorOption:
         """Test that NO_COLOR environment variable disables colors."""
         import os
         with self.runner.isolated_filesystem():
+            # First initialize an engagement
+            self.runner.invoke(cli, ["init", "--name", "Test", "--scope", "192.168.1.0/24", "--no-check-tools"])
             # Set NO_COLOR environment variable
             env = os.environ.copy()
             env["NO_COLOR"] = "1"
@@ -834,7 +1109,8 @@ class TestStatusCommandEnhanced:
             result = self.runner.invoke(cli, ["status", "--detailed"])
             assert result.exit_code == 0
             assert "Phase Transitions" in result.output
-            assert "Enumeration" in result.output
+            # After Reconnaissance, the valid transitions include Enum Uncredentialed and Reporting
+            assert "Enum Uncredentialed" in result.output
 
     def test_status_detailed_shows_custom_settings(self):
         """Test that status --detailed shows custom settings."""

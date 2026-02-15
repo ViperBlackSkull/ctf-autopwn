@@ -14,7 +14,7 @@ import tempfile
 from datetime import datetime
 from pathlib import Path
 
-from pentest_workflow.reporting import ReportGenerator, ReportGenerationError
+from pentest_workflow.reporting import ReportGenerator, ReportGenerationError, RiskLevel
 from pentest_workflow.engagement_context import EngagementContext, Configuration, Phase
 from pentest_workflow.engagement_store import EngagementStore
 from pentest_workflow.models import (
@@ -752,3 +752,556 @@ class TestReportGeneratorSeverityFiltering:
         assert "FIND-LOW-2" not in content
         # Should show "0 of 2 included"
         assert "0 of 2 included" in content
+
+
+class TestRiskLevel:
+    """Tests for RiskLevel enum."""
+
+    def test_risk_level_values(self):
+        """Test RiskLevel enum has correct values."""
+        assert RiskLevel.CRITICAL.value == "Critical"
+        assert RiskLevel.HIGH.value == "High"
+        assert RiskLevel.MEDIUM.value == "Medium"
+        assert RiskLevel.LOW.value == "Low"
+        assert RiskLevel.MINIMAL.value == "Minimal"
+
+
+class TestCalculateRiskLevel:
+    """Tests for _calculate_risk_level method."""
+
+    @pytest.fixture
+    def generator(self, tmp_path):
+        """Create a ReportGenerator instance."""
+        context = EngagementContext(
+            current_phase=Phase.REPORTING,
+            configuration=Configuration(name="Risk Test"),
+            metadata={"engagement_id": "eng-risk-test"},
+        )
+        return ReportGenerator(engagement_path=tmp_path, context=context)
+
+    def test_critical_risk_with_critical_finding(self, generator):
+        """Test that critical findings result in Critical risk."""
+        findings = [
+            Finding(
+                id="FIND-001",
+                title="Critical Issue",
+                severity=FindingSeverity.CRITICAL,
+                confidence=0.95,
+                evidence=Evidence(command="test"),
+            )
+        ]
+        risk = generator._calculate_risk_level(findings)
+        assert risk == RiskLevel.CRITICAL
+
+    def test_high_risk_with_high_finding(self, generator):
+        """Test that high findings result in High risk."""
+        findings = [
+            Finding(
+                id="FIND-001",
+                title="High Issue",
+                severity=FindingSeverity.HIGH,
+                confidence=0.95,
+                evidence=Evidence(command="test"),
+            )
+        ]
+        risk = generator._calculate_risk_level(findings)
+        assert risk == RiskLevel.HIGH
+
+    def test_medium_risk_with_medium_finding(self, generator):
+        """Test that medium findings result in Medium risk."""
+        findings = [
+            Finding(
+                id="FIND-001",
+                title="Medium Issue",
+                severity=FindingSeverity.MEDIUM,
+                confidence=0.95,
+                evidence=Evidence(command="test"),
+            )
+        ]
+        risk = generator._calculate_risk_level(findings)
+        assert risk == RiskLevel.MEDIUM
+
+    def test_low_risk_with_low_finding(self, generator):
+        """Test that low findings result in Low risk."""
+        findings = [
+            Finding(
+                id="FIND-001",
+                title="Low Issue",
+                severity=FindingSeverity.LOW,
+                confidence=0.95,
+                evidence=Evidence(command="test"),
+            )
+        ]
+        risk = generator._calculate_risk_level(findings)
+        assert risk == RiskLevel.LOW
+
+    def test_minimal_risk_with_info_finding(self, generator):
+        """Test that info findings result in Minimal risk."""
+        findings = [
+            Finding(
+                id="FIND-001",
+                title="Info Issue",
+                severity=FindingSeverity.INFO,
+                confidence=0.95,
+                evidence=Evidence(command="test"),
+            )
+        ]
+        risk = generator._calculate_risk_level(findings)
+        assert risk == RiskLevel.MINIMAL
+
+    def test_minimal_risk_with_no_findings(self, generator):
+        """Test that no findings result in Minimal risk."""
+        risk = generator._calculate_risk_level([])
+        assert risk == RiskLevel.MINIMAL
+
+    def test_critical_takes_precedence(self, generator):
+        """Test that critical findings override other severities."""
+        findings = [
+            Finding(
+                id="FIND-001",
+                title="Low Issue",
+                severity=FindingSeverity.LOW,
+                confidence=0.95,
+                evidence=Evidence(command="test"),
+            ),
+            Finding(
+                id="FIND-002",
+                title="Critical Issue",
+                severity=FindingSeverity.CRITICAL,
+                confidence=0.95,
+                evidence=Evidence(command="test"),
+            ),
+            Finding(
+                id="FIND-003",
+                title="High Issue",
+                severity=FindingSeverity.HIGH,
+                confidence=0.95,
+                evidence=Evidence(command="test"),
+            ),
+        ]
+        risk = generator._calculate_risk_level(findings)
+        assert risk == RiskLevel.CRITICAL
+
+    def test_high_takes_precedence_over_medium(self, generator):
+        """Test that high findings override medium and low."""
+        findings = [
+            Finding(
+                id="FIND-001",
+                title="Low Issue",
+                severity=FindingSeverity.LOW,
+                confidence=0.95,
+                evidence=Evidence(command="test"),
+            ),
+            Finding(
+                id="FIND-002",
+                title="Medium Issue",
+                severity=FindingSeverity.MEDIUM,
+                confidence=0.95,
+                evidence=Evidence(command="test"),
+            ),
+            Finding(
+                id="FIND-003",
+                title="High Issue",
+                severity=FindingSeverity.HIGH,
+                confidence=0.95,
+                evidence=Evidence(command="test"),
+            ),
+        ]
+        risk = generator._calculate_risk_level(findings)
+        assert risk == RiskLevel.HIGH
+
+
+class TestGenerateExecutiveSummary:
+    """Tests for _generate_executive_summary method."""
+
+    @pytest.fixture
+    def generator(self, tmp_path):
+        """Create a ReportGenerator instance."""
+        context = EngagementContext(
+            current_phase=Phase.REPORTING,
+            configuration=Configuration(name="Summary Test Engagement"),
+            metadata={"engagement_id": "eng-summary-test"},
+        )
+        return ReportGenerator(engagement_path=tmp_path, context=context)
+
+    def test_summary_includes_critical_count(self, generator):
+        """Test that summary includes critical finding count."""
+        engagement = Engagement(
+            id="eng-001",
+            name="Test Engagement",
+            scope=Scope(networks=["192.168.1.0/24"]),
+            findings=[
+                Finding(
+                    id="FIND-001",
+                    title="Critical Issue",
+                    severity=FindingSeverity.CRITICAL,
+                    confidence=0.95,
+                    evidence=Evidence(command="test"),
+                ),
+                Finding(
+                    id="FIND-002",
+                    title="Another Critical",
+                    severity=FindingSeverity.CRITICAL,
+                    confidence=0.95,
+                    evidence=Evidence(command="test"),
+                ),
+            ],
+        )
+        summary = generator._generate_executive_summary(engagement)
+        assert "**2** Critical" in summary
+
+    def test_summary_includes_high_count(self, generator):
+        """Test that summary includes high finding count."""
+        engagement = Engagement(
+            id="eng-001",
+            name="Test Engagement",
+            scope=Scope(networks=["192.168.1.0/24"]),
+            findings=[
+                Finding(
+                    id="FIND-001",
+                    title="High Issue",
+                    severity=FindingSeverity.HIGH,
+                    confidence=0.95,
+                    evidence=Evidence(command="test"),
+                ),
+                Finding(
+                    id="FIND-002",
+                    title="Another High",
+                    severity=FindingSeverity.HIGH,
+                    confidence=0.95,
+                    evidence=Evidence(command="test"),
+                ),
+                Finding(
+                    id="FIND-003",
+                    title="Third High",
+                    severity=FindingSeverity.HIGH,
+                    confidence=0.95,
+                    evidence=Evidence(command="test"),
+                ),
+            ],
+        )
+        summary = generator._generate_executive_summary(engagement)
+        assert "**3** High" in summary
+
+    def test_summary_includes_risk_assessment(self, generator):
+        """Test that summary includes overall risk assessment."""
+        engagement = Engagement(
+            id="eng-001",
+            name="Test Engagement",
+            scope=Scope(networks=["192.168.1.0/24"]),
+            findings=[
+                Finding(
+                    id="FIND-001",
+                    title="Critical Issue",
+                    severity=FindingSeverity.CRITICAL,
+                    confidence=0.95,
+                    evidence=Evidence(command="test"),
+                ),
+            ],
+        )
+        summary = generator._generate_executive_summary(engagement)
+        assert "overall risk level" in summary.lower()
+        assert "**Critical**" in summary
+
+    def test_summary_is_concise(self, generator):
+        """Test that summary is concise (1-2 paragraphs)."""
+        engagement = Engagement(
+            id="eng-001",
+            name="Test Engagement",
+            scope=Scope(networks=["192.168.1.0/24"]),
+            findings=[
+                Finding(
+                    id="FIND-001",
+                    title="Critical Issue",
+                    severity=FindingSeverity.CRITICAL,
+                    confidence=0.95,
+                    evidence=Evidence(command="test"),
+                ),
+            ],
+        )
+        summary = generator._generate_executive_summary(engagement)
+        # Should have at most 2 paragraphs (1 newline break)
+        paragraphs = [p.strip() for p in summary.split('\n\n') if p.strip()]
+        assert len(paragraphs) <= 2
+
+    def test_summary_no_findings(self, generator):
+        """Test summary generation with no findings."""
+        engagement = Engagement(
+            id="eng-001",
+            name="Test Engagement",
+            scope=Scope(networks=["192.168.1.0/24"]),
+            findings=[],
+        )
+        summary = generator._generate_executive_summary(engagement)
+        assert "No security findings" in summary
+        assert "**Minimal**" in summary
+
+    def test_summary_includes_engagement_name(self, generator):
+        """Test that summary includes engagement name."""
+        engagement = Engagement(
+            id="eng-001",
+            name="My Test Project",
+            scope=Scope(networks=["192.168.1.0/24"]),
+            findings=[
+                Finding(
+                    id="FIND-001",
+                    title="High Issue",
+                    severity=FindingSeverity.HIGH,
+                    confidence=0.95,
+                    evidence=Evidence(command="test"),
+                ),
+            ],
+        )
+        summary = generator._generate_executive_summary(engagement)
+        assert "My Test Project" in summary
+
+    def test_summary_critical_risk_message(self, generator):
+        """Test that critical risk has urgent message."""
+        engagement = Engagement(
+            id="eng-001",
+            name="Test",
+            scope=Scope(networks=["192.168.1.0/24"]),
+            findings=[
+                Finding(
+                    id="FIND-001",
+                    title="Critical",
+                    severity=FindingSeverity.CRITICAL,
+                    confidence=0.95,
+                    evidence=Evidence(command="test"),
+                ),
+            ],
+        )
+        summary = generator._generate_executive_summary(engagement)
+        assert "urgent" in summary.lower() or "immediate" in summary.lower()
+
+    def test_summary_high_risk_message(self, generator):
+        """Test that high risk has prompt remediation message."""
+        engagement = Engagement(
+            id="eng-001",
+            name="Test",
+            scope=Scope(networks=["192.168.1.0/24"]),
+            findings=[
+                Finding(
+                    id="FIND-001",
+                    title="High",
+                    severity=FindingSeverity.HIGH,
+                    confidence=0.95,
+                    evidence=Evidence(command="test"),
+                ),
+            ],
+        )
+        summary = generator._generate_executive_summary(engagement)
+        assert "remediation" in summary.lower() or "address" in summary.lower()
+
+    def test_summary_includes_total_findings(self, generator):
+        """Test that summary includes total findings count."""
+        engagement = Engagement(
+            id="eng-001",
+            name="Test",
+            scope=Scope(networks=["192.168.1.0/24"]),
+            findings=[
+                Finding(
+                    id="FIND-001",
+                    title="Critical",
+                    severity=FindingSeverity.CRITICAL,
+                    confidence=0.95,
+                    evidence=Evidence(command="test"),
+                ),
+                Finding(
+                    id="FIND-002",
+                    title="High",
+                    severity=FindingSeverity.HIGH,
+                    confidence=0.95,
+                    evidence=Evidence(command="test"),
+                ),
+                Finding(
+                    id="FIND-003",
+                    title="Medium",
+                    severity=FindingSeverity.MEDIUM,
+                    confidence=0.95,
+                    evidence=Evidence(command="test"),
+                ),
+            ],
+        )
+        summary = generator._generate_executive_summary(engagement)
+        assert "**3**" in summary  # Total findings
+
+    def test_summary_multiple_severity_counts(self, generator):
+        """Test that summary correctly shows multiple severity counts."""
+        engagement = Engagement(
+            id="eng-001",
+            name="Test",
+            scope=Scope(networks=["192.168.1.0/24"]),
+            findings=[
+                Finding(
+                    id="FIND-001",
+                    title="Critical",
+                    severity=FindingSeverity.CRITICAL,
+                    confidence=0.95,
+                    evidence=Evidence(command="test"),
+                ),
+                Finding(
+                    id="FIND-002",
+                    title="High 1",
+                    severity=FindingSeverity.HIGH,
+                    confidence=0.95,
+                    evidence=Evidence(command="test"),
+                ),
+                Finding(
+                    id="FIND-003",
+                    title="High 2",
+                    severity=FindingSeverity.HIGH,
+                    confidence=0.95,
+                    evidence=Evidence(command="test"),
+                ),
+            ],
+        )
+        summary = generator._generate_executive_summary(engagement)
+        assert "**1** Critical" in summary
+        assert "**2** High" in summary
+
+
+class TestAutoGeneratedExecutiveSummary:
+    """Tests for automatic executive summary generation in reports."""
+
+    @pytest.fixture
+    def engagement_with_critical(self, tmp_path):
+        """Create engagement with critical findings."""
+        context = EngagementContext(
+            current_phase=Phase.REPORTING,
+            configuration=Configuration(name="Critical Engagement"),
+            metadata={"engagement_id": "eng-critical"},
+            findings=[
+                {
+                    "id": "FIND-001",
+                    "title": "SQL Injection",
+                    "severity": "Critical",
+                    "confidence": 0.99,
+                    "evidence": {"command": "sqlmap"},
+                }
+            ],
+        )
+        store = EngagementStore()
+        store.save(context, tmp_path)
+        return tmp_path
+
+    def test_auto_summary_generated_when_not_provided(self, engagement_with_critical):
+        """Test that executive summary is auto-generated when not provided."""
+        generator = ReportGenerator(engagement_path=engagement_with_critical)
+        content = generator.generate_to_string()
+
+        # Should contain auto-generated summary elements
+        assert "penetration test was conducted" in content.lower()
+        assert "overall risk level" in content.lower()
+        assert "**Critical**" in content
+
+    def test_custom_summary_used_when_provided(self, engagement_with_critical):
+        """Test that custom executive summary is used when provided."""
+        generator = ReportGenerator(engagement_path=engagement_with_critical)
+        custom_summary = "This is my custom executive summary text."
+        content = generator.generate_to_string(executive_summary=custom_summary)
+
+        assert custom_summary in content
+
+    def test_auto_summary_at_top_of_report(self, engagement_with_critical):
+        """Test that auto-generated summary is at the top of report."""
+        generator = ReportGenerator(engagement_path=engagement_with_critical)
+        content = generator.generate_to_string()
+
+        # Find position of executive summary section
+        exec_summary_pos = content.find("## Executive Summary")
+        findings_pos = content.find("## Findings Summary")
+
+        # Executive summary should come before findings
+        assert exec_summary_pos > 0
+        assert exec_summary_pos < findings_pos
+
+    def test_auto_summary_includes_correct_critical_count(self, tmp_path):
+        """Test that auto-summary shows correct critical count."""
+        context = EngagementContext(
+            current_phase=Phase.REPORTING,
+            configuration=Configuration(name="Test"),
+            metadata={"engagement_id": "eng-test"},
+            findings=[
+                {
+                    "id": "FIND-001",
+                    "title": "Critical 1",
+                    "severity": "Critical",
+                    "confidence": 0.99,
+                    "evidence": {"command": "test"},
+                },
+                {
+                    "id": "FIND-002",
+                    "title": "Critical 2",
+                    "severity": "Critical",
+                    "confidence": 0.99,
+                    "evidence": {"command": "test"},
+                },
+                {
+                    "id": "FIND-003",
+                    "title": "High 1",
+                    "severity": "High",
+                    "confidence": 0.90,
+                    "evidence": {"command": "test"},
+                },
+            ],
+        )
+        store = EngagementStore()
+        store.save(context, tmp_path)
+
+        generator = ReportGenerator(engagement_path=tmp_path)
+        content = generator.generate_to_string()
+
+        # Should show 2 critical and 1 high
+        assert "**2** Critical" in content
+        assert "**1** High" in content
+
+    def test_auto_summary_includes_correct_high_count(self, tmp_path):
+        """Test that auto-summary shows correct high count."""
+        context = EngagementContext(
+            current_phase=Phase.REPORTING,
+            configuration=Configuration(name="Test"),
+            metadata={"engagement_id": "eng-test"},
+            findings=[
+                {
+                    "id": "FIND-001",
+                    "title": "High 1",
+                    "severity": "High",
+                    "confidence": 0.90,
+                    "evidence": {"command": "test"},
+                },
+                {
+                    "id": "FIND-002",
+                    "title": "High 2",
+                    "severity": "High",
+                    "confidence": 0.90,
+                    "evidence": {"command": "test"},
+                },
+                {
+                    "id": "FIND-003",
+                    "title": "High 3",
+                    "severity": "High",
+                    "confidence": 0.90,
+                    "evidence": {"command": "test"},
+                },
+            ],
+        )
+        store = EngagementStore()
+        store.save(context, tmp_path)
+
+        generator = ReportGenerator(engagement_path=tmp_path)
+        content = generator.generate_to_string()
+
+        # Should show 3 high
+        assert "**3** High" in content
+        assert "**High**" in content  # Risk level
+
+    def test_auto_summary_professional_tone(self, engagement_with_critical):
+        """Test that auto-generated summary has professional tone."""
+        generator = ReportGenerator(engagement_path=engagement_with_critical)
+        content = generator.generate_to_string()
+
+        # Should contain professional language
+        assert "penetration test" in content.lower()
+        assert "risk level" in content.lower()
+        assert "remediat" in content.lower() or "security" in content.lower()

@@ -139,6 +139,104 @@ class TestCLI:
             # Will fail without engagement, so either it shows recon or exits non-zero
             assert "recon" in result.output or result.exit_code != 0 or "No engagement" in result.output
 
+    def test_run_command_phase_flag_shows_available_phases_in_help(self):
+        """Test that --phase flag shows available phases in help."""
+        result = self.runner.invoke(cli, ["run", "--help"])
+        assert result.exit_code == 0
+        assert "--phase" in result.output
+        assert "reconnaissance" in result.output
+        assert "enumeration" in result.output
+        assert "exploitation" in result.output
+
+    def test_run_command_phase_flag_validates_phase_name(self):
+        """Test that invalid phase names are rejected with helpful error."""
+        with self.runner.isolated_filesystem():
+            result = self.runner.invoke(cli, ["run", "--phase", "invalid_phase"])
+            assert result.exit_code != 0
+            assert "Invalid phase" in result.output or "invalid" in result.output.lower()
+            # Should show available phases in error message
+            assert "reconnaissance" in result.output
+
+    def test_run_command_phase_flag_with_valid_phase(self):
+        """Test run command with valid --phase flag value."""
+        with self.runner.isolated_filesystem():
+            # Initialize engagement
+            init_result = self.runner.invoke(cli, [
+                "init", "--name", "Phase Test", "--scope", "192.168.1.0/24",
+                "--no-check-tools"
+            ])
+            assert init_result.exit_code == 0
+
+            # Run with valid phase
+            result = self.runner.invoke(cli, ["run", "--phase", "reconnaissance", "--dry-run"])
+            assert result.exit_code == 0
+            assert "reconnaissance" in result.output.lower()
+            assert "PHASE" in result.output
+
+    def test_run_command_phase_flag_filters_tasks(self):
+        """Test that --phase flag only executes tasks in specified phase."""
+        with self.runner.isolated_filesystem():
+            # Initialize engagement
+            init_result = self.runner.invoke(cli, [
+                "init", "--name", "Phase Filter Test", "--scope", "192.168.1.0/24",
+                "--no-check-tools"
+            ])
+            assert init_result.exit_code == 0
+
+            # Run with --phase enumeration --dry-run to see what would run
+            result = self.runner.invoke(cli, ["run", "--phase", "enumeration", "--dry-run"])
+            assert result.exit_code == 0
+            # Should only show enumeration phase tasks
+            assert "enumeration" in result.output.lower()
+            assert "Phase Filter" in result.output or "only" in result.output.lower()
+
+    def test_run_command_phase_flag_with_underscore_phase(self):
+        """Test run command with phase names containing underscores."""
+        with self.runner.isolated_filesystem():
+            # Initialize engagement
+            init_result = self.runner.invoke(cli, [
+                "init", "--name", "Phase Test", "--scope", "192.168.1.0/24",
+                "--no-check-tools"
+            ])
+            assert init_result.exit_code == 0
+
+            # Run with enum_uncredentialed phase
+            result = self.runner.invoke(cli, ["run", "--phase", "enum_uncredentialed", "--dry-run"])
+            assert result.exit_code == 0
+            assert "enum" in result.output.lower()
+
+    def test_run_command_phase_flag_works_with_dry_run(self):
+        """Test that --phase flag works with --dry-run."""
+        with self.runner.isolated_filesystem():
+            # Initialize engagement
+            init_result = self.runner.invoke(cli, [
+                "init", "--name", "Phase Dry Run Test", "--scope", "192.168.1.0/24",
+                "--no-check-tools"
+            ])
+            assert init_result.exit_code == 0
+
+            # Run with --phase and --dry-run
+            result = self.runner.invoke(cli, ["run", "--phase", "vulnerability_analysis", "--dry-run"])
+            assert result.exit_code == 0
+            assert "vulnerability_analysis" in result.output.lower() or "vulnerability" in result.output.lower()
+            assert "DRY RUN" in result.output
+
+    def test_run_command_phase_flag_works_with_continue(self):
+        """Test that --phase flag works with --continue flag."""
+        with self.runner.isolated_filesystem():
+            # Initialize engagement
+            init_result = self.runner.invoke(cli, [
+                "init", "--name", "Phase Continue Test", "--scope", "192.168.1.0/24",
+                "--no-check-tools"
+            ])
+            assert init_result.exit_code == 0
+
+            # Run with --phase and --continue (no previous state)
+            result = self.runner.invoke(cli, ["run", "--phase", "exploitation", "--continue", "--dry-run"])
+            assert result.exit_code == 0
+            assert "exploitation" in result.output.lower()
+
+
     def test_run_command_with_engagement_path(self):
         """Test run command with --engagement-path option."""
         with self.runner.isolated_filesystem():

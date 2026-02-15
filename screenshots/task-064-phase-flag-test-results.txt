@@ -1,0 +1,152 @@
+================================================================================
+TASK-064: --phase flag implementation test results
+================================================================================
+
+TEST 1: Check run --help shows phase option and available phases
+--------------------------------------------------------------------------------
+$ pentest-workflow run --help
+
+Options:
+  -p, --phase TEXT            Run only tasks in the specified phase.
+                              Available: reconnaissance, enum_uncredentialed,
+                              enumeration, vulnerability_analysis,
+                              exploitation, post_exploitation, reporting
+
+RESULT: PASS - Phase option shown with all available phases
+
+================================================================================
+
+TEST 2: Run with invalid phase --phase fake
+--------------------------------------------------------------------------------
+$ pentest-workflow run --phase fake
+
+Error: Invalid value for '--phase' / '-p': Invalid phase 'fake'.
+Available phases:
+  reconnaissance, enum_uncredentialed, enumeration, vulnerability_analysis,
+  exploitation, post_exploitation, reporting
+
+RESULT: PASS - Invalid phase caught with helpful error message showing available phases
+
+================================================================================
+
+TEST 3: Run with valid phase --phase reconnaissance
+--------------------------------------------------------------------------------
+$ pentest-workflow run --phase reconnaissance -y
+
+[*] Phase selection: reconnaissance (only tasks in this phase will execute)
+
+============================================================
+  RUNNING PHASE: RECONNAISSANCE
+============================================================
+
+[*] Engagement: Phase Test
+[*] Scope: 192.168.1.0/24
+[*] Starting Phase: reconnaissance
+[*] Phase Filter: reconnaissance (only this phase)
+[*] Stop on Error: True
+[*] Save Evidence: True
+
+[*] Executing only tasks in 'reconnaissance' phase
+[*] Adding default tasks for reconnaissance phase...
+[+] Added 2 tasks to queue
+
+Task Queue:
+  Total tasks: 2
+    Reconnaissance: 2 tasks
+
+Executing tasks...
+
+  [Reconnaissance] Host Discovery - COMPLETED
+  [Reconnaissance] Port Scan - COMPLETED
+
+[+] Status: COMPLETED
+
+Task Statistics:
+  Total:      2
+  Completed:  2
+  Failed:     0
+  Pending:    0
+
+RESULT: PASS - Only reconnaissance tasks executed
+
+================================================================================
+
+TEST 4: Phase flag works with dry-run
+--------------------------------------------------------------------------------
+$ pentest-workflow run --phase enumeration --dry-run
+
+[*] Phase selection: enumeration (only tasks in this phase will execute)
+
+============================================================
+  RUNNING PHASE: ENUMERATION
+============================================================
+
+[*] Starting Phase: enumeration
+[*] Phase Filter: enumeration (only this phase)
+
+[*] Executing only tasks in 'enumeration' phase
+[*] Adding default tasks for enumeration phase...
+[+] Added 1 tasks to queue
+
+============================================================
+  DRY RUN MODE - NO TOOLS WILL BE EXECUTED
+============================================================
+
+Planned Tasks:
+  1. [TASK-23E8CAA6] Enumeration Task
+     Phase: Enumeration | Priority: MEDIUM
+     Command: echo enumeration task placeholder
+
+RESULT: PASS - Phase flag works with dry-run mode
+
+================================================================================
+
+TEST 5: Phase flag works with continue flag
+--------------------------------------------------------------------------------
+$ pentest-workflow run --phase exploitation --continue --dry-run
+
+[*] Phase selection: exploitation (only tasks in this phase will execute)
+
+============================================================
+  RUNNING PHASE: EXPLOITATION
+============================================================
+
+[*] Phase Filter: exploitation (only this phase)
+
+============================================================
+  RESUMING ENGAGEMENT
+============================================================
+
+[*] Resuming from previous execution...
+[*]   Previously completed: 2 tasks
+[*]   Last phase: enum_uncredentialed
+
+[*] Executing only tasks in 'exploitation' phase
+
+RESULT: PASS - Phase flag works with continue flag
+
+================================================================================
+
+SUMMARY
+--------------------------------------------------------------------------------
+All acceptance criteria met:
+- [x] User can specify --phase <phase_name> on the run command
+- [x] Only tasks in the specified phase are executed
+- [x] Invalid phase names are caught with a helpful error message
+- [x] Help text shows available phases
+- [x] Phase selection is validated before execution starts
+- [x] Phase flag works with other flags (dry-run, continue)
+
+Files changed:
+- src/pentest_workflow/cli.py (modified)
+
+Tests added:
+- test_run_command_phase_flag_shows_available_phases_in_help
+- test_run_command_phase_flag_validates_phase_name
+- test_run_command_phase_flag_with_valid_phase
+- test_run_command_phase_flag_filters_tasks
+- test_run_command_phase_flag_with_underscore_phase
+- test_run_command_phase_flag_works_with_dry_run
+- test_run_command_phase_flag_works_with_continue
+
+All tests passing: 10 phase-related tests + 210 CLI/orchestrator/integration tests

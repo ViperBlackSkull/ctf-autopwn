@@ -1,0 +1,88 @@
+cachedir: .pytest_cache
+tests/test_reporting.py::TestReportGeneratorInit::test_init_with_engagement_path PASSED [  2%]
+tests/test_reporting.py::TestReportGeneratorInit::test_init_with_context PASSED [  4%]
+tests/test_reporting.py::TestReportGeneratorInit::test_init_with_only_context PASSED [  6%]
+tests/test_reporting.py::TestReportGeneratorInit::test_init_raises_without_path_or_context PASSED [  9%]
+tests/test_reporting.py::TestReportGeneratorInit::test_init_with_custom_template_path PASSED [ 11%]
+tests/test_reporting.py::TestReportGeneratorInit::test_init_with_custom_report_filename PASSED [ 13%]
+tests/test_reporting.py::TestReportGeneratorGenerate::test_generate_creates_report_file PASSED [ 16%]
+tests/test_reporting.py::TestReportGeneratorGenerate::test_generate_report_has_content PASSED [ 18%]
+tests/test_reporting.py::TestReportGeneratorGenerate::test_generate_report_includes_engagement_id PASSED [ 20%]
+tests/test_reporting.py::TestReportGeneratorGenerate::test_generate_report_includes_engagement_name PASSED [ 23%]
+tests/test_reporting.py::TestReportGeneratorGenerate::test_generate_report_includes_findings PASSED [ 25%]
+tests/test_reporting.py::TestReportGeneratorGenerate::test_generate_report_includes_severity_levels PASSED [ 27%]
+tests/test_reporting.py::TestReportGeneratorGenerate::test_generate_report_includes_hosts PASSED [ 30%]
+tests/test_reporting.py::TestReportGeneratorGenerate::test_generate_report_includes_scope PASSED [ 32%]
+tests/test_reporting.py::TestReportGeneratorGenerate::test_generate_report_includes_tasks PASSED [ 34%]
+tests/test_reporting.py::TestReportGeneratorGenerate::test_generate_with_custom_executive_summary PASSED [ 37%]
+tests/test_reporting.py::TestReportGeneratorGenerate::test_generate_with_custom_methodology PASSED [ 39%]
+tests/test_reporting.py::TestReportGeneratorGenerate::test_generate_with_context_object PASSED [ 41%]
+tests/test_reporting.py::TestReportGeneratorGenerate::test_generate_with_only_context_no_path PASSED [ 44%]
+tests/test_reporting.py::TestReportGeneratorGenerate::test_generate_raises_without_context PASSED [ 46%]
+tests/test_reporting.py::TestReportGeneratorGenerateToString::test_generate_to_string_returns_content PASSED [ 48%]
+tests/test_reporting.py::TestReportGeneratorGenerateToString::test_generate_to_string_does_not_create_file PASSED [ 51%]
+tests/test_reporting.py::TestReportGeneratorErrorHandling::test_raises_on_missing_engagement PASSED [ 53%]
+tests/test_reporting.py::TestReportGeneratorErrorHandling::test_handles_empty_findings PASSED [ 55%]
+tests/test_reporting.py::TestReportGeneratorErrorHandling::test_handles_empty_hosts PASSED [ 58%]
+tests/test_reporting.py::TestReportGeneratorErrorHandling::test_handles_finding_with_minimal_data PASSED [ 60%]
+tests/test_reporting.py::TestReportGeneratorWithPydanticModels::test_with_pydantic_finding PASSED [ 62%]
+tests/test_reporting.py::TestReportGeneratorWithPydanticModels::test_with_pydantic_task PASSED [ 65%]
+tests/test_reporting.py::TestReportGeneratorReportSections::test_report_has_executive_summary_section PASSED [ 67%]
+tests/test_reporting.py::TestReportGeneratorReportSections::test_report_has_methodology_section PASSED [ 69%]
+tests/test_reporting.py::TestReportGeneratorReportSections::test_report_has_findings_section PASSED [ 72%]
+tests/test_reporting.py::TestReportGeneratorReportSections::test_report_has_evidence_section PASSED [ 74%]
+tests/test_reporting.py::TestReportGeneratorReportSections::test_report_has_appendix_section PASSED [ 76%]
+tests/test_reporting.py::TestReportGeneratorReportSections::test_report_has_table_of_contents PASSED [ 79%]
+tests/test_reporting.py::TestReportGeneratorSeverityFiltering::test_filter_by_critical_only PASSED [ 81%]
+tests/test_reporting.py::TestReportGeneratorSeverityFiltering::test_filter_by_critical_and_high PASSED [ 83%]
+tests/test_reporting.py::TestReportGeneratorSeverityFiltering::test_filter_by_multiple_severities PASSED [ 86%]
+tests/test_reporting.py::TestReportGeneratorSeverityFiltering::test_no_filter_includes_all_findings PASSED [ 88%]
+tests/test_reporting.py::TestReportGeneratorSeverityFiltering::test_filter_shows_included_count_in_report PASSED [ 90%]
+tests/test_reporting.py::TestReportGeneratorSeverityFiltering::test_filter_shows_multiple_severities_in_header PASSED [ 93%]
+tests/test_reporting.py::TestReportGeneratorSeverityFiltering::test_no_filter_does_not_show_included_count PASSED [ 95%]
+tests/test_reporting.py::TestReportGeneratorSeverityFiltering::test_filter_info_only PASSED [ 97%]
+tests/test_reporting.py::TestReportGeneratorSeverityFiltering::test_filter_with_empty_result PASSED [100%]
+.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:169: 1387 warnings
+  /home/viper/Code/your-claude-engineer/generations/pentest-workflow/.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:169: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:433: 43 warnings
+  /home/viper/Code/your-claude-engineer/generations/pentest-workflow/.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:433: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+tests/test_reporting.py::TestReportGeneratorInit::test_init_with_engagement_path
+  /home/viper/Code/your-claude-engineer/generations/pentest-workflow/.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:1005: DeprecationWarning: 'asyncio.get_event_loop_policy' is deprecated and slated for removal in Python 3.16
+src/pentest_workflow/__init__.py                          16      0   100%
+src/pentest_workflow/cli.py                             1850   1658    10%   80, 86, 91, 97, 102, 108, 129-141, 160-166, 175-180, 185-188, 193-196, 201-206, 211-216, 230-232, 246-250, 262-271, 284-307, 320-324, 353-401, 468-499, 512-517, 535-548, 559-560, 574-633, 644-677, 703-802, 843-857, 873-899, 1011-1862, 1875-2049, 2071-2152, 2167-2180, 2194-2277, 2311-2528, 2552, 2572-2614, 2627-2639, 2664-2695, 2705-2723, 2735-2769, 2785-2806, 2823-2849, 2875-2985, 3069-3240, 3274, 3284, 3294-3340, 3370-3407, 3428-3497, 3516-3555, 3575-3609, 3629-3659, 3687-3752, 3758
+src/pentest_workflow/config.py                           169    107    37%   120-124, 173-174, 186-191, 201, 217-233, 251-279, 294-307, 319-330, 346-358, 373-384, 397-434, 445, 470-473, 479
+src/pentest_workflow/engagement_context.py               188    124    34%   129, 153-166, 191-212, 229-231, 251-253, 267-272, 283-284, 301-303, 320-322, 343-348, 362-367, 381-387, 401-407, 418-423, 434-439, 456-457, 484-492, 510-515, 533-538, 560-565, 593-595, 618-623, 650-659
+src/pentest_workflow/engagement_store.py                  90     28    69%   97, 104, 113, 119, 126, 133, 216-219, 252-253, 278-285, 299-300, 315-324
+src/pentest_workflow/evidence.py                         108     86    20%   37-38, 42, 57-64, 77-78, 98-137, 150-151, 174-184, 196-198, 210-222, 236-256, 270-298
+src/pentest_workflow/learning.py                         131     97    26%   92-107, 120-160, 174, 198-206, 227-254, 267-298, 312-313, 333-342, 354, 369-374, 389-394, 406-409, 418, 427, 436, 448
+src/pentest_workflow/learning/__init__.py                 15      0   100%
+src/pentest_workflow/learning/pattern_matcher.py         141    119    16%   50-54, 94-96, 114-122, 140-152, 168-178, 196-252, 271-312, 342-392, 415-416, 438-444
+src/pentest_workflow/learning/store.py                   217    165    24%   75-87, 91, 149-164, 177-209, 223, 247-249, 270-297, 310-341, 372-400, 415-425, 437, 452-457, 472-477, 499-536, 545-546, 574-605, 617-620, 629, 638, 647, 659
+src/pentest_workflow/logging_config.py                   113     81    28%   24-40, 53-56, 60, 94-95, 100-107, 120-128, 140-146, 158, 181-249, 277-279, 290-292
+src/pentest_workflow/models.py                           227     39    83%   106, 132, 174, 182, 187, 210, 231-233, 238-239, 270-273, 278-280, 284-286, 321, 326-327, 331-332, 336-338, 342-345, 349-352, 356, 360
+src/pentest_workflow/orchestrator.py                     309    226    27%   95-97, 101, 105, 126, 204-226, 230-236, 240-245, 249-262, 271-289, 302-309, 334-342, 354-357, 361, 365, 369, 373, 388-402, 411, 415, 419, 434-496, 510-600, 614-630, 642, 651, 663-664, 673-680, 684-686, 690-692, 701-728, 737-746, 766-769, 773-781
+src/pentest_workflow/parsers/__init__.py                   5      5     0%   8-19
+src/pentest_workflow/parsers/base.py                     192    192     0%   8-648
+src/pentest_workflow/parsers/crackmapexec_parser.py      195    195     0%   9-588
+src/pentest_workflow/parsers/ffuf_parser.py              214    214     0%   8-635
+src/pentest_workflow/parsers/nmap_parser.py              279    279     0%   8-640
+src/pentest_workflow/progress.py                         314    244    22%   44-47, 64-67, 72-75, 116-141, 145-159, 163-167, 171-173, 177-194, 198-201, 206-208, 213-216, 226-241, 259-280, 300-337, 359-369, 378-381, 391-397, 407-414, 424-430, 435-440, 444-451, 455-464, 473-556, 560-567, 571-578, 582-591, 595, 599-633, 637, 685-690, 696
+src/pentest_workflow/reporting.py                        162     36    78%   129, 176-179, 185-199, 204, 210, 231, 258-259, 269, 273, 290, 309, 316, 339, 440, 446-447, 461-462, 477-478, 518-519, 533-534
+src/pentest_workflow/review_menu.py                      354    354     0%   9-698
+src/pentest_workflow/storage.py                          135    106    21%   87-96, 108-111, 120-124, 137-185, 199, 223-232, 262-317, 333-364, 373, 385-402, 411
+src/pentest_workflow/tasks/__init__.py                     7      7     0%   8-15
+src/pentest_workflow/tasks/ffuf_enum.py                  205    205     0%   8-692
+src/pentest_workflow/tasks/kerberos_enum.py              175    175     0%   8-616
+src/pentest_workflow/tasks/network_discovery.py          100    100     0%   8-319
+src/pentest_workflow/tasks/port_scan.py                  129    129     0%   8-415
+src/pentest_workflow/tasks/smb_enum.py                   166    166     0%   9-539
+src/pentest_workflow/tasks/web_enum.py                   163    163     0%   8-580
+src/pentest_workflow/templates/__init__.py                 4      0   100%
+src/pentest_workflow/tool_registry.py                    151     97    36%   48, 66-68, 74-76, 80-91, 154-156, 160-161, 173, 182, 191, 203, 219-249, 258, 267, 283-399, 413, 417, 421, 425, 434-437, 452-454
+src/pentest_workflow/tool_runner.py                       60     47    22%   45-52, 59-64, 92-191
+src/pentest_workflow/tools/__init__.py                     3      3     0%   7-23
+src/pentest_workflow/tools/registry.py                    83     83     0%   9-305
+src/pentest_workflow/tools/selector.py                    82     82     0%   8-331
+src/pentest_workflow/validators/__init__.py                3      3     0%   7-18
+src/pentest_workflow/validators/finding_validator.py     102    102     0%   8-365
+src/pentest_workflow/validators/reviewer.py              224    224     0%   9-665

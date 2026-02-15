@@ -547,3 +547,208 @@ class TestReportGeneratorReportSections:
         generator = ReportGenerator(engagement_path=setup_engagement)
         content = generator.generate_to_string()
         assert "Table of Contents" in content
+
+
+class TestReportGeneratorSeverityFiltering:
+    """Tests for severity filtering functionality."""
+
+    @pytest.fixture
+    def engagement_with_various_severities(self, tmp_path):
+        """Create an engagement with findings of various severity levels."""
+        context = EngagementContext(
+            current_phase=Phase.REPORTING,
+            configuration=Configuration(name="Severity Filter Test"),
+            metadata={
+                "engagement_id": "eng-severity-test",
+                "scope": {"networks": ["192.168.1.0/24"]},
+            },
+            hosts=["192.168.1.1", "192.168.1.2", "192.168.1.3", "192.168.1.4", "192.168.1.5"],
+            findings=[
+                {
+                    "id": "FIND-CRITICAL",
+                    "title": "Critical Finding",
+                    "description": "A critical severity finding",
+                    "severity": "Critical",
+                    "confidence": 0.99,
+                    "status": "confirmed",
+                    "affected_hosts": ["192.168.1.1"],
+                    "evidence": {"command": "test-critical"},
+                },
+                {
+                    "id": "FIND-HIGH",
+                    "title": "High Finding",
+                    "description": "A high severity finding",
+                    "severity": "High",
+                    "confidence": 0.90,
+                    "status": "confirmed",
+                    "affected_hosts": ["192.168.1.2"],
+                    "evidence": {"command": "test-high"},
+                },
+                {
+                    "id": "FIND-MEDIUM",
+                    "title": "Medium Finding",
+                    "description": "A medium severity finding",
+                    "severity": "Medium",
+                    "confidence": 0.80,
+                    "status": "pending_review",
+                    "affected_hosts": ["192.168.1.3"],
+                    "evidence": {"command": "test-medium"},
+                },
+                {
+                    "id": "FIND-LOW",
+                    "title": "Low Finding",
+                    "description": "A low severity finding",
+                    "severity": "Low",
+                    "confidence": 0.70,
+                    "status": "pending_review",
+                    "affected_hosts": ["192.168.1.4"],
+                    "evidence": {"command": "test-low"},
+                },
+                {
+                    "id": "FIND-INFO",
+                    "title": "Info Finding",
+                    "description": "An informational finding",
+                    "severity": "Info",
+                    "confidence": 0.60,
+                    "status": "pending_review",
+                    "affected_hosts": ["192.168.1.5"],
+                    "evidence": {"command": "test-info"},
+                },
+            ],
+        )
+
+        store = EngagementStore()
+        store.save(context, tmp_path)
+        return tmp_path
+
+    def test_filter_by_critical_only(self, engagement_with_various_severities):
+        """Test filtering to only Critical findings."""
+        generator = ReportGenerator(engagement_path=engagement_with_various_severities)
+        content = generator.generate_to_string(
+            severity_filter=[FindingSeverity.CRITICAL]
+        )
+
+        assert "FIND-CRITICAL" in content
+        assert "Critical Finding" in content
+        assert "FIND-HIGH" not in content
+        assert "FIND-MEDIUM" not in content
+        assert "FIND-LOW" not in content
+        assert "FIND-INFO" not in content
+
+    def test_filter_by_critical_and_high(self, engagement_with_various_severities):
+        """Test filtering to Critical and High findings (OR logic)."""
+        generator = ReportGenerator(engagement_path=engagement_with_various_severities)
+        content = generator.generate_to_string(
+            severity_filter=[FindingSeverity.CRITICAL, FindingSeverity.HIGH]
+        )
+
+        assert "FIND-CRITICAL" in content
+        assert "FIND-HIGH" in content
+        assert "FIND-MEDIUM" not in content
+        assert "FIND-LOW" not in content
+        assert "FIND-INFO" not in content
+
+    def test_filter_by_multiple_severities(self, engagement_with_various_severities):
+        """Test filtering by multiple severity levels."""
+        generator = ReportGenerator(engagement_path=engagement_with_various_severities)
+        content = generator.generate_to_string(
+            severity_filter=[FindingSeverity.HIGH, FindingSeverity.MEDIUM, FindingSeverity.LOW]
+        )
+
+        assert "FIND-CRITICAL" not in content
+        assert "FIND-HIGH" in content
+        assert "FIND-MEDIUM" in content
+        assert "FIND-LOW" in content
+        assert "FIND-INFO" not in content
+
+    def test_no_filter_includes_all_findings(self, engagement_with_various_severities):
+        """Test that no filter includes all findings."""
+        generator = ReportGenerator(engagement_path=engagement_with_various_severities)
+        content = generator.generate_to_string()
+
+        assert "FIND-CRITICAL" in content
+        assert "FIND-HIGH" in content
+        assert "FIND-MEDIUM" in content
+        assert "FIND-LOW" in content
+        assert "FIND-INFO" in content
+
+    def test_filter_shows_included_count_in_report(self, engagement_with_various_severities):
+        """Test that filtered report shows 'X of Y included' count."""
+        generator = ReportGenerator(engagement_path=engagement_with_various_severities)
+        content = generator.generate_to_string(
+            severity_filter=[FindingSeverity.CRITICAL]
+        )
+
+        # Should show "1 of 5 included" for critical filter
+        assert "1 of 5 included" in content
+        assert "filtered by: Critical" in content
+
+    def test_filter_shows_multiple_severities_in_header(self, engagement_with_various_severities):
+        """Test that header shows multiple severity filters."""
+        generator = ReportGenerator(engagement_path=engagement_with_various_severities)
+        content = generator.generate_to_string(
+            severity_filter=[FindingSeverity.CRITICAL, FindingSeverity.HIGH]
+        )
+
+        # Should show "2 of 5 included"
+        assert "2 of 5 included" in content
+        # Should show both severities in filter
+        assert "Critical" in content
+        assert "High" in content
+
+    def test_no_filter_does_not_show_included_count(self, engagement_with_various_severities):
+        """Test that unfiltered report does not show 'X of Y included' message."""
+        generator = ReportGenerator(engagement_path=engagement_with_various_severities)
+        content = generator.generate_to_string()
+
+        # Should NOT show "X of Y included" when not filtered
+        assert "of 5 included" not in content
+
+    def test_filter_info_only(self, engagement_with_various_severities):
+        """Test filtering to only Info findings."""
+        generator = ReportGenerator(engagement_path=engagement_with_various_severities)
+        content = generator.generate_to_string(
+            severity_filter=[FindingSeverity.INFO]
+        )
+
+        assert "FIND-INFO" in content
+        assert "FIND-CRITICAL" not in content
+        assert "FIND-HIGH" not in content
+        assert "FIND-MEDIUM" not in content
+        assert "FIND-LOW" not in content
+
+    def test_filter_with_empty_result(self, tmp_path):
+        """Test filtering that results in no matching findings."""
+        context = EngagementContext(
+            current_phase=Phase.REPORTING,
+            configuration=Configuration(name="Empty Filter Test"),
+            metadata={"engagement_id": "eng-empty-filter"},
+            findings=[
+                {
+                    "id": "FIND-LOW-1",
+                    "title": "Low Finding 1",
+                    "severity": "Low",
+                    "evidence": {"command": "test"},
+                },
+                {
+                    "id": "FIND-LOW-2",
+                    "title": "Low Finding 2",
+                    "severity": "Low",
+                    "evidence": {"command": "test"},
+                },
+            ],
+        )
+
+        store = EngagementStore()
+        store.save(context, tmp_path)
+
+        generator = ReportGenerator(engagement_path=tmp_path)
+        content = generator.generate_to_string(
+            severity_filter=[FindingSeverity.CRITICAL]
+        )
+
+        # Should not contain the low findings
+        assert "FIND-LOW-1" not in content
+        assert "FIND-LOW-2" not in content
+        # Should show "0 of 2 included"
+        assert "0 of 2 included" in content

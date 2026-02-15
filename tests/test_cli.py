@@ -19,9 +19,14 @@ from pentest_workflow.cli import (
     echo_warning,
     echo_info,
     echo_highlight,
+    echo_verbose,
+    echo_subprocess,
+    echo_tool_execution,
     COLORS,
     is_color_enabled,
     set_color_enabled,
+    is_verbose_enabled,
+    set_verbose_enabled,
 )
 from pentest_workflow.config import reset_config
 
@@ -1195,6 +1200,204 @@ class TestNoColorOption:
             env["NO_COLOR"] = "1"
             result = self.runner.invoke(cli, ["run"], env=env)
             assert result.exit_code == 0
+
+
+class TestVerboseMode:
+    """Test cases for --verbose/-v option and verbose output functions."""
+
+    def setup_method(self):
+        """Set up test fixtures."""
+        self.runner = CliRunner()
+
+    def test_verbose_option_exists(self):
+        """Test that --verbose/-v option is available."""
+        result = self.runner.invoke(cli, ["--help"])
+        assert result.exit_code == 0
+        assert "--verbose" in result.output
+        assert "-v" in result.output
+
+    def test_verbose_flag_shows_detailed_output(self):
+        """Test that -v flag enables verbose output."""
+        with self.runner.isolated_filesystem():
+            result = self.runner.invoke(cli, [
+                "-v", "init", "--name", "VerboseTest",
+                "--scope", "192.168.1.0/24", "--no-check-tools"
+            ])
+            assert result.exit_code == 0
+            # Verbose mode shows [V] prefixed messages
+            assert "[V]" in result.output
+
+    def test_no_verbose_flag_shows_normal_output(self):
+        """Test that without -v flag, verbose output is not shown."""
+        with self.runner.isolated_filesystem():
+            result = self.runner.invoke(cli, [
+                "init", "--name", "NormalTest",
+                "--scope", "192.168.1.0/24", "--no-check-tools"
+            ])
+            assert result.exit_code == 0
+            # Normal mode should not show [V] prefixed messages
+            assert "[V]" not in result.output
+
+    def test_verbose_flag_with_status_command(self):
+        """Test that -v flag shows verbose output with status command."""
+        with self.runner.isolated_filesystem():
+            # Initialize first
+            self.runner.invoke(cli, [
+                "init", "--name", "Test", "--scope", "10.0.0.0/24",
+                "--no-check-tools"
+            ])
+            # Run status with verbose
+            result = self.runner.invoke(cli, ["-v", "status"])
+            assert result.exit_code == 0
+            # Verbose mode shows loading details
+            assert "[V]" in result.output
+
+    def test_is_verbose_enabled_function(self):
+        """Test is_verbose_enabled function returns correct value."""
+        set_verbose_enabled(True)
+        assert is_verbose_enabled() is True
+        set_verbose_enabled(False)
+        assert is_verbose_enabled() is False
+        # Reset to default
+        set_verbose_enabled(False)
+
+    def test_set_verbose_enabled_function(self):
+        """Test set_verbose_enabled function changes state."""
+        set_verbose_enabled(True)
+        assert is_verbose_enabled() is True
+        set_verbose_enabled(False)
+        assert is_verbose_enabled() is False
+
+    def test_echo_verbose_function_outputs_when_enabled(self):
+        """Test echo_verbose outputs when verbose is enabled."""
+        import io
+        from contextlib import redirect_stdout
+
+        set_verbose_enabled(True)
+        output = io.StringIO()
+        with redirect_stdout(output):
+            echo_verbose("Test verbose message")
+
+        result = output.getvalue()
+        assert "[V]" in result
+        assert "Test verbose message" in result
+
+        # Reset
+        set_verbose_enabled(False)
+
+    def test_echo_verbose_function_silent_when_disabled(self):
+        """Test echo_verbose is silent when verbose is disabled."""
+        import io
+        from contextlib import redirect_stdout
+
+        set_verbose_enabled(False)
+        output = io.StringIO()
+        with redirect_stdout(output):
+            echo_verbose("Should not appear")
+
+        result = output.getvalue()
+        assert result == ""
+
+    def test_echo_subprocess_function(self):
+        """Test echo_subprocess shows command execution details."""
+        import io
+        from contextlib import redirect_stdout
+
+        set_verbose_enabled(True)
+        output = io.StringIO()
+        with redirect_stdout(output):
+            echo_subprocess("nmap -sV 192.168.1.1")
+
+        result = output.getvalue()
+        assert "[V]" in result
+        assert "Executing:" in result
+        assert "nmap -sV 192.168.1.1" in result
+
+        # Reset
+        set_verbose_enabled(False)
+
+    def test_echo_subprocess_silent_when_disabled(self):
+        """Test echo_subprocess is silent when verbose is disabled."""
+        import io
+        from contextlib import redirect_stdout
+
+        set_verbose_enabled(False)
+        output = io.StringIO()
+        with redirect_stdout(output):
+            echo_subprocess("some command")
+
+        result = output.getvalue()
+        assert result == ""
+
+    def test_echo_tool_execution_function(self):
+        """Test echo_tool_execution shows tool execution details."""
+        import io
+        from contextlib import redirect_stdout
+
+        set_verbose_enabled(True)
+        output = io.StringIO()
+        with redirect_stdout(output):
+            echo_tool_execution(
+                tool_name="nmap",
+                command="nmap -sV 192.168.1.1",
+                exit_code=0,
+                duration=1.5,
+                stdout_preview="Starting Nmap...",
+            )
+
+        result = output.getvalue()
+        assert "[V]" in result
+        assert "Tool: nmap" in result
+        assert "nmap -sV 192.168.1.1" in result
+        assert "Exit Code: 0" in result
+        assert "Duration:" in result
+        assert "1.5" in result
+
+        # Reset
+        set_verbose_enabled(False)
+
+    def test_echo_tool_execution_silent_when_disabled(self):
+        """Test echo_tool_execution is silent when verbose is disabled."""
+        import io
+        from contextlib import redirect_stdout
+
+        set_verbose_enabled(False)
+        output = io.StringIO()
+        with redirect_stdout(output):
+            echo_tool_execution(
+                tool_name="nmap",
+                command="nmap -sV target",
+                exit_code=0,
+            )
+
+        result = output.getvalue()
+        assert result == ""
+
+    def test_verbose_with_long_form_flag(self):
+        """Test that --verbose (long form) works the same as -v."""
+        with self.runner.isolated_filesystem():
+            result = self.runner.invoke(cli, [
+                "--verbose", "init", "--name", "LongFormTest",
+                "--scope", "192.168.1.0/24", "--no-check-tools"
+            ])
+            assert result.exit_code == 0
+            assert "[V]" in result.output
+
+    def test_verbose_persists_across_commands(self):
+        """Test that verbose flag affects multiple commands in sequence."""
+        with self.runner.isolated_filesystem():
+            # Init with verbose
+            result1 = self.runner.invoke(cli, [
+                "-v", "init", "--name", "Test",
+                "--scope", "192.168.1.0/24", "--no-check-tools"
+            ])
+            assert result1.exit_code == 0
+            assert "[V]" in result1.output
+
+            # Status with verbose
+            result2 = self.runner.invoke(cli, ["-v", "status"])
+            assert result2.exit_code == 0
+            assert "[V]" in result2.output
 
 
 class TestStatusCommandEnhanced:

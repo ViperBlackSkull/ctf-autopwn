@@ -1,0 +1,197 @@
+======================================================================
+TEST 1: Verify --verbose/-v option is in CLI help
+======================================================================
+Usage: cli [OPTIONS] COMMAND [ARGS]...
+
+  Pentest Workflow - Autonomous Security Testing Workflow Orchestration Tool.
+
+  This CLI provides commands for managing penetration testing engagements,
+  running security tools, tracking findings, and generating reports.
+
+  Logging Options:
+    --verbose/-v       Enable INFO level logging
+    --debug/-d         Enable DEBUG level logging
+    --log-level LEVEL  Set explicit log level (DEBUG, INFO, WARNING, ERROR)
+    --log-file PATH    Write logs to a file
+
+  Output Options:
+    --no-color         Disable colored terminal output
+
+  Environment Variables:
+    PENTEST_WORKFLOW_LOG_LEVEL  Default log level
+    PENTEST_WORKFLOW_LOG_FILE   Default log file path
+    NO_COLOR                    Disable colored output (any value disables colors)
+
+Options:
+  -v, --verbose                   Enable verbose output (INFO level)
+  -d, --debug                     Enable debug output (DEBUG level)
+  --log-level [debug|info|warning|error]
+                                  Set explicit log level (overrides --verbose
+                                  and --debug)
+  --log-file PATH                 Path to log file for persistent logging
+  --no-color                      Disable colored output (useful for CI/non-TTY
+                                  environments)
+  --version                       Show the version and exit.
+  --help                          Show this message and exit.
+
+Commands:
+  config    Manage configuration settings.
+  exec      Execute
+
+======================================================================
+TEST 2: init command WITHOUT --verbose flag (normal output)
+======================================================================
+[*] Initializing engagement: Test1
+  Scope: 10.0.0.0/24
+  Type: network
+[+] Engagement initialized successfully!
+
+Engagement Details:
+  Name:       Test1
+  Scope:      10.0.0.0/24
+  Type:       network
+  Output Dir: ./output
+  Storage:    /tmp/test_screenshot/.pentest_workflow/engagement_context.json
+
+[*] Use 'pentest-workflow status' to view engagement status.
+[*] Use 'pentest-workflow run' to start the workflow.
+
+
+======================================================================
+TEST 3: init command WITH --verbose flag (detailed output)
+======================================================================
+[V] Initializing engagement with parameters:
+[V]   name='Test2', scope='10.0.0.0/24', type='network'
+[V]   output_dir='./output', check_tools=False
+[*] Initializing engagement: Test2
+[V] Validating scope: 10.0.0.0/24
+  Scope: 10.0.0.0/24
+  Type: network
+[V] Storage path: /tmp/test_screenshot/.pentest_workflow/engagement_context.json
+[V] Existing engagement found at storage path
+[!] An engagement already exists in this directory.
+Do you want to overwrite it? [y/N]:Aborted!
+ 
+
+======================================================================
+TEST 4: status command WITHOUT --verbose flag
+======================================================================
+
+╔══════════════════════════════════════════╗
+║         ENGAGEMENT STATUS                ║
+╚══════════════════════════════════════════╝
+
+Overview
+--------
+  Name:          Test1
+  Scope/Network: 10.0.0.0/24
+  Type:          network
+
+Current State
+-------------
+  Phase:         Reconnaissance
+
+Statistics
+----------
+  Tasks:         0/0 completed
+  Findings:      0 discovered
+  Hosts:         0 discovered
+
+Timeline
+--------
+  Started:       2026-02-14T23:05:35.366170
+  Created:       2026-02-14 23:05:35
+  Last Updated:  2026-02-14 23:05:35
+
+[*] Storage: /tmp/test_screenshot/.pentest_workflow/engagement_context.json
+
+
+======================================================================
+TEST 5: status command WITH --verbose flag
+======================================================================
+[V] Checking for engagement storage...
+[V] Loading engagement from: /tmp/test_screenshot/.pentest_workflow/engagement_context.json
+[V] Engagement loaded successfully
+
+╔══════════════════════════════════════════╗
+║         ENGAGEMENT STATUS                ║
+╚══════════════════════════════════════════╝
+
+Overview
+--------
+  Name:          Test1
+  Scope/Network: 10.0.0.0/24
+  Type:          network
+
+Current State
+-------------
+  Phase:         Reconnaissance
+
+Statistics
+----------
+  Tasks:         0/0 completed
+  Findings:      0 discovered
+  Hosts:         0 discovered
+
+Timeline
+--------
+  Started:       2026-02-14T23:05:35.366170
+  Created:       2026-02-14 23:05:35
+  Last Updated:  2026-02-14 23:05:35
+
+[*] Storage: /tmp/test_screenshot/.pentest_workflow/engagement_context.json
+
+
+======================================================================
+TEST 6: run command WITH --verbose flag (dry-run mode)
+======================================================================
+
+============================================================
+  STARTING ENGAGEMENT WORKFLOW
+============================================================
+
+[*] Engagement: Test1
+[*] Scope: 10.0.0.0/24
+[*] Starting Phase: reconnaissance
+[*] Stop on Error: True
+[*] Save Evidence: True
+
+[*] Adding default tasks for reconnaissance phase...
+[+] Added 2 tasks to queue
+
+Task Queue:
+  Total tasks: 2
+    Reconnaissance: 2 tasks
+
+Tools to be used:
+  echo (2 task(s))
+
+Estimated Time:
+  1m 0s
+
+============================================================
+  DRY RUN MODE - NO TOOLS WILL BE EXECUTED
+============================================================
+
+Planned Tasks:
+  1. [TASK-9BBC5ED7] Host Discovery
+     Phase: Reconnaissance | Priority: HIGH
+     Command: echo Host discovery placeholder - integrate nmap here
+
+  2. [TASK-DB15F4EC] Port Scan
+     Phase: Reconnaissance | Priority: MEDIUM
+     Command: echo Port scan placeholder - integrate nmap here
+
+
+Dry Run Summary:
+  Total tasks:     2
+  Estimated time:  1m 0s
+  Tools needed:    1
+
+Tool Availability Check:
+  echo: AVAILABLE
+
+[*] This was a dry run. No tools were executed.
+[*] Remove --dry-run flag to execute the workflow.
+
+

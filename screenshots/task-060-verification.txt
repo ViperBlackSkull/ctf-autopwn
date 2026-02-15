@@ -1,0 +1,82 @@
+================================================================================
+TASK-060: Architecture Documentation Verification Report
+================================================================================
+
+FILE: docs/architecture.md
+LINES: 976 lines
+SIZE: Comprehensive documentation
+
+ACCEPTANCE CRITERIA VERIFICATION:
+================================================================================
+
+[1] docs/architecture.md exists
+    STATUS: PASS
+    - File created at /home/viper/Code/your-claude-engineer/generations/pentest-workflow/docs/architecture.md
+
+[2] Shows component diagram
+    STATUS: PASS
+    - ASCII art component diagram showing all system components
+    - Shows CLI, Orchestrator, Tool Runner, Engagement Context, Storage
+    - Shows Tool Registry, Tool Selector, Finding Parser, Validator
+    - Shows Learning Store, Pattern Matcher, Evidence Manager
+    - Includes data flow legend
+
+[3] Explains each component
+    STATUS: PASS
+    Components documented with:
+    - CLI Interface (cli.py) - commands, responsibilities, features
+    - Orchestrator (orchestrator.py) - state machine, phase flow, attributes
+    - Tool Runner (tool_runner.py) - async execution, timeouts
+    - Tool Registry (tool_registry.py) - MVP tools, configurations
+    - Tool Selector (tools/selector.py) - task type mappings
+    - Finding Parser (parsers/) - base class, available parsers
+    - Validator (validators/finding_validator.py) - validation process
+    - Learning Store (learning/store.py) - rejection rules
+    - Pattern Matcher (learning/pattern_matcher.py) - should_skip logic
+    - Evidence Manager (evidence.py) - directory structure, integrity
+    - Storage Backends (storage.py) - JSON storage, file locking
+
+[4] Documents data flow
+    STATUS: PASS
+    - Engagement Execution Flow diagram
+    - Finding Processing Flow diagram
+    - Shows step-by-step execution from CLI to report generation
+
+[5] Shows file structure
+    STATUS: PASS
+    - Complete file tree for src/pentest_workflow/
+    - Shows parsers/, tools/, tasks/, validators/, learning/ subdirectories
+    - Documents tests/, docs/, evidence/, output/ directories
+
+ADDITIONAL CONTENT:
+================================================================================
+
+- Table of Contents with 8 main sections
+- State Management documentation (EngagementState, OrchestratorState, TaskStatus)
+- Task Execution Flow with algorithm pseudocode
+- Phase Transition Rules table
+- Data Models documentation (Engagement, Finding, Task, ToolResult)
+- Configuration documentation
+- Error Handling and Exception Hierarchy
+- Instructions for Extending the System
+
+SECTION VERIFICATION:
+================================================================================
+
+Sections present:
+  [x] System Overview
+  [x] Component Diagram
+  [x] Core Components (10 components documented)
+  [x] Data Flow
+  [x] State Management
+  [x] Task Execution Flow
+  [x] File Structure
+  [x] Data Models
+
+FILES CHANGED:
+================================================================================
+  - docs/architecture.md (created - 976 lines)
+
+VERIFICATION RESULT: PASS
+================================================================================
+All acceptance criteria have been met.

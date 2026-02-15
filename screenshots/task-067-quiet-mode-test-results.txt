@@ -1,0 +1,142 @@
+==============================================================================
+               QUIET MODE FEATURE DEMONSTRATION
+==============================================================================
+
+Feature: Add quiet mode for minimal output (-q/--quiet)
+Issue: #70, Task: task-067
+
+==============================================================================
+1. CLI HELP - Shows --quiet/-q option
+==============================================================================
+  -q, --quiet                     Quiet mode - suppress progress indicators
+                                  and task messages (only show errors and
+                                  warnings)
+
+==============================================================================
+2. INIT COMMAND - WITHOUT quiet mode (normal output)
+==============================================================================
+<frozen runpy>:128: RuntimeWarning: 'pentest_workflow.cli' found in sys.modules after import of package 'pentest_workflow', but prior to execution of 'pentest_workflow.cli'; this may result in unpredictable behaviour
+[*] Initializing engagement: Test Engagement
+  Scope: 192.168.1.0/24
+  Type: network
+[+] Engagement initialized successfully!
+
+Engagement Details:
+  Name:       Test Engagement
+  Scope:      192.168.1.0/24
+  Type:       network
+  Output Dir: ./output
+  Storage:    /tmp/quiet_demo_final/.pentest_workflow/engagement_context.json
+
+[*] Use 'pentest-workflow status' to view engagement status.
+[*] Use 'pentest-workflow run' to start the workflow.
+
+==============================================================================
+3. INIT COMMAND - WITH quiet mode (-q flag)
+==============================================================================
+<frozen runpy>:128: RuntimeWarning: 'pentest_workflow.cli' found in sys.modules after import of package 'pentest_workflow', but prior to execution of 'pentest_workflow.cli'; this may result in unpredictable behaviour
+(Output is empty - all info/success messages suppressed)
+
+==============================================================================
+4. RUN COMMAND - WITHOUT quiet mode (dry-run) - Shows info/success messages
+==============================================================================
+<frozen runpy>:128: RuntimeWarning: 'pentest_workflow.cli' found in sys.modules after import of package 'pentest_workflow', but prior to execution of 'pentest_workflow.cli'; this may result in unpredictable behaviour
+
+============================================================
+  STARTING ENGAGEMENT WORKFLOW
+============================================================
+
+[*] Engagement: Test Engagement
+[*] Scope: 192.168.1.0/24
+[*] Starting Phase: reconnaissance
+[*] Stop on Error: True
+[*] Save Evidence: True
+
+[*] Adding default tasks for reconnaissance phase...
+[+] Added 2 tasks to queue
+
+Task Queue:
+  Total tasks: 2
+    Reconnaissance: 2 tasks
+
+Tools to be used:
+  echo (2 task(s))
+
+Estimated Time:
+  1m 0s
+
+
+==============================================================================
+5. RUN COMMAND - WITH quiet mode (dry-run) - Minimal output
+==============================================================================
+<frozen runpy>:128: RuntimeWarning: 'pentest_workflow.cli' found in sys.modules after import of package 'pentest_workflow', but prior to execution of 'pentest_workflow.cli'; this may result in unpredictable behaviour
+
+
+
+
+  Total tasks: 2
+    Reconnaissance: 2 tasks
+
+  echo (2 task(s))
+
+  1m 0s
+
+
+  1. [TASK-7EF08601] Host Discovery
+     Phase: Reconnaissance | Priority: HIGH
+
+==============================================================================
+6. STATUS COMMAND - WITHOUT quiet mode
+==============================================================================
+<frozen runpy>:128: RuntimeWarning: 'pentest_workflow.cli' found in sys.modules after import of package 'pentest_workflow', but prior to execution of 'pentest_workflow.cli'; this may result in unpredictable behaviour
+
+╔══════════════════════════════════════════╗
+║         ENGAGEMENT STATUS                ║
+╚══════════════════════════════════════════╝
+
+Overview
+--------
+  Name:          Test Engagement
+  Scope/Network: 192.168.1.0/24
+  Type:          network
+
+Current State
+-------------
+  Phase:         Reconnaissance
+
+Statistics
+----------
+  Tasks:         0/0 completed
+  Findings:      0 discovered
+
+==============================================================================
+7. STATUS COMMAND - WITH quiet mode
+==============================================================================
+<frozen runpy>:128: RuntimeWarning: 'pentest_workflow.cli' found in sys.modules after import of package 'pentest_workflow', but prior to execution of 'pentest_workflow.cli'; this may result in unpredictable behaviour
+
+
+  Name:          Test Engagement
+  Scope/Network: 192.168.1.0/24
+  Type:          network
+
+  Phase:         Reconnaissance
+
+  Tasks:         0/0 completed
+  Findings:      0 discovered
+  Hosts:         0 discovered
+
+  Started:       2026-02-14T23:25:12.556286
+  Created:       2026-02-14 23:25:12
+  Last Updated:  2026-02-14 23:25:12
+
+
+==============================================================================
+8. ERRORS ARE SHOWN EVEN IN QUIET MODE
+==============================================================================
+<frozen runpy>:128: RuntimeWarning: 'pentest_workflow.cli' found in sys.modules after import of package 'pentest_workflow', but prior to execution of 'pentest_workflow.cli'; this may result in unpredictable behaviour
+[-] No engagement found.
+Aborted!
+
+==============================================================================
+9. WARNINGS ARE SHOWN EVEN IN QUIET MODE
+==============================================================================

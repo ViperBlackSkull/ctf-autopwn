@@ -19,6 +19,7 @@ from pentest_workflow.cli import (
     echo_warning,
     echo_info,
     echo_highlight,
+    echo_normal,
     echo_verbose,
     echo_subprocess,
     echo_tool_execution,
@@ -27,6 +28,8 @@ from pentest_workflow.cli import (
     set_color_enabled,
     is_verbose_enabled,
     set_verbose_enabled,
+    is_quiet_enabled,
+    set_quiet_enabled,
 )
 from pentest_workflow.config import reset_config
 
@@ -1705,3 +1708,248 @@ class TestConfigCommand:
             # Check that config file was created
             import os
             assert os.path.exists(".pentest-workflow/config.yml")
+
+
+class TestQuietMode:
+    """Test cases for --quiet/-q option and quiet output functions."""
+
+    def setup_method(self):
+        """Set up test fixtures."""
+        self.runner = CliRunner()
+        # Reset quiet mode before each test
+        set_quiet_enabled(False)
+
+    def test_quiet_option_exists(self):
+        """Test that --quiet/-q option is available."""
+        result = self.runner.invoke(cli, ["--help"])
+        assert result.exit_code == 0
+        assert "--quiet" in result.output
+        assert "-q" in result.output
+
+    def test_is_quiet_enabled_function(self):
+        """Test is_quiet_enabled function returns correct value."""
+        set_quiet_enabled(True)
+        assert is_quiet_enabled() is True
+        set_quiet_enabled(False)
+        assert is_quiet_enabled() is False
+        # Reset to default
+        set_quiet_enabled(False)
+
+    def test_set_quiet_enabled_function(self):
+        """Test set_quiet_enabled function changes state."""
+        set_quiet_enabled(True)
+        assert is_quiet_enabled() is True
+        set_quiet_enabled(False)
+        assert is_quiet_enabled() is False
+
+    def test_quiet_mode_suppresses_echo_success(self):
+        """Test that echo_success is suppressed in quiet mode."""
+        import io
+        from contextlib import redirect_stdout
+
+        set_quiet_enabled(True)
+        output = io.StringIO()
+        with redirect_stdout(output):
+            echo_success("This should not appear")
+
+        result = output.getvalue()
+        assert result == ""
+        # Reset
+        set_quiet_enabled(False)
+
+    def test_quiet_mode_suppresses_echo_info(self):
+        """Test that echo_info is suppressed in quiet mode."""
+        import io
+        from contextlib import redirect_stdout
+
+        set_quiet_enabled(True)
+        output = io.StringIO()
+        with redirect_stdout(output):
+            echo_info("This should not appear")
+
+        result = output.getvalue()
+        assert result == ""
+        # Reset
+        set_quiet_enabled(False)
+
+    def test_quiet_mode_suppresses_echo_highlight(self):
+        """Test that echo_highlight is suppressed in quiet mode."""
+        import io
+        from contextlib import redirect_stdout
+
+        set_quiet_enabled(True)
+        output = io.StringIO()
+        with redirect_stdout(output):
+            echo_highlight("This should not appear")
+
+        result = output.getvalue()
+        assert result == ""
+        # Reset
+        set_quiet_enabled(False)
+
+    def test_quiet_mode_shows_echo_error(self):
+        """Test that echo_error is still shown in quiet mode."""
+        import io
+        from contextlib import redirect_stdout
+
+        set_quiet_enabled(True)
+        output = io.StringIO()
+        with redirect_stdout(output):
+            echo_error("This error should appear")
+
+        result = output.getvalue()
+        assert "[-]" in result
+        assert "This error should appear" in result
+        # Reset
+        set_quiet_enabled(False)
+
+    def test_quiet_mode_shows_echo_warning(self):
+        """Test that echo_warning is still shown in quiet mode."""
+        import io
+        from contextlib import redirect_stdout
+
+        set_quiet_enabled(True)
+        output = io.StringIO()
+        with redirect_stdout(output):
+            echo_warning("This warning should appear")
+
+        result = output.getvalue()
+        assert "[!]" in result
+        assert "This warning should appear" in result
+        # Reset
+        set_quiet_enabled(False)
+
+    def test_quiet_mode_suppresses_echo_normal(self):
+        """Test that echo_normal is suppressed in quiet mode."""
+        import io
+        from contextlib import redirect_stdout
+
+        set_quiet_enabled(True)
+        output = io.StringIO()
+        with redirect_stdout(output):
+            echo_normal("This should not appear")
+
+        result = output.getvalue()
+        assert result == ""
+        # Reset
+        set_quiet_enabled(False)
+
+    def test_echo_normal_outputs_when_not_quiet(self):
+        """Test that echo_normal outputs when quiet is disabled."""
+        import io
+        from contextlib import redirect_stdout
+
+        set_quiet_enabled(False)
+        output = io.StringIO()
+        with redirect_stdout(output):
+            echo_normal("This should appear")
+
+        result = output.getvalue()
+        assert "This should appear" in result
+
+    def test_quiet_flag_with_init_command(self):
+        """Test that -q flag suppresses init command output."""
+        with self.runner.isolated_filesystem():
+            # Without quiet - should show info messages
+            result_normal = self.runner.invoke(cli, [
+                "init", "--name", "TestNormal",
+                "--scope", "192.168.1.0/24", "--no-check-tools"
+            ])
+            assert result_normal.exit_code == 0
+            assert "[*]" in result_normal.output  # Info messages
+            assert "[+]" in result_normal.output  # Success messages
+
+        with self.runner.isolated_filesystem():
+            # With quiet - should suppress info and success messages
+            result_quiet = self.runner.invoke(cli, [
+                "-q", "init", "--name", "TestQuiet",
+                "--scope", "192.168.1.0/24", "--no-check-tools"
+            ])
+            assert result_quiet.exit_code == 0
+            assert "[*]" not in result_quiet.output  # Info suppressed
+            assert "[+]" not in result_quiet.output  # Success suppressed
+
+    def test_quiet_flag_with_long_form(self):
+        """Test that --quiet (long form) works the same as -q."""
+        with self.runner.isolated_filesystem():
+            result = self.runner.invoke(cli, [
+                "--quiet", "init", "--name", "TestQuiet",
+                "--scope", "192.168.1.0/24", "--no-check-tools"
+            ])
+            assert result.exit_code == 0
+            assert "[*]" not in result.output
+            assert "[+]" not in result.output
+
+    def test_quiet_mode_with_run_command(self):
+        """Test quiet mode with run command."""
+        with self.runner.isolated_filesystem():
+            # Initialize engagement
+            init_result = self.runner.invoke(cli, [
+                "init", "--name", "Quiet Run Test",
+                "--scope", "192.168.1.0/24", "--no-check-tools"
+            ])
+            assert init_result.exit_code == 0
+
+            # Run with quiet flag - should suppress info messages
+            result = self.runner.invoke(cli, ["-q", "run", "--dry-run", "-y"])
+            assert result.exit_code == 0
+            # Info messages should be suppressed
+            assert "[*]" not in result.output
+
+    def test_quiet_mode_with_status_command(self):
+        """Test quiet mode with status command."""
+        with self.runner.isolated_filesystem():
+            # Initialize engagement
+            init_result = self.runner.invoke(cli, [
+                "init", "--name", "Quiet Status Test",
+                "--scope", "192.168.1.0/24", "--no-check-tools"
+            ])
+            assert init_result.exit_code == 0
+
+            # Status with quiet flag
+            result = self.runner.invoke(cli, ["-q", "status"])
+            assert result.exit_code == 0
+            # Info messages should be suppressed
+            assert "[*]" not in result.output
+
+    def test_quiet_mode_shows_errors(self):
+        """Test that quiet mode still shows error messages."""
+        with self.runner.isolated_filesystem():
+            # Try to run without engagement - should show error
+            result = self.runner.invoke(cli, ["-q", "run"])
+            # Should fail or show error/warning
+            assert "No engagement" in result.output or result.exit_code != 0
+
+    def test_quiet_overrides_verbose(self):
+        """Test that quiet mode overrides verbose mode."""
+        with self.runner.isolated_filesystem():
+            # Both -v and -q should result in quiet behavior
+            result = self.runner.invoke(cli, [
+                "-v", "-q", "init", "--name", "Test",
+                "--scope", "192.168.1.0/24", "--no-check-tools"
+            ])
+            assert result.exit_code == 0
+            # Verbose [V] messages should not appear
+            assert "[V]" not in result.output
+            # Info messages should also be suppressed
+            assert "[*]" not in result.output
+
+    def test_echo_functions_after_quiet_reset(self):
+        """Test that echo functions work normally after quiet mode is disabled."""
+        import io
+        from contextlib import redirect_stdout
+
+        # Enable then disable quiet mode
+        set_quiet_enabled(True)
+        set_quiet_enabled(False)
+
+        output = io.StringIO()
+        with redirect_stdout(output):
+            echo_success("Success message")
+            echo_info("Info message")
+            echo_highlight("Highlight message")
+
+        result = output.getvalue()
+        assert "[+]" in result
+        assert "[*]" in result
+        assert "Highlight message" in result

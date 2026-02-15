@@ -1,0 +1,131 @@
+=== TASK-020: REPORT COMMAND TEST EVIDENCE ===
+Date: 2026-02-15
+
+=== Test 1: Report command exists and has required options ===
+Output from `pentest-workflow report --help`:
+
+Usage: python -m pentest_workflow.cli report [OPTIONS]
+
+  Generate a report of the engagement findings.
+
+  Creates a comprehensive report of all findings from the current engagement
+  in the specified format. Use --severity to filter findings by severity
+  level.
+
+Options:
+  -f, --format [json|html|markdown|pdf]
+                                  Output format for the report
+  -o, --output TEXT               Output file path
+  -s, --severity [Critical|High|Medium|Low|Info]
+                                  Filter findings by severity (can specify
+                                  multiple, e.g., --severity Critical
+                                  --severity High)
+  --help                          Show this message and exit.
+
+ACCEPTANCE CRITERIA VERIFICATION:
+[X] pentest-cli report command exists
+[X] Supports --output option for custom path
+[X] Integration with ReportGenerator (verified in code)
+
+=== Test 2: Error message when no engagement exists ===
+$ pentest-workflow report
+[*] Generating report in markdown format...
+[!] No active engagement found.
+[*] Use 'pentest-workflow init' to create a new engagement.
+
+ACCEPTANCE CRITERIA VERIFICATION:
+[X] Error message when no engagement exists
+
+=== Test 3: Create engagement and generate report ===
+$ pentest-workflow init --name test-report --scope 192.168.1.0/24 --no-check-tools
+[*] Initializing engagement: test-report
+  Scope: 192.168.1.0/24
+  Type: network
+[+] Engagement initialized successfully!
+
+$ pentest-workflow report
+[*] Generating report in markdown format...
+  Output: stdout
+
+[Report content displayed to stdout with all sections]
+[*] Total findings in report: 0
+
+ACCEPTANCE CRITERIA VERIFICATION:
+[X] Generates markdown report (to stdout)
+[X] Works with current engagement context
+
+=== Test 4: Generate report with --output option ===
+$ pentest-workflow report --output screenshots/task-020-report.md
+[*] Generating report in markdown format...
+  Output file: screenshots/task-020-report.md
+[+] Report generated: screenshots/task-020-report.md
+
+[*] Total findings in report: 0
+
+$ ls -la screenshots/task-020-report.md
+-rw-r--r-- 1 viper viper 2730 Feb 15 01:14 screenshots/task-020-report.md
+
+ACCEPTANCE CRITERIA VERIFICATION:
+[X] Generates markdown report file
+[X] Success message with output file path
+
+=== Test 5: Custom output path ===
+$ pentest-workflow report --output screenshots/task-020-custom-report.md
+[*] Generating report in markdown format...
+  Output file: screenshots/task-020-custom-report.md
+[+] Report generated: screenshots/task-020-custom-report.md
+
+ACCEPTANCE CRITERIA VERIFICATION:
+[X] Supports --output option for custom path
+
+=== Test 6: Report with findings includes findings table ===
+After adding 3 test findings (Critical, Medium, Low):
+
+$ pentest-workflow report --output screenshots/task-020-report-with-findings.md
+[*] Generating report in markdown format...
+  Output file: screenshots/task-020-report-with-findings.md
+[+] Report generated: screenshots/task-020-report-with-findings.md
+
+[*] Total findings in report: 3
+
+The generated report includes:
+- Findings Summary Table with ID, Severity, Title, Hosts, Status columns
+- Detailed Findings section with full evidence and metadata
+- Engagement metadata section
+- Hosts discovered section
+
+ACCEPTANCE CRITERIA VERIFICATION:
+[X] Generated markdown contains findings table
+[X] Report includes engagement metadata
+
+=== Test 7: Severity filtering ===
+$ pentest-workflow report --output screenshots/task-020-report-critical-only.md --severity Critical
+[*] Generating report in markdown format...
+  Filtering by severity: Critical
+  Output file: screenshots/task-020-report-critical-only.md
+[+] Report generated: screenshots/task-020-report-critical-only.md
+
+[*] Findings: 1 of 3 included (filtered by severity)
+
+=== Test 8: Unit test results ===
+$ python -m pytest tests/test_cli.py -k "report" -v --no-cov
+
+tests/test_cli.py::TestCLI::test_run_command_phase_flag_reporting_has_no_prereqs PASSED
+tests/test_cli.py::TestCLI::test_report_command_exists PASSED
+tests/test_cli.py::TestCLI::test_report_command_basic PASSED
+tests/test_cli.py::TestCLI::test_report_command_with_format PASSED
+tests/test_cli.py::TestCLI::test_report_command_with_output PASSED
+tests/test_cli.py::TestCLI::test_report_command_invalid_format PASSED
+
+====================== 6 passed, 157 deselected =======================
+
+=== SUMMARY ===
+All acceptance criteria met:
+[X] pentest-cli report command exists
+[X] Generates markdown report file
+[X] Supports --output option for custom path
+[X] Error message when no engagement exists
+[X] Success message with output file path
+[X] Integration with ReportGenerator
+[X] Generated markdown contains findings table
+[X] Report includes engagement metadata

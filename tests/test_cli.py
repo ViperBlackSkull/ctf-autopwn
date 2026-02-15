@@ -183,8 +183,8 @@ class TestCLI:
             ])
             assert init_result.exit_code == 0
 
-            # Run with --phase enumeration --dry-run to see what would run
-            result = self.runner.invoke(cli, ["run", "--phase", "enumeration", "--dry-run"])
+            # Run with --phase enumeration --dry-run --skip-prereqs to bypass prerequisite check
+            result = self.runner.invoke(cli, ["run", "--phase", "enumeration", "--dry-run", "--skip-prereqs"])
             assert result.exit_code == 0
             # Should only show enumeration phase tasks
             assert "enumeration" in result.output.lower()
@@ -200,8 +200,9 @@ class TestCLI:
             ])
             assert init_result.exit_code == 0
 
-            # Run with enum_uncredentialed phase
-            result = self.runner.invoke(cli, ["run", "--phase", "enum_uncredentialed", "--dry-run"])
+            # Run with enum_uncredentialed phase - requires reconnaissance to be complete
+            # Use --skip-prereqs to bypass the prerequisite check
+            result = self.runner.invoke(cli, ["run", "--phase", "enum_uncredentialed", "--dry-run", "--skip-prereqs"])
             assert result.exit_code == 0
             assert "enum" in result.output.lower()
 
@@ -216,7 +217,8 @@ class TestCLI:
             assert init_result.exit_code == 0
 
             # Run with --phase and --dry-run
-            result = self.runner.invoke(cli, ["run", "--phase", "vulnerability_analysis", "--dry-run"])
+            # Use --skip-prereqs since vulnerability_analysis requires earlier phases
+            result = self.runner.invoke(cli, ["run", "--phase", "vulnerability_analysis", "--dry-run", "--skip-prereqs"])
             assert result.exit_code == 0
             assert "vulnerability_analysis" in result.output.lower() or "vulnerability" in result.output.lower()
             assert "DRY RUN" in result.output
@@ -232,10 +234,96 @@ class TestCLI:
             assert init_result.exit_code == 0
 
             # Run with --phase and --continue (no previous state)
-            result = self.runner.invoke(cli, ["run", "--phase", "exploitation", "--continue", "--dry-run"])
+            # Use --skip-prereqs since exploitation requires earlier phases
+            result = self.runner.invoke(cli, ["run", "--phase", "exploitation", "--continue", "--dry-run", "--skip-prereqs"])
             assert result.exit_code == 0
             assert "exploitation" in result.output.lower()
 
+    def test_run_command_phase_flag_requires_prerequisites(self):
+        """Test that --phase flag checks prerequisites and fails if not met."""
+        with self.runner.isolated_filesystem():
+            # Initialize engagement
+            init_result = self.runner.invoke(cli, [
+                "init", "--name", "Prereq Test", "--scope", "192.168.1.0/24",
+                "--no-check-tools"
+            ])
+            assert init_result.exit_code == 0
+
+            # Try to run exploitation phase without completing reconnaissance
+            result = self.runner.invoke(cli, ["run", "--phase", "exploitation"])
+            # Should fail due to prerequisites not met
+            assert result.exit_code != 0
+            assert "Prerequisites not met" in result.output
+            assert "reconnaissance" in result.output.lower()
+
+    def test_run_command_phase_flag_prereq_first_phase_allowed(self):
+        """Test that --phase allows running the first phase (reconnaissance) without prerequisites."""
+        with self.runner.isolated_filesystem():
+            # Initialize engagement
+            init_result = self.runner.invoke(cli, [
+                "init", "--name", "First Phase Test", "--scope", "192.168.1.0/24",
+                "--no-check-tools"
+            ])
+            assert init_result.exit_code == 0
+
+            # Run reconnaissance phase - should be allowed (no prerequisites)
+            result = self.runner.invoke(cli, ["run", "--phase", "reconnaissance", "-y"])
+            assert result.exit_code == 0
+            assert "reconnaissance" in result.output.lower()
+
+    def test_run_command_phase_flag_skip_prereqs_allows_any_phase(self):
+        """Test that --skip-prereqs flag allows running any phase without prerequisites."""
+        with self.runner.isolated_filesystem():
+            # Initialize engagement
+            init_result = self.runner.invoke(cli, [
+                "init", "--name", "Skip Prereq Test", "--scope", "192.168.1.0/24",
+                "--no-check-tools"
+            ])
+            assert init_result.exit_code == 0
+
+            # Run exploitation with --skip-prereqs - should be allowed
+            result = self.runner.invoke(cli, ["run", "--phase", "exploitation", "--skip-prereqs", "-y"])
+            assert result.exit_code == 0
+            assert "exploitation" in result.output.lower()
+            assert "Skipping prerequisite" in result.output
+
+    def test_run_command_phase_flag_reporting_has_no_prereqs(self):
+        """Test that --phase allows running reporting phase (no prerequisites)."""
+        with self.runner.isolated_filesystem():
+            # Initialize engagement
+            init_result = self.runner.invoke(cli, [
+                "init", "--name", "Reporting Test", "--scope", "192.168.1.0/24",
+                "--no-check-tools"
+            ])
+            assert init_result.exit_code == 0
+
+            # Run reporting phase - should be allowed (no prerequisites)
+            result = self.runner.invoke(cli, ["run", "--phase", "reporting", "-y"])
+            assert result.exit_code == 0
+            assert "reporting" in result.output.lower()
+
+    def test_run_command_phase_flag_shows_incomplete_prereqs(self):
+        """Test that prerequisite error shows which phases are incomplete."""
+        with self.runner.isolated_filesystem():
+            # Initialize engagement
+            init_result = self.runner.invoke(cli, [
+                "init", "--name", "Prereq Detail Test", "--scope", "192.168.1.0/24",
+                "--no-check-tools"
+            ])
+            assert init_result.exit_code == 0
+
+            # Try to run post_exploitation - should show all missing prereqs
+            result = self.runner.invoke(cli, ["run", "--phase", "post_exploitation"])
+            assert result.exit_code != 0
+            assert "Prerequisites not met" in result.output
+            # Should list prerequisite phases
+            assert "reconnaissance" in result.output.lower()
+
+    def test_run_command_skip_prereqs_flag_in_help(self):
+        """Test that --skip-prereqs flag is shown in help."""
+        result = self.runner.invoke(cli, ["run", "--help"])
+        assert result.exit_code == 0
+        assert "--skip-prereqs" in result.output
 
     def test_run_command_with_engagement_path(self):
         """Test run command with --engagement-path option."""

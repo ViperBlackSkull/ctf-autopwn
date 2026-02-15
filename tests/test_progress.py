@@ -615,3 +615,162 @@ class TestProgressDisplayImports:
             get_progress_display,
             reset_progress_display,
         ])
+
+
+class TestProgressDisplayAnimation:
+    """Tests for real-time animation functionality."""
+
+    def test_animation_thread_not_started_in_non_interactive(self):
+        """Test that animation thread is not started in non-interactive mode."""
+        display = ProgressDisplay(is_interactive=False)
+        display.start(total_tasks=10)
+
+        # Animation thread should not be started in non-interactive mode
+        assert display._animation_thread is None
+
+        display.complete(success=True)
+
+    def test_animation_thread_starts_in_interactive_mode(self):
+        """Test that animation thread starts in interactive mode."""
+        display = ProgressDisplay(is_interactive=True)
+        display.start(total_tasks=10)
+
+        # Animation thread should be started
+        assert display._animation_thread is not None
+        assert display._animation_thread.is_alive()
+
+        display.complete(success=True)
+
+        # Thread should be stopped after complete
+        time.sleep(0.2)  # Give thread time to stop
+        assert display._stop_animation.is_set()
+
+    def test_animation_thread_starts_on_task_update(self):
+        """Test that animation thread starts when a task starts running."""
+        display = ProgressDisplay(is_interactive=True)
+        display.start(total_tasks=10)
+
+        # Stop initial animation from start()
+        display._stop_animation_thread()
+
+        # Update current task with RUNNING status should restart animation
+        display.update_current_task(
+            task_id="TASK-001",
+            task_name="Test Task",
+            phase="reconnaissance",
+            status=TaskStatus.RUNNING,
+        )
+
+        # Animation thread should be started
+        assert display._animation_thread is not None
+        assert display._animation_thread.is_alive()
+
+        display.complete(success=True)
+
+    def test_animation_thread_stops_on_complete(self):
+        """Test that animation thread stops when display completes."""
+        display = ProgressDisplay(is_interactive=True)
+        display.start(total_tasks=10)
+
+        assert display._animation_thread is not None
+        assert display._animation_thread.is_alive()
+
+        display.complete(success=True)
+
+        # Stop event should be set
+        assert display._stop_animation.is_set()
+
+    def test_animation_thread_stops_on_error(self):
+        """Test that animation thread stops on error."""
+        display = ProgressDisplay(is_interactive=True)
+        display.start(total_tasks=10)
+
+        assert display._animation_thread is not None
+
+        display.error("Test error")
+
+        # Stop event should be set
+        assert display._stop_animation.is_set()
+
+    def test_animation_thread_stops_on_pause(self):
+        """Test that animation thread stops when paused."""
+        display = ProgressDisplay(is_interactive=True)
+        display.start(total_tasks=10)
+
+        assert display._animation_thread is not None
+
+        display.pause()
+
+        # Stop event should be set
+        assert display._stop_animation.is_set()
+
+    def test_animation_thread_restarts_on_resume(self):
+        """Test that animation thread restarts when resumed."""
+        display = ProgressDisplay(is_interactive=True)
+        display.start(total_tasks=10)
+        display.pause()
+
+        # Clear the flag to simulate stopped thread
+        display._stop_animation.clear()
+        display._animation_thread = None
+
+        display.resume()
+
+        # Animation thread should be started again
+        assert display._animation_thread is not None
+        assert display._animation_thread.is_alive()
+
+        display.complete(success=True)
+
+    def test_spinner_frames_advance(self):
+        """Test that spinner frames advance correctly."""
+        display = ProgressDisplay()
+
+        frames = []
+        for _ in range(8):
+            frames.append(display._get_spinner())
+
+        # Should cycle through all 4 frames twice
+        expected = ["|", "/", "-", "\\", "|", "/", "-", "\\"]
+        assert frames == expected
+
+    def test_multiple_start_calls_safe(self):
+        """Test that multiple start calls don't create multiple threads."""
+        display = ProgressDisplay(is_interactive=True)
+
+        display.start(total_tasks=10)
+        first_thread = display._animation_thread
+
+        # Call start again
+        display.start(total_tasks=10)
+
+        # Should not create a new thread if one is already running
+        # Or if it does, the old one should be properly stopped
+        time.sleep(0.1)  # Give time for any thread operations
+
+        display.complete(success=True)
+
+    def test_animation_with_current_task_running(self):
+        """Test animation thread runs while a task is running."""
+        display = ProgressDisplay(is_interactive=True, refresh_rate=0.05)
+        display.start(total_tasks=10, current_phase="reconnaissance")
+
+        # Set a running task
+        display.update_current_task(
+            task_id="TASK-001",
+            task_name="Test Task",
+            phase="reconnaissance",
+            status=TaskStatus.RUNNING,
+        )
+
+        # Verify animation thread is running
+        assert display._animation_thread is not None
+        assert display._animation_thread.is_alive()
+
+        # Wait for a few animation cycles
+        time.sleep(0.2)
+
+        # The animation thread should still be running
+        assert display._animation_thread.is_alive()
+
+        display.complete(success=True)

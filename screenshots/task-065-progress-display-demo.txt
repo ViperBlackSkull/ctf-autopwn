@@ -1,152 +1,200 @@
-================================================================================
-TASK-065: Progress Display for Task Execution - Test Results
-================================================================================
 
-1. PROGRESS DISPLAY MODULE TESTS
-   52 tests passed in test_progress.py
+======================================================================
+ PROGRESS DISPLAY DEMO - Real-time Task Execution Visualization
+======================================================================
 
-2. CLI INTEGRATION TESTS
-   125 tests passed in test_cli.py
+This demo shows the progress display features:
+  - Current task being executed (with spinner)
+  - Completed task count (X/Y)
+  - Progress bar with percentage
+  - Current phase indicator
+  - Real-time updates
 
-3. ORCHESTRATOR TESTS (with on_task_start callback)
-   59 tests passed in test_orchestrator.py
-
-4. END-TO-END DEMONSTRATION
-   - Progress display shows during task execution
-   - Displays current task name/phase
-   - Shows completion percentage and progress bar
-   - Updates in real-time as tasks complete
-   - Clear indication when phase/engagement completes
-
-================================================================================
-CLI RUN OUTPUT WITH PROGRESS DISPLAY
-================================================================================
-
-$ pentest-workflow init -n "Progress Test" -s 192.168.1.0/24 --no-check-tools
-
-[*] Initializing engagement: Progress Test
-  Scope: 192.168.1.0/24
-  Type: network
-[+] Engagement initialized successfully!
-
-$ pentest-workflow run -y
-
+Starting demo in 2 seconds...
 ============================================================
-  STARTING ENGAGEMENT WORKFLOW
+               ● Engagement Progress               
 ============================================================
-
-[*] Engagement: Progress Test
-[*] Scope: 192.168.1.0/24
-[*] Starting Phase: reconnaissance
-[*] Stop on Error: True
-[*] Save Evidence: True
-
-[*] Adding default tasks for reconnaissance phase...
-[+] Added 2 tasks to queue
-
-Task Queue:
-  Total tasks: 2
-    Reconnaissance: 2 tasks
-
-Tools to be used:
-  echo (2 task(s))
-
-Estimated Time:
-  1m 0s
-
-Executing tasks...
-
-  [Reconnaissance] Host Discovery - COMPLETED
-    Evidence: output/evidence/..._Host_Discovery.txt
-  [Reconnaissance] Port Scan - COMPLETED
-    Evidence: output/evidence/..._Port_Scan.txt
-
+ Progress: [                    ]   0.0% | 0.0s
+ Tasks: 0 completed, 0 failed, 8 remaining
+ Current Phase: Reconnaissance
 ============================================================
-  ENGAGEMENT SUMMARY
+               ● Engagement Progress               
 ============================================================
+ Progress: [                    ]   0.0% | 0.0s
+ Tasks: 0 completed, 0 failed, 8 remaining
+ Current Phase: Reconnaissance
+   Phase: [                    ] 0/4
 
-[+] Status: COMPLETED
+ Phase Summary:
+   ○ Reconnaissance: 0/4
+============================================================
+               ● Engagement Progress               
+============================================================
+ Progress: [                    ]   0.0% | 0.0s
+ Tasks: 0 completed, 0 failed, 8 remaining
+ Current Phase: Reconnaissance
+   Phase: [                    ] 0/4
 
-Execution Time:
-  Duration: 0.0s
+ Phase Summary:
+   ○ Reconnaissance: 0/4
+   ○ Enum Uncredentialed: 0/3
+============================================================
+               ● Engagement Progress               
+============================================================
+ Progress: [                    ]   0.0% | 0.0s
+ Tasks: 0 completed, 0 failed, 8 remaining
+ Current Phase: Reconnaissance
+   Phase: [                    ] 0/4
 
-Task Statistics:
-  Total:      2
-  Completed:  2
-  Failed:     0
-  Pending:    0
-  Running:    0
-  Progress:   100.0%
+ Phase Summary:
+   ○ Reconnaissance: 0/4
+   ○ Enum Uncredentialed: 0/3
+   ○ Exploitation: 0/1
+============================================================
+               ● Engagement Progress               
+============================================================
+ Progress: [                    ]   0.0% | 0.0s
+ Tasks: 0 completed, 0 failed, 8 remaining
+ Current Phase: Reconnaissance
+   Phase: [                    ] 0/4
+ | Running: Host Discovery
 
-Phase Progress:
-  Current Phase: Enum Uncredentialed
-    Total:     0
-    Completed: 0
-    Failed:    0
-    Pending:   0
+ Phase Summary:
+   ○ Reconnaissance: 0/4
+   ○ Enum Uncredentialed: 0/3
+   ○ Exploitation: 0/1
+============================================================
+               ● Engagement Progress               
+============================================================
+ Progress: [                    ]   0.0% | 0.1s
+ Tasks: 0 completed, 0 failed, 8 remaining
+ Current Phase: Reconnaissance
+   Phase: [                    ] 0/4
+ / Running: Host Discovery
 
-[+] Workflow completed successfully!
+ Phase Summary:
+   ○ Reconnaissance: 0/4
+   ○ Enum Uncredentialed: 0/3
+   ○ Exploitation: 0/1
+============================================================
+               ● Engagement Progress               
+============================================================
+ Progress: [                    ]   0.0% | 0.2s
+ Tasks: 0 completed, 0 failed, 8 remaining
+ Current Phase: Reconnaissance
+   Phase: [                    ] 0/4
+ - Running: Host Discovery
 
-================================================================================
-FEATURES IMPLEMENTED
-================================================================================
+ Phase Summary:
+   ○ Reconnaissance: 0/4
+   ○ Enum Uncredentialed: 0/3
+   ○ Exploitation: 0/1
+============================================================
+               ● Engagement Progress               
+============================================================
+ Progress: [                    ]   0.0% | 0.3s
+ Tasks: 0 completed, 0 failed, 8 remaining
+ Current Phase: Reconnaissance
+   Phase: [                    ] 0/4
+ \ Running: Host Discovery
 
-1. ProgressDisplay class in pentest_workflow/progress.py:
-   - Progress tracking (completed/failed/total tasks)
-   - Phase-based progress (each phase tracked separately)
-   - Real-time task updates (current running task shown)
-   - Progress bar visualization
-   - Color-coded output (green=success, red=error, yellow=warning)
-   - Duration tracking
-   - Thread-safe updates
-   - State management (idle/running/completed/error/paused)
+ Phase Summary:
+   ○ Reconnaissance: 0/4
+   ○ Enum Uncredentialed: 0/3
+   ○ Exploitation: 0/1
+============================================================
+               ● Engagement Progress               
+============================================================
+ Progress: [                    ]   0.0% | 0.4s
+ Tasks: 0 completed, 0 failed, 8 remaining
+ Current Phase: Reconnaissance
+   Phase: [                    ] 0/4
+ | Running: Host Discovery
 
-2. Orchestrator integration:
-   - Added on_task_start callback to Orchestrator class
-   - Progress display updated when tasks start, complete, or fail
-   - Phase transitions tracked and displayed
+ Phase Summary:
+   ○ Reconnaissance: 0/4
+   ○ Enum Uncredentialed: 0/3
+   ○ Exploitation: 0/1
+============================================================
+               ● Engagement Progress               
+============================================================
+ Progress: [                    ]   0.0% | 0.5s
+ Tasks: 0 completed, 0 failed, 8 remaining
+ Current Phase: Reconnaissance
+   Phase: [                    ] 0/4
+ / Running: Host Discovery
 
-3. CLI integration:
-   - Progress display initialized and started in run command
-   - Callbacks registered for task and phase events
-   - Progress updates shown during execution
-   - Final summary includes progress information
+ Phase Summary:
+   ○ Reconnaissance: 0/4
+   ○ Enum Uncredentialed: 0/3
+   ○ Exploitation: 0/1
+============================================================
+               ● Engagement Progress               
+============================================================
+ Progress: [                    ]   0.0% | 0.6s
+ Tasks: 0 completed, 0 failed, 8 remaining
+ Current Phase: Reconnaissance
+   Phase: [                    ] 0/4
+ - Running: Host Discovery
 
-================================================================================
-ACCEPTANCE CRITERIA VERIFICATION
-================================================================================
+ Phase Summary:
+   ○ Reconnaissance: 0/4
+   ○ Enum Uncredentialed: 0/3
+   ○ Exploitation: 0/1
+============================================================
+               ● Engagement Progress               
+============================================================
+ Progress: [                    ]   0.0% | 0.7s
+ Tasks: 0 completed, 0 failed, 8 remaining
+ Current Phase: Reconnaissance
+   Phase: [                    ] 0/4
+ \ Running: Host Discovery
 
-[+] Progress display shows during task execution
-    - ProgressDisplay.start() called before orchestrator.run()
-    - Display shows task queue and progress bar
+ Phase Summary:
+   ○ Reconnaissance: 0/4
+   ○ Enum Uncredentialed: 0/3
+   ○ Exploitation: 0/1
+============================================================
+               ● Engagement Progress               
+============================================================
+ Progress: [=>                  ]  12.5% | 0.8s
+ Tasks: 1 completed, 0 failed, 7 remaining
+ Current Phase: Reconnaissance
+   Phase: [====>               ] 1/4
 
-[+] Displays current task name/phase
-    - on_task_start callback updates current task
-    - Phase name shown in progress display
+ Phase Summary:
+   ○ Reconnaissance: 1/4
+   ○ Enum Uncredentialed: 0/3
+   ○ Exploitation: 0/1
+============================================================
+               ● Engagement Progress               
+============================================================
+ Progress: [=>                  ]  12.5% | 0.8s
+ Tasks: 1 completed, 0 failed, 7 remaining
+ Current Phase: Reconnaissance
+   Phase: [====>               ] 1/4
 
-[+] Shows completion percentage or progress bar
-    - Progress bar rendered with ASCII characters
-    - Percentage calculated as (completed+failed)/total*100
+ Phase Summary:
+   ○ Reconnaissance: 1/4
+   ○ Enum Uncredentialed: 0/3
+   ○ Exploitation: 0/1
+============================================================
+               ● Engagement Progress               
+============================================================
+ Progress: [=>                  ]  12.5% | 1.0s
+ Tasks: 1 completed, 0 failed, 7 remaining
+ Current Phase: Reconnaissance
+   Phase: [====>               ] 1/4
+ | Running: Port Scan - Top 1000
 
-[+] Updates in real-time as tasks complete
-    - on_task_complete callback updates display
-    - Phase progress updated after each task
-
-[+] Clear indication when phase/engagement completes
-    - complete_phase() marks phase as done
-    - complete() shows completion message
-    - Summary includes final progress statistics
-
-================================================================================
-FILES CHANGED
-================================================================================
-
-NEW FILES:
-- src/pentest_workflow/progress.py (288 lines)
-- tests/test_progress.py (600+ lines)
-
-MODIFIED FILES:
-- src/pentest_workflow/cli.py (added progress display integration)
-- src/pentest_workflow/orchestrator.py (added on_task_start callback)
-
-================================================================================
+ Phase Summary:
+   ○ Reconnaissance: 1/4
+   ○ Enum Uncredentialed: 0/3
+   ○ Exploitation: 0/1
+============================================================
+               ● Engagement Progress               
+============================================================
+ Progress: [=>                  ]  12.5% | 1.0s
+ Tasks: 1 completed, 0 failed, 7 remaining
+ Current Phase: Reconnaissance
+   Phase: [====>               ] 1/4

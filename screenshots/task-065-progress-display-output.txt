@@ -1,0 +1,73 @@
+
+============================================================
+  STARTING ENGAGEMENT WORKFLOW
+============================================================
+
+[*] Engagement: Test Progress Display
+[*] Scope: 192.168.1.0/24
+[*] Starting Phase: reconnaissance
+[*] Stop on Error: True
+[*] Save Evidence: True
+
+[*] Adding default tasks for reconnaissance phase...
+[+] Added 2 tasks to queue
+
+Task Queue:
+  Total tasks: 2
+    Reconnaissance: 2 tasks
+
+Tools to be used:
+  echo (2 task(s))
+
+Estimated Time:
+  1m 0s
+
+
+Executing tasks...
+
+  [Reconnaissance] Host Discovery - COMPLETED
+    Evidence: output/evidence/20260214_224622_TASK-A96B7064_Host_Discovery.txt
+  [Reconnaissance] Port Scan - COMPLETED
+    Evidence: output/evidence/20260214_224622_TASK-DA9F316A_Port_Scan.txt
+
+============================================================
+  ENGAGEMENT SUMMARY
+============================================================
+
+[+] Status: COMPLETED
+
+Execution Time:
+  Duration: 0.0s
+
+Task Statistics:
+  Total:      2
+  Completed:  2
+  Failed:     0
+  Pending:    0
+  Running:    0
+  Progress:   100.0%
+
+Phase Progress:
+  Current Phase: Enum Uncredentialed
+    Total:     0
+    Completed: 0
+    Failed:    0
+    Pending:   0
+
+Engagement Statistics:
+  Hosts Discovered: 0
+  Findings:         0
+
+Evidence Files:
+  Total: 2
+  Location: output/evidence
+    - 20260214_224622_TASK-A96B7064_Host_Discovery.txt
+    - 20260214_224622_TASK-DA9F316A_Port_Scan.txt
+
+[*] Context saved to: /tmp/test-progress-engagement/.pentest_workflow/engagement_context.json
+
+[*] Status report saved to: /tmp/test-progress-engagement/.pentest_workflow/final_status_report.json
+
+[+] Workflow completed successfully!
+
+Exit code: 0

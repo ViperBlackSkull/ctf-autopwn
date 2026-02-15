@@ -1,0 +1,107 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.0.2, pluggy-1.6.0 -- /home/viper/Code/your-claude-engineer/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/viper/Code/your-claude-engineer/generations/pentest-workflow
+configfile: pyproject.toml
+plugins: cov-7.0.0, anyio-4.12.1, asyncio-1.3.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 46 items
+
+tests/test_json_export.py::TestJsonExportBasic::test_generate_json_returns_string PASSED [  2%]
+tests/test_json_export.py::TestJsonExportBasic::test_generate_json_is_valid_json PASSED [  4%]
+tests/test_json_export.py::TestJsonExportBasic::test_generate_json_to_file_creates_file PASSED [  6%]
+tests/test_json_export.py::TestJsonExportBasic::test_generate_json_to_file_custom_path PASSED [  8%]
+tests/test_json_export.py::TestJsonExportBasic::test_json_file_content_is_valid PASSED [ 10%]
+tests/test_json_export.py::TestJsonExportStructure::test_json_has_metadata_section PASSED [ 13%]
+tests/test_json_export.py::TestJsonExportStructure::test_json_has_scope_section PASSED [ 15%]
+tests/test_json_export.py::TestJsonExportStructure::test_json_has_findings_array PASSED [ 17%]
+tests/test_json_export.py::TestJsonExportStructure::test_json_has_tasks_array PASSED [ 19%]
+tests/test_json_export.py::TestJsonExportStructure::test_json_has_statistics_section PASSED [ 21%]
+tests/test_json_export.py::TestJsonExportStructure::test_json_has_timeline_section PASSED [ 23%]
+tests/test_json_export.py::TestJsonExportStructure::test_json_has_hosts_discovered PASSED [ 26%]
+tests/test_json_export.py::TestJsonExportFindingFields::test_finding_has_id PASSED [ 28%]
+tests/test_json_export.py::TestJsonExportFindingFields::test_finding_has_title PASSED [ 30%]
+tests/test_json_export.py::TestJsonExportFindingFields::test_finding_has_description PASSED [ 32%]
+tests/test_json_export.py::TestJsonExportFindingFields::test_finding_has_severity PASSED [ 34%]
+tests/test_json_export.py::TestJsonExportFindingFields::test_finding_has_confidence PASSED [ 36%]
+tests/test_json_export.py::TestJsonExportFindingFields::test_finding_has_status PASSED [ 39%]
+tests/test_json_export.py::TestJsonExportFindingFields::test_finding_has_affected_hosts PASSED [ 41%]
+tests/test_json_export.py::TestJsonExportFindingFields::test_finding_has_evidence PASSED [ 43%]
+tests/test_json_export.py::TestJsonExportFindingFields::test_finding_has_validation PASSED [ 45%]
+tests/test_json_export.py::TestJsonExportFindingFields::test_finding_has_tags PASSED [ 47%]
+tests/test_json_export.py::TestJsonExportFindingFields::test_finding_has_references PASSED [ 50%]
+tests/test_json_export.py::TestJsonExportFindingFields::test_finding_has_timestamps PASSED [ 52%]
+tests/test_json_export.py::TestJsonExportDatetimeHandling::test_datetime_serialization_in_findings PASSED [ 54%]
+tests/test_json_export.py::TestJsonExportDatetimeHandling::test_validation_timestamp_serialization PASSED [ 56%]
+tests/test_json_export.py::TestJsonExportDatetimeHandling::test_generated_at_is_iso_format PASSED [ 58%]
+tests/test_json_export.py::TestJsonExportSeverityFiltering::test_filter_critical_only PASSED [ 60%]
+tests/test_json_export.py::TestJsonExportSeverityFiltering::test_filter_critical_and_high PASSED [ 63%]
+tests/test_json_export.py::TestJsonExportSeverityFiltering::test_filter_updates_statistics PASSED [ 65%]
+tests/test_json_export.py::TestJsonExportSeverityFiltering::test_filter_includes_filter_metadata PASSED [ 67%]
+tests/test_json_export.py::TestJsonExportSeverityFiltering::test_filter_updates_risk_level PASSED [ 69%]
+tests/test_json_export.py::TestJsonExportImportability::test_json_can_be_loaded_by_python PASSED [ 71%]
+tests/test_json_export.py::TestJsonExportImportability::test_json_can_be_loaded_by_jq_equivalent PASSED [ 73%]
+tests/test_json_export.py::TestJsonExportImportability::test_json_indentation_is_readable PASSED [ 76%]
+tests/test_json_export.py::TestJsonExportImportability::test_json_without_indentation PASSED [ 78%]
+tests/test_json_export.py::TestJsonExportImportability::test_json_has_no_python_specific_types PASSED [ 80%]
+tests/test_json_export.py::TestJsonExportEdgeCases::test_empty_findings_list PASSED [ 82%]
+tests/test_json_export.py::TestJsonExportEdgeCases::test_finding_with_minimal_data PASSED [ 84%]
+tests/test_json_export.py::TestJsonExportEdgeCases::test_finding_without_validation PASSED [ 86%]
+tests/test_json_export.py::TestJsonExportEdgeCases::test_empty_hosts_list PASSED [ 89%]
+tests/test_json_export.py::TestJsonExportEdgeCases::test_unicode_in_findings PASSED [ 91%]
+tests/test_json_export.py::TestJsonExportErrorHandling::test_error_on_missing_engagement PASSED [ 93%]
+tests/test_json_export.py::TestJsonExportErrorHandling::test_error_on_invalid_output_path PASSED [ 95%]
+tests/test_json_export.py::TestJsonExportWithPydanticModels::test_export_with_pydantic_finding PASSED [ 97%]
+tests/test_json_export.py::TestJsonExportWithPydanticModels::test_export_with_pydantic_task PASSED [100%]
+ERROR: Coverage failure: total of 16 is less than fail-under=70
+
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.14.2-final-0 ________________
+
+Name                                                   Stmts   Miss  Cover   Missing
+------------------------------------------------------------------------------------
+src/pentest_workflow/__init__.py                          16      0   100%
+src/pentest_workflow/archive.py                          115    115     0%   9-339
+src/pentest_workflow/cli.py                             2105   1895    10%   80, 86, 91, 97, 102, 108, 129-141, 160-166, 175-180, 185-188, 193-196, 201-206, 211-216, 230-232, 246-250, 262-271, 284-307, 320-324, 353-401, 468-499, 518-524, 548-553, 571-587, 598-599, 609, 623-645, 658-681, 695-754, 765-798, 824-931, 972-986, 1002-1028, 1140-1991, 2004-2178, 2213-2300, 2324-2460, 2490-2656, 2671-2684, 2698-2781, 2815-3032, 3056, 3076-3118, 3131-3143, 3168-3199, 3209-3227, 3239-3273, 3289-3310, 3327-3353, 3379-3489, 3573-3744, 3778, 3788, 3798-3844, 3874-3911, 3932-4001, 4020-4059, 4079-4113, 4133-4163, 4191-4256, 4262
+src/pentest_workflow/config.py                           169    107    37%   120-124, 173-174, 186-191, 201, 217-233, 251-279, 294-307, 319-330, 346-358, 373-384, 397-434, 445, 470-473, 479
+src/pentest_workflow/engagement_context.py               195    129    34%   130, 154-167, 192-213, 230-232, 252-254, 268-273, 284-285, 302-304, 321-323, 355-367, 388-393, 407-412, 426-432, 446-452, 463-468, 479-484, 501-502, 530-538, 556-561, 579-584, 606-611, 639-641, 664-669, 696-705
+src/pentest_workflow/engagement_store.py                  90     28    69%   97, 104, 113, 119, 126, 133, 216-219, 252-253, 278-285, 299-300, 315-324
+src/pentest_workflow/evidence.py                         108     86    20%   37-38, 42, 57-64, 77-78, 98-137, 150-151, 174-184, 196-198, 210-222, 236-256, 270-298
+src/pentest_workflow/learning.py                         131     97    26%   92-107, 120-160, 174, 198-206, 227-254, 267-298, 312-313, 333-342, 354, 369-374, 389-394, 406-409, 418, 427, 436, 448
+src/pentest_workflow/learning/__init__.py                 15      0   100%
+src/pentest_workflow/learning/pattern_matcher.py         141    119    16%   50-54, 94-96, 114-122, 140-152, 168-178, 196-252, 271-312, 342-392, 415-416, 438-444
+src/pentest_workflow/learning/store.py                   217    165    24%   75-87, 91, 149-164, 177-209, 223, 247-249, 270-297, 310-341, 372-400, 415-425, 437, 452-457, 472-477, 499-536, 545-546, 574-605, 617-620, 629, 638, 647, 659
+src/pentest_workflow/logging_config.py                   113     81    28%   24-40, 53-56, 60, 94-95, 100-107, 120-128, 140-146, 158, 181-249, 277-279, 290-292
+src/pentest_workflow/models.py                           227     39    83%   106, 132, 174, 182, 187, 210, 231-233, 238-239, 270-273, 278-280, 284-286, 321, 326-327, 331-332, 336-338, 342-345, 349-352, 356, 360
+src/pentest_workflow/orchestrator.py                     322    237    26%   99-101, 105, 109, 130, 208-230, 234-240, 244-249, 253-266, 275-293, 306-313, 338-346, 358-361, 365, 369, 373, 377, 392-406, 415, 419, 423, 438-530, 544-634, 648-664, 676, 685, 697-698, 707-714, 718-720, 724-726, 735-762, 771-780, 800-803, 807-815
+src/pentest_workflow/parsers/__init__.py                   5      5     0%   8-19
+src/pentest_workflow/parsers/base.py                     192    192     0%   8-648
+src/pentest_workflow/parsers/crackmapexec_parser.py      195    195     0%   9-588
+src/pentest_workflow/parsers/ffuf_parser.py              214    214     0%   8-635
+src/pentest_workflow/parsers/nmap_parser.py              279    279     0%   8-640
+src/pentest_workflow/progress.py                         314    244    22%   44-47, 64-67, 72-75, 116-141, 145-159, 163-167, 171-173, 177-194, 198-201, 206-208, 213-216, 226-241, 259-280, 300-337, 359-369, 378-381, 391-397, 407-414, 424-430, 435-440, 444-451, 455-464, 473-556, 560-567, 571-578, 582-591, 595, 599-633, 637, 685-690, 696
+src/pentest_workflow/reporting.py                        269    103    62%   48-50, 120, 136-141, 157, 204-207, 226-227, 232, 238, 259, 286-287, 297, 301, 318, 337, 344, 367, 491-574, 606-658, 683-717, 900-901, 936, 944-945
+src/pentest_workflow/review_menu.py                      354    354     0%   9-698
+src/pentest_workflow/storage.py                          135    106    21%   87-96, 108-111, 120-124, 137-185, 199, 223-232, 262-317, 333-364, 373, 385-402, 411
+src/pentest_workflow/tasks/__init__.py                     7      7     0%   8-15
+src/pentest_workflow/tasks/ffuf_enum.py                  205    205     0%   8-692
+src/pentest_workflow/tasks/kerberos_enum.py              175    175     0%   8-616
+src/pentest_workflow/tasks/network_discovery.py          100    100     0%   8-319
+src/pentest_workflow/tasks/port_scan.py                  129    129     0%   8-415
+src/pentest_workflow/tasks/smb_enum.py                   166    166     0%   9-539
+src/pentest_workflow/tasks/web_enum.py                   163    163     0%   8-580
+src/pentest_workflow/templates/__init__.py                 4      0   100%
+src/pentest_workflow/tool_registry.py                    151     97    36%   48, 66-68, 74-76, 80-91, 154-156, 160-161, 173, 182, 191, 203, 219-249, 258, 267, 283-399, 413, 417, 421, 425, 434-437, 452-454
+src/pentest_workflow/tool_runner.py                      110     89    19%   49-56, 63-68, 81-90, 124-158, 173-179, 208-329
+src/pentest_workflow/tools/__init__.py                     3      3     0%   7-23
+src/pentest_workflow/tools/registry.py                    83     83     0%   9-305
+src/pentest_workflow/tools/selector.py                    82     82     0%   8-331
+src/pentest_workflow/validators/__init__.py                3      3     0%   7-18
+src/pentest_workflow/validators/finding_validator.py     102    102     0%   8-365
+src/pentest_workflow/validators/reviewer.py              224    224     0%   9-665
+------------------------------------------------------------------------------------
+TOTAL                                                   7628   6418    16%
+Coverage HTML written to dir htmlcov
+FAIL Required test coverage of 70% not reached. Total coverage: 15.86%
+============================== 46 passed in 0.83s ==============================

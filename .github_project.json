@@ -1,7 +1,7 @@
 {
   "repo": "ViperBlackSkull/pentest-workflow",
   "issues": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87],
-  "current_index": 48,
+  "current_index": 60,
   "task_graph": {
     "tasks": [
       {
@@ -178,7 +178,7 @@
         "title": "Create CLI reference documentation",
         "feature": "Documentation",
         "dependencies": ["task-021"],
-        "status": "todo"
+        "status": "done"
       },
       {
         "id": "task-060",
@@ -186,7 +186,7 @@
         "title": "Create architecture documentation",
         "feature": "Documentation",
         "dependencies": ["task-022"],
-        "status": "todo"
+        "status": "done"
       },
       {
         "id": "task-061",
@@ -258,7 +258,7 @@
         "title": "Implement task command for single task execution",
         "feature": "CLI",
         "dependencies": ["task-016", "task-037"],
-        "status": "todo"
+        "status": "done"
       },
       {
         "id": "task-022",
@@ -402,7 +402,7 @@
         "title": "Create finding validator with re-run validation",
         "feature": "Validation",
         "dependencies": ["task-011", "task-002"],
-        "status": "in-progress"
+        "status": "done"
       },
       {
         "id": "task-040",
@@ -410,7 +410,7 @@
         "title": "Add confidence scoring to validation",
         "feature": "Validation",
         "dependencies": ["task-039"],
-        "status": "todo"
+        "status": "done"
       },
       {
         "id": "task-041",
@@ -418,7 +418,7 @@
         "title": "Add human review prompt for low confidence findings",
         "feature": "Validation",
         "dependencies": ["task-040"],
-        "status": "todo"
+        "status": "done"
       },
       {
         "id": "task-042",
@@ -426,7 +426,7 @@
         "title": "Create learning rule storage from rejection",
         "feature": "Learning",
         "dependencies": ["task-005"],
-        "status": "todo"
+        "status": "done"
       },
       {
         "id": "task-043",
@@ -434,7 +434,7 @@
         "title": "Implement pattern matching for learned rules",
         "feature": "Learning",
         "dependencies": ["task-042"],
-        "status": "todo"
+        "status": "done"
       },
       {
         "id": "task-044",
@@ -442,7 +442,7 @@
         "title": "Add rule confirmation prompt on match",
         "feature": "Learning",
         "dependencies": ["task-043"],
-        "status": "todo"
+        "status": "done"
       },
       {
         "id": "task-045",
@@ -450,7 +450,7 @@
         "title": "Create rule management commands (list, delete, show)",
         "feature": "Learning",
         "dependencies": ["task-042"],
-        "status": "todo"
+        "status": "done"
       },
       {
         "id": "task-046",
@@ -458,7 +458,7 @@
         "title": "Create unit tests for tool runner",
         "feature": "Testing",
         "dependencies": ["task-013"],
-        "status": "todo"
+        "status": "done"
       },
       {
         "id": "task-047",
@@ -466,7 +466,7 @@
         "title": "Create unit tests for data models",
         "feature": "Testing",
         "dependencies": ["task-003"],
-        "status": "todo"
+        "status": "done"
       },
       {
         "id": "task-048",
@@ -474,7 +474,7 @@
         "title": "Create unit tests for evidence manager",
         "feature": "Testing",
         "dependencies": ["task-015"],
-        "status": "todo"
+        "status": "done"
       },
       {
         "id": "task-049",
@@ -482,7 +482,7 @@
         "title": "Create unit tests for finding parser",
         "feature": "Testing",
         "dependencies": ["task-036"],
-        "status": "todo"
+        "status": "done"
       },
       {
         "id": "task-050",
@@ -490,7 +490,7 @@
         "title": "Create unit tests for validator",
         "feature": "Testing",
         "dependencies": ["task-041"],
-        "status": "todo"
+        "status": "done"
       },
       {
         "id": "task-051",
@@ -498,7 +498,7 @@
         "title": "Create unit tests for learning store",
         "feature": "Testing",
         "dependencies": ["task-045"],
-        "status": "todo"
+        "status": "done"
       },
       {
         "id": "task-052",
@@ -514,7 +514,7 @@
         "title": "Create integration test for validation flow",
         "feature": "Testing",
         "dependencies": ["task-041"],
-        "status": "todo"
+        "status": "done"
       },
       {
         "id": "task-062",
@@ -522,7 +522,7 @@
         "title": "Add dry-run mode to run command",
         "feature": "CLI",
         "dependencies": ["task-024"],
-        "status": "todo"
+        "status": "done"
       },
       {
         "id": "task-063",
@@ -530,7 +530,7 @@
         "title": "Add --continue flag to run command",
         "feature": "CLI",
         "dependencies": ["task-024"],
-        "status": "todo"
+        "status": "done"
       },
       {
         "id": "task-064",

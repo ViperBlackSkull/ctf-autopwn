@@ -1,0 +1,73 @@
+$ pentest-workflow list
+
+==============================================================================================================
+  REGISTERED ENGAGEMENTS
+==============================================================================================================
+
+ID                                   Name                      Status                 Created              Updated
+--------------------------------------------------------------------------------------------------------------
+isolation_test_20260215043802        Isolation Test            Reconnaissance         2026-02-15 04:38     2026-02-15 04:38
+timing_test_20260215043802           Timing Test               Reconnaissance         2026-02-15 04:38     2026-02-15 04:38
+continue_test_20260215043802         Continue Test             Reconnaissance         2026-02-15 04:38     2026-02-15 04:38
+full_workflow_test_20260215043802    Full Workflow Test        Reconnaissance         2026-02-15 04:38     2026-02-15 04:38
+report_test_20260215043802           Report Test               Reconnaissance         2026-02-15 04:38     2026-02-15 04:38
+...
+
+[*] Total engagements: 65
+
+
+$ pentest-workflow list --status reconnaissance
+
+==============================================================================================================
+  REGISTERED ENGAGEMENTS
+  (Filtered by status: reconnaissance)
+==============================================================================================================
+
+ID                                   Name                      Status                 Created              Updated
+--------------------------------------------------------------------------------------------------------------
+...all engagements with reconnaissance status...
+
+[*] Total engagements: 65
+
+
+$ pentest-workflow list --status exploitation
+
+[*] No engagements found with status: exploitation
+
+
+$ pentest-workflow list --format json
+
+{
+  "engagements": [
+    {
+      "id": "isolation_test_20260215043802",
+      "name": "Isolation Test",
+      "status": "reconnaissance",
+      "project_path": "/tmp/...",
+      "created_at": "2026-02-15T04:38:02",
+      "updated_at": "2026-02-15T04:38:02"
+    },
+    ...
+  ],
+  "total": 65
+}
+
+
+$ pentest-workflow list --help
+
+Usage: pentest-workflow list [OPTIONS]
+
+  List all registered engagements.
+
+  Displays all engagements in a table format showing ID, name, status (phase),
+  creation date, and last update date.
+
+  Examples:
+      pentest-workflow list
+      pentest-workflow list --status reconnaissance
+      pentest-workflow list --format json
+
+Options:
+  --status TEXT  Filter engagements by status/phase
+  --format TEXT  Output format: table or json  [default: table]
+  --help         Show this message and exit.

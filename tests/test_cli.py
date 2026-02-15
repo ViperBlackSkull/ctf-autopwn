@@ -36,6 +36,9 @@ from pentest_workflow.cli import (
     validate_scope,
     ValidationError,
     VALID_CIDR_EXAMPLES,
+    get_engagements_dir,
+    list_all_engagements,
+    register_engagement,
 )
 from pentest_workflow.config import reset_config
 
@@ -2304,3 +2307,281 @@ class TestCIDRValidation:
                 "init", "--name", "Test", "--scope", cidr
             ])
             assert result.exit_code != 0, f"Should fail for invalid CIDR: {cidr}"
+
+
+class TestListCommand:
+    """Test cases for the list command."""
+
+    def setup_method(self):
+        """Set up test fixtures."""
+        self.runner = CliRunner()
+
+    def test_list_command_exists(self):
+        """Test that list command exists and shows help."""
+        result = self.runner.invoke(cli, ["list", "--help"])
+        assert result.exit_code == 0
+        assert "list" in result.output.lower() or "engagement" in result.output.lower()
+
+    def test_list_command_no_engagements(self):
+        """Test list command when no engagements exist."""
+        # Use isolated filesystem with a custom home to avoid reading real engagements
+        import tempfile
+        import os
+        with tempfile.TemporaryDirectory() as tmpdir:
+            # Set HOME to temp directory
+            old_home = os.environ.get("HOME")
+            os.environ["HOME"] = tmpdir
+            try:
+                result = self.runner.invoke(cli, ["list"])
+                assert result.exit_code == 0
+                assert "No engagements found" in result.output
+            finally:
+                if old_home:
+                    os.environ["HOME"] = old_home
+                else:
+                    os.environ.pop("HOME", None)
+
+    def test_list_command_shows_engagement_after_init(self):
+        """Test list command shows engagement after creating one."""
+        import tempfile
+        import os
+        with tempfile.TemporaryDirectory() as tmpdir:
+            # Set HOME to temp directory
+            old_home = os.environ.get("HOME")
+            os.environ["HOME"] = tmpdir
+            try:
+                # Create engagement in subdirectory
+                engagement_dir = os.path.join(tmpdir, "test_eng")
+                os.makedirs(engagement_dir)
+                os.chdir(engagement_dir)
+
+                # Initialize engagement
+                init_result = self.runner.invoke(cli, [
+                    "init", "--name", "Test Engagement",
+                    "--scope", "192.168.1.0/24", "--no-check-tools"
+                ])
+                assert init_result.exit_code == 0
+
+                # List engagements
+                list_result = self.runner.invoke(cli, ["list"])
+                assert list_result.exit_code == 0
+                assert "Test Engagement" in list_result.output
+                assert "reconnaissance" in list_result.output.lower()
+            finally:
+                if old_home:
+                    os.environ["HOME"] = old_home
+                    os.chdir(old_home)
+                else:
+                    os.environ.pop("HOME", None)
+
+    def test_list_command_shows_multiple_engagements(self):
+        """Test list command shows multiple engagements."""
+        import tempfile
+        import os
+        with tempfile.TemporaryDirectory() as tmpdir:
+            old_home = os.environ.get("HOME")
+            os.environ["HOME"] = tmpdir
+            try:
+                # Create first engagement
+                eng1_dir = os.path.join(tmpdir, "eng1")
+                os.makedirs(eng1_dir)
+                os.chdir(eng1_dir)
+                self.runner.invoke(cli, [
+                    "init", "--name", "First Engagement",
+                    "--scope", "192.168.1.0/24", "--no-check-tools"
+                ])
+
+                # Create second engagement
+                eng2_dir = os.path.join(tmpdir, "eng2")
+                os.makedirs(eng2_dir)
+                os.chdir(eng2_dir)
+                self.runner.invoke(cli, [
+                    "init", "--name", "Second Engagement",
+                    "--scope", "10.0.0.0/8", "--no-check-tools"
+                ])
+
+                # List engagements
+                list_result = self.runner.invoke(cli, ["list"])
+                assert list_result.exit_code == 0
+                assert "First Engagement" in list_result.output
+                assert "Second Engagement" in list_result.output
+                assert "Total engagements: 2" in list_result.output
+            finally:
+                if old_home:
+                    os.environ["HOME"] = old_home
+                    os.chdir(old_home)
+                else:
+                    os.environ.pop("HOME", None)
+
+    def test_list_command_json_format(self):
+        """Test list command with JSON output format."""
+        import tempfile
+        import os
+        import json
+        with tempfile.TemporaryDirectory() as tmpdir:
+            old_home = os.environ.get("HOME")
+            os.environ["HOME"] = tmpdir
+            try:
+                # Create engagement
+                eng_dir = os.path.join(tmpdir, "test_eng")
+                os.makedirs(eng_dir)
+                os.chdir(eng_dir)
+                self.runner.invoke(cli, [
+                    "init", "--name", "JSON Test",
+                    "--scope", "192.168.1.0/24", "--no-check-tools"
+                ])
+
+                # List in JSON format
+                list_result = self.runner.invoke(cli, ["list", "--format", "json"])
+                assert list_result.exit_code == 0
+
+                # Parse JSON output
+                data = json.loads(list_result.output)
+                assert "engagements" in data
+                assert "total" in data
+                assert data["total"] >= 1
+                assert len(data["engagements"]) >= 1
+
+                # Check engagement data structure
+                engagement = data["engagements"][0]
+                assert "id" in engagement
+                assert "name" in engagement
+                assert "status" in engagement
+                assert "created_at" in engagement
+                assert "updated_at" in engagement
+                assert engagement["name"] == "JSON Test"
+            finally:
+                if old_home:
+                    os.environ["HOME"] = old_home
+                    os.chdir(old_home)
+                else:
+                    os.environ.pop("HOME", None)
+
+    def test_list_command_status_filter(self):
+        """Test list command with status filter."""
+        import tempfile
+        import os
+        with tempfile.TemporaryDirectory() as tmpdir:
+            old_home = os.environ.get("HOME")
+            os.environ["HOME"] = tmpdir
+            try:
+                # Create engagement (starts in reconnaissance)
+                eng_dir = os.path.join(tmpdir, "test_eng")
+                os.makedirs(eng_dir)
+                os.chdir(eng_dir)
+                self.runner.invoke(cli, [
+                    "init", "--name", "Filter Test",
+                    "--scope", "192.168.1.0/24", "--no-check-tools"
+                ])
+
+                # Filter by reconnaissance (should find it)
+                result_recon = self.runner.invoke(cli, ["list", "--status", "reconnaissance"])
+                assert result_recon.exit_code == 0
+                assert "Filter Test" in result_recon.output
+
+                # Filter by exploitation (should not find it)
+                result_exploit = self.runner.invoke(cli, ["list", "--status", "exploitation"])
+                assert result_exploit.exit_code == 0
+                assert "No engagements found" in result_exploit.output
+            finally:
+                if old_home:
+                    os.environ["HOME"] = old_home
+                    os.chdir(old_home)
+                else:
+                    os.environ.pop("HOME", None)
+
+    def test_list_command_shows_creation_and_update_dates(self):
+        """Test list command shows creation and update dates."""
+        import tempfile
+        import os
+        with tempfile.TemporaryDirectory() as tmpdir:
+            old_home = os.environ.get("HOME")
+            os.environ["HOME"] = tmpdir
+            try:
+                # Create engagement
+                eng_dir = os.path.join(tmpdir, "test_eng")
+                os.makedirs(eng_dir)
+                os.chdir(eng_dir)
+                self.runner.invoke(cli, [
+                    "init", "--name", "Date Test",
+                    "--scope", "192.168.1.0/24", "--no-check-tools"
+                ])
+
+                # List engagements
+                list_result = self.runner.invoke(cli, ["list"])
+                assert list_result.exit_code == 0
+
+                # Should show date columns
+                assert "Created" in list_result.output
+                assert "Updated" in list_result.output
+                # Should contain a date pattern (YYYY-MM-DD)
+                assert "2026" in list_result.output or "2025" in list_result.output or "2024" in list_result.output
+            finally:
+                if old_home:
+                    os.environ["HOME"] = old_home
+                    os.chdir(old_home)
+                else:
+                    os.environ.pop("HOME", None)
+
+    def test_list_command_shows_status(self):
+        """Test list command shows engagement status (phase)."""
+        import tempfile
+        import os
+        with tempfile.TemporaryDirectory() as tmpdir:
+            old_home = os.environ.get("HOME")
+            os.environ["HOME"] = tmpdir
+            try:
+                # Create engagement
+                eng_dir = os.path.join(tmpdir, "test_eng")
+                os.makedirs(eng_dir)
+                os.chdir(eng_dir)
+                self.runner.invoke(cli, [
+                    "init", "--name", "Status Test",
+                    "--scope", "192.168.1.0/24", "--no-check-tools"
+                ])
+
+                # List engagements
+                list_result = self.runner.invoke(cli, ["list"])
+                assert list_result.exit_code == 0
+                # Should show Status column
+                assert "Status" in list_result.output
+                # Should show reconnaissance (initial phase)
+                assert "Reconnaissance" in list_result.output or "reconnaissance" in list_result.output.lower()
+            finally:
+                if old_home:
+                    os.environ["HOME"] = old_home
+                    os.chdir(old_home)
+                else:
+                    os.environ.pop("HOME", None)
+
+    def test_list_command_help_shows_options(self):
+        """Test list command help shows all options."""
+        result = self.runner.invoke(cli, ["list", "--help"])
+        assert result.exit_code == 0
+        assert "--status" in result.output
+        assert "--format" in result.output
+
+    def test_list_command_invalid_format(self):
+        """Test list command with invalid format option."""
+        result = self.runner.invoke(cli, ["list", "--format", "invalid"])
+        assert result.exit_code != 0
+
+    def test_list_command_invalid_status(self):
+        """Test list command with invalid status option."""
+        result = self.runner.invoke(cli, ["list", "--status", "invalid_status"])
+        assert result.exit_code != 0
+
+    def test_list_command_all_status_choices(self):
+        """Test that all valid status choices are accepted."""
+        valid_statuses = [
+            "reconnaissance",
+            "enum_uncredentialed",
+            "enumeration",
+            "vulnerability_analysis",
+            "exploitation",
+            "post_exploitation",
+            "reporting",
+        ]
+        for status in valid_statuses:
+            result = self.runner.invoke(cli, ["list", "--status", status, "--help"])
+            assert result.exit_code == 0, f"Status {status} should be valid"

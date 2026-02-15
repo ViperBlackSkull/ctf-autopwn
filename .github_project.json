@@ -1,7 +1,7 @@
 {
   "repo": "ViperBlackSkull/pentest-workflow",
   "issues": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87],
-  "current_index": 68,
+  "current_index": 76,
   "task_graph": {
     "tasks": [
       {
@@ -250,7 +250,7 @@
         "title": "Implement report command for markdown generation",
         "feature": "CLI",
         "dependencies": ["task-016", "task-082"],
-        "status": "todo"
+        "status": "done"
       },
       {
         "id": "task-021",
@@ -586,7 +586,7 @@
         "title": "Add findings severity filtering to report",
         "feature": "Report Generation",
         "dependencies": ["task-070"],
-        "status": "todo"
+        "status": "done"
       },
       {
         "id": "task-072",
@@ -594,7 +594,7 @@
         "title": "Add evidence archive creation",
         "feature": "Report Generation",
         "dependencies": ["task-070"],
-        "status": "todo"
+        "status": "done"
       },
       {
         "id": "task-074",
@@ -602,7 +602,7 @@
         "title": "Add interactive menu for finding review",
         "feature": "CLI",
         "dependencies": ["task-041"],
-        "status": "todo"
+        "status": "done"
       },
       {
         "id": "task-075",
@@ -610,7 +610,7 @@
         "title": "Create mock test environment for integration tests",
         "feature": "Testing Infrastructure",
         "dependencies": ["task-001"],
-        "status": "todo"
+        "status": "done"
       },
       {
         "id": "task-076",
@@ -618,7 +618,7 @@
         "title": "Create test fixtures for common test data",
         "feature": "Testing Infrastructure",
         "dependencies": ["task-054"],
-        "status": "todo"
+        "status": "done"
       },
       {
         "id": "task-077",
@@ -626,7 +626,7 @@
         "title": "Add error handling for network unreachable",
         "feature": "Error Handling",
         "dependencies": ["task-011"],
-        "status": "todo"
+        "status": "done"
       },
       {
         "id": "task-078",
@@ -634,7 +634,7 @@
         "title": "Add error handling for invalid network CIDR",
         "feature": "Error Handling",
         "dependencies": ["task-017"],
-        "status": "todo"
+        "status": "done"
       },
       {
         "id": "task-080",

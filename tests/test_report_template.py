@@ -443,3 +443,233 @@ class TestReportTemplateFilters:
 
         # Confidence should be formatted as percentage
         assert "85%" in output
+
+
+class TestReportTemplateSeverityGrouping:
+    """Tests for severity grouping in the report template."""
+
+    @pytest.fixture
+    def jinja_env(self):
+        """Create a Jinja2 environment for the templates directory."""
+        return Environment(
+            loader=FileSystemLoader(str(TEMPLATES_DIR)),
+            autoescape=False,
+        )
+
+    def test_findings_grouped_by_severity(self, jinja_env):
+        """Test that findings are grouped by severity level."""
+        engagement = Engagement(
+            id="eng-grouping-test",
+            name="Severity Grouping Test",
+            scope=Scope(networks=["10.0.0.0/24"]),
+            findings=[
+                Finding(
+                    id="FIND-CRIT-001",
+                    title="Critical Finding 1",
+                    severity=FindingSeverity.CRITICAL,
+                    confidence=0.99,
+                    affected_hosts=["10.0.0.1"],
+                    evidence=Evidence(command="test"),
+                ),
+                Finding(
+                    id="FIND-HIGH-001",
+                    title="High Finding 1",
+                    severity=FindingSeverity.HIGH,
+                    confidence=0.90,
+                    affected_hosts=["10.0.0.2"],
+                    evidence=Evidence(command="test"),
+                ),
+                Finding(
+                    id="FIND-MED-001",
+                    title="Medium Finding 1",
+                    severity=FindingSeverity.MEDIUM,
+                    confidence=0.80,
+                    affected_hosts=["10.0.0.3"],
+                    evidence=Evidence(command="test"),
+                ),
+            ],
+        )
+
+        template = jinja_env.get_template(REPORT_TEMPLATE)
+        output = template.render(
+            engagement=engagement,
+            generated_at=datetime.now().isoformat(),
+        )
+
+        # Check for severity group headers
+        assert "Critical Findings" in output
+        assert "High Findings" in output
+        assert "Medium Findings" in output
+
+        # Check that findings appear in their correct sections
+        assert "FIND-CRIT-001" in output
+        assert "FIND-HIGH-001" in output
+        assert "FIND-MED-001" in output
+
+        # Check counts in headers
+        assert "(1)" in output  # Each severity has 1 finding
+
+    def test_findings_table_has_required_columns(self, jinja_env):
+        """Test that findings table has ID, Severity, Title, Hosts, Status columns."""
+        engagement = Engagement(
+            id="eng-columns-test",
+            name="Columns Test",
+            scope=Scope(networks=["10.0.0.0/24"]),
+            findings=[
+                Finding(
+                    id="FIND-001",
+                    title="Test Finding",
+                    severity=FindingSeverity.HIGH,
+                    confidence=0.95,
+                    status=FindingStatus.CONFIRMED,
+                    affected_hosts=["10.0.0.1", "10.0.0.2"],
+                    evidence=Evidence(command="test"),
+                ),
+            ],
+        )
+
+        template = jinja_env.get_template(REPORT_TEMPLATE)
+        output = template.render(
+            engagement=engagement,
+            generated_at=datetime.now().isoformat(),
+        )
+
+        # Check for required column headers in the overview table
+        assert "| ID |" in output or "| ID |" in output.replace(" ", "")
+        assert "Severity" in output
+        assert "Title" in output
+        assert "Hosts" in output
+        assert "Status" in output
+
+    def test_affected_hosts_displayed_in_table(self, jinja_env):
+        """Test that affected hosts are displayed in the findings table."""
+        engagement = Engagement(
+            id="eng-hosts-test",
+            name="Hosts Test",
+            scope=Scope(networks=["10.0.0.0/24"]),
+            findings=[
+                Finding(
+                    id="FIND-001",
+                    title="Multi-Host Finding",
+                    severity=FindingSeverity.HIGH,
+                    confidence=0.95,
+                    affected_hosts=["10.0.0.1", "10.0.0.2", "10.0.0.3"],
+                    evidence=Evidence(command="test"),
+                ),
+            ],
+        )
+
+        template = jinja_env.get_template(REPORT_TEMPLATE)
+        output = template.render(
+            engagement=engagement,
+            generated_at=datetime.now().isoformat(),
+        )
+
+        # Check that hosts are displayed
+        assert "10.0.0.1" in output
+        assert "10.0.0.2" in output
+        assert "10.0.0.3" in output
+
+    def test_status_formatting(self, jinja_env):
+        """Test that status values are properly formatted."""
+        engagement = Engagement(
+            id="eng-status-test",
+            name="Status Test",
+            scope=Scope(networks=["10.0.0.0/24"]),
+            findings=[
+                Finding(
+                    id="FIND-001",
+                    title="Confirmed Finding",
+                    severity=FindingSeverity.HIGH,
+                    confidence=0.95,
+                    status=FindingStatus.CONFIRMED,
+                    evidence=Evidence(command="test"),
+                ),
+                Finding(
+                    id="FIND-002",
+                    title="Pending Finding",
+                    severity=FindingSeverity.MEDIUM,
+                    confidence=0.80,
+                    status=FindingStatus.PENDING_REVIEW,
+                    evidence=Evidence(command="test"),
+                ),
+            ],
+        )
+
+        template = jinja_env.get_template(REPORT_TEMPLATE)
+        output = template.render(
+            engagement=engagement,
+            generated_at=datetime.now().isoformat(),
+        )
+
+        # Status should be formatted nicely (e.g., "Confirmed" not "confirmed")
+        assert "Confirmed" in output
+        assert "Pending Review" in output
+
+    def test_empty_severity_groups_show_message(self, jinja_env):
+        """Test that empty severity groups show appropriate message."""
+        engagement = Engagement(
+            id="eng-empty-group-test",
+            name="Empty Group Test",
+            scope=Scope(networks=["10.0.0.0/24"]),
+            findings=[
+                Finding(
+                    id="FIND-001",
+                    title="Only Info Finding",
+                    severity=FindingSeverity.INFO,
+                    confidence=0.60,
+                    evidence=Evidence(command="test"),
+                ),
+            ],
+        )
+
+        template = jinja_env.get_template(REPORT_TEMPLATE)
+        output = template.render(
+            engagement=engagement,
+            generated_at=datetime.now().isoformat(),
+        )
+
+        # Critical should show "no findings" message
+        assert "No critical findings identified" in output
+        # Info should have the actual finding
+        assert "FIND-001" in output
+
+    def test_executive_summary_generated(self, jinja_env):
+        """Test that executive summary is generated with finding counts."""
+        engagement = Engagement(
+            id="eng-summary-test",
+            name="Summary Test",
+            scope=Scope(networks=["10.0.0.0/24"]),
+            findings=[
+                Finding(
+                    id="FIND-CRIT-001",
+                    title="Critical Finding",
+                    severity=FindingSeverity.CRITICAL,
+                    confidence=0.99,
+                    evidence=Evidence(command="test"),
+                ),
+                Finding(
+                    id="FIND-HIGH-001",
+                    title="High Finding",
+                    severity=FindingSeverity.HIGH,
+                    confidence=0.90,
+                    evidence=Evidence(command="test"),
+                ),
+            ],
+            hosts_discovered=["10.0.0.1", "10.0.0.2"],
+        )
+
+        template = jinja_env.get_template(REPORT_TEMPLATE)
+        output = template.render(
+            engagement=engagement,
+            generated_at=datetime.now().isoformat(),
+        )
+
+        # Executive summary should contain severity counts
+        assert "Executive Summary" in output
+        assert "Critical" in output
+        assert "High" in output
+        assert "**2** hosts" in output or "2 hosts" in output
+
+        # Should warn about critical findings
+        assert "CRITICAL" in output or "immediate attention" in output

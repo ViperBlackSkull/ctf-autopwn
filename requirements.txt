@@ -26,6 +26,14 @@ requests>=2.28.0,<3.0.0
 # Used for colored CLI output (cross-platform support)
 colorama>=0.4.6,<1.0.0
 
+# Jinja2 - Template Engine
+# Used for report generation with templates
+Jinja2>=3.0.0,<4.0.0
+
+# PyYAML - YAML Parser
+# Used for configuration file handling
+PyYAML>=6.0.0,<7.0.0
+
 # -----------------------------------------------------------------------------
 # Development Dependencies
 # Required only for testing and development

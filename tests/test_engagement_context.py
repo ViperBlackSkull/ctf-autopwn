@@ -31,6 +31,7 @@ class TestPhaseEnum:
     def test_phase_values(self):
         """Test that Phase enum has all expected values."""
         assert Phase.RECONNAISSANCE.value == "reconnaissance"
+        assert Phase.ENUM_UNCREDENTIALED.value == "enum_uncredentialed"
         assert Phase.ENUMERATION.value == "enumeration"
         assert Phase.VULNERABILITY_ANALYSIS.value == "vulnerability_analysis"
         assert Phase.EXPLOITATION.value == "exploitation"
@@ -38,8 +39,8 @@ class TestPhaseEnum:
         assert Phase.REPORTING.value == "reporting"
 
     def test_phase_count(self):
-        """Test that there are exactly 6 phases."""
-        assert len(Phase) == 6
+        """Test that there are exactly 7 phases."""
+        assert len(Phase) == 7
 
 
 class TestConfiguration:
@@ -133,12 +134,12 @@ class TestPhaseTransitions:
         context = EngagementContext()
         assert context.current_phase == Phase.RECONNAISSANCE
 
-    def test_valid_transition_reconnaissance_to_enumeration(self):
-        """Test valid transition from reconnaissance to enumeration."""
+    def test_valid_transition_reconnaissance_to_enum_uncredentialed(self):
+        """Test valid transition from reconnaissance to enum_uncredentialed."""
         context = EngagementContext()
-        result = context.transition_to(Phase.ENUMERATION)
+        result = context.transition_to(Phase.ENUM_UNCREDENTIALED)
         assert result is True
-        assert context.current_phase == Phase.ENUMERATION
+        assert context.current_phase == Phase.ENUM_UNCREDENTIALED
 
     def test_valid_transition_enumeration_to_vulnerability_analysis(self):
         """Test valid transition from enumeration to vulnerability analysis."""
@@ -187,7 +188,7 @@ class TestPhaseTransitions:
         # Small delay to ensure timestamp difference
         time.sleep(0.01)
 
-        context.transition_to(Phase.ENUMERATION)
+        context.transition_to(Phase.ENUM_UNCREDENTIALED)
         assert context.updated_at > original_updated_at
 
     def test_transition_with_string_raises_error(self):
@@ -199,14 +200,14 @@ class TestPhaseTransitions:
     def test_can_transition_to_method(self):
         """Test the can_transition_to method."""
         context = EngagementContext()
-        assert context.can_transition_to(Phase.ENUMERATION) is True
+        assert context.can_transition_to(Phase.ENUM_UNCREDENTIALED) is True
         assert context.can_transition_to(Phase.EXPLOITATION) is False
 
     def test_get_valid_transitions(self):
         """Test getting valid transitions from current phase."""
         context = EngagementContext()
         valid = context.get_valid_transitions()
-        assert Phase.ENUMERATION in valid
+        assert Phase.ENUM_UNCREDENTIALED in valid
         assert Phase.REPORTING in valid
         assert Phase.EXPLOITATION not in valid
 
@@ -214,7 +215,10 @@ class TestPhaseTransitions:
         """Test a complete workflow following proper phase transitions."""
         context = EngagementContext()
 
-        # Recon -> Enum
+        # Recon -> Enum Uncredentialed
+        assert context.transition_to(Phase.ENUM_UNCREDENTIALED) is True
+
+        # Enum Uncredentialed -> Enum
         assert context.transition_to(Phase.ENUMERATION) is True
 
         # Enum -> Vuln Analysis
@@ -506,9 +510,17 @@ class TestPhaseTransitionsMatrix:
     def test_reconnaissance_valid_transitions(self):
         """Test valid transitions from reconnaissance."""
         valid = VALID_PHASE_TRANSITIONS[Phase.RECONNAISSANCE]
-        assert Phase.ENUMERATION in valid
+        assert Phase.ENUM_UNCREDENTIALED in valid
         assert Phase.REPORTING in valid
         assert len(valid) == 2
+
+    def test_enum_uncredentialed_valid_transitions(self):
+        """Test valid transitions from enum_uncredentialed."""
+        valid = VALID_PHASE_TRANSITIONS[Phase.ENUM_UNCREDENTIALED]
+        assert Phase.ENUMERATION in valid
+        assert Phase.RECONNAISSANCE in valid
+        assert Phase.REPORTING in valid
+        assert len(valid) == 3
 
     def test_enumeration_valid_transitions(self):
         """Test valid transitions from enumeration."""
@@ -551,19 +563,20 @@ class TestAdvancePhase:
     """Tests for the advance_phase method."""
 
     def test_advance_from_reconnaissance(self):
-        """Test advancing from reconnaissance to enumeration."""
+        """Test advancing from reconnaissance to enum_uncredentialed."""
         context = EngagementContext()
         assert context.current_phase == Phase.RECONNAISSANCE
 
         result = context.advance_phase()
 
         assert result is True
-        assert context.current_phase == Phase.ENUMERATION
+        assert context.current_phase == Phase.ENUM_UNCREDENTIALED
 
     def test_advance_through_all_phases(self):
         """Test advancing through all phases in order."""
         context = EngagementContext()
         expected_phases = [
+            Phase.ENUM_UNCREDENTIALED,
             Phase.ENUMERATION,
             Phase.VULNERABILITY_ANALYSIS,
             Phase.EXPLOITATION,

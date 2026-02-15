@@ -21,6 +21,8 @@ from pentest_workflow.cli import (
     echo_highlight,
     echo_normal,
     echo_verbose,
+    echo_verbose_detail,
+    echo_verbose_error,
     echo_subprocess,
     echo_tool_execution,
     COLORS,
@@ -1375,6 +1377,141 @@ class TestVerboseMode:
 
         result = output.getvalue()
         assert result == ""
+
+    def test_echo_verbose_detail_function(self):
+        """Test echo_verbose_detail shows label and value."""
+        import io
+        from contextlib import redirect_stdout
+
+        set_verbose_enabled(True)
+        output = io.StringIO()
+        with redirect_stdout(output):
+            echo_verbose_detail("Task ID", "TASK-12345", indent=2)
+
+        result = output.getvalue()
+        assert "[V]" in result
+        assert "Task ID:" in result
+        assert "TASK-12345" in result
+
+        # Reset
+        set_verbose_enabled(False)
+
+    def test_echo_verbose_detail_silent_when_disabled(self):
+        """Test echo_verbose_detail is silent when verbose is disabled."""
+        import io
+        from contextlib import redirect_stdout
+
+        set_verbose_enabled(False)
+        output = io.StringIO()
+        with redirect_stdout(output):
+            echo_verbose_detail("Label", "Value")
+
+        result = output.getvalue()
+        assert result == ""
+
+    def test_echo_verbose_error_function(self):
+        """Test echo_verbose_error shows error details."""
+        import io
+        from contextlib import redirect_stdout
+
+        set_verbose_enabled(True)
+        output = io.StringIO()
+        with redirect_stdout(output):
+            error = ValueError("Test error message")
+            echo_verbose_error(error, include_traceback=False)
+
+        result = output.getvalue()
+        assert "[V]" in result
+        assert "ValueError" in result
+        assert "Test error message" in result
+
+        # Reset
+        set_verbose_enabled(False)
+
+    def test_echo_verbose_error_with_traceback(self):
+        """Test echo_verbose_error shows traceback when requested."""
+        import io
+        from contextlib import redirect_stdout
+
+        set_verbose_enabled(True)
+        output = io.StringIO()
+        with redirect_stdout(output):
+            try:
+                raise RuntimeError("Traceback test")
+            except RuntimeError as e:
+                echo_verbose_error(e, include_traceback=True)
+
+        result = output.getvalue()
+        assert "[V]" in result
+        assert "RuntimeError" in result
+        assert "Traceback test" in result
+        assert "Traceback:" in result
+        assert "test_echo_verbose_error_with_traceback" in result
+
+        # Reset
+        set_verbose_enabled(False)
+
+    def test_echo_verbose_error_silent_when_disabled(self):
+        """Test echo_verbose_error is silent when verbose is disabled."""
+        import io
+        from contextlib import redirect_stdout
+
+        set_verbose_enabled(False)
+        output = io.StringIO()
+        with redirect_stdout(output):
+            error = ValueError("Should not appear")
+            echo_verbose_error(error, include_traceback=True)
+
+        result = output.getvalue()
+        assert result == ""
+
+    def test_echo_tool_execution_with_evidence_path(self):
+        """Test echo_tool_execution shows evidence path when provided."""
+        import io
+        from contextlib import redirect_stdout
+
+        set_verbose_enabled(True)
+        output = io.StringIO()
+        with redirect_stdout(output):
+            echo_tool_execution(
+                tool_name="nmap",
+                command="nmap -sV target",
+                exit_code=0,
+                evidence_path="/path/to/evidence.txt",
+            )
+
+        result = output.getvalue()
+        assert "[V]" in result
+        assert "Evidence:" in result
+        assert "/path/to/evidence.txt" in result
+
+        # Reset
+        set_verbose_enabled(False)
+
+    def test_echo_tool_execution_with_full_output(self):
+        """Test echo_tool_execution shows full output when requested."""
+        import io
+        from contextlib import redirect_stdout
+
+        set_verbose_enabled(True)
+        output = io.StringIO()
+        with redirect_stdout(output):
+            echo_tool_execution(
+                tool_name="nmap",
+                command="nmap -sV target",
+                exit_code=0,
+                stdout_preview="Line 1\nLine 2\nLine 3",
+                show_full_output=True,
+            )
+
+        result = output.getvalue()
+        assert "[V]" in result
+        assert "Line 1" in result
+        assert "Line 2" in result
+        assert "Line 3" in result
+
+        # Reset
+        set_verbose_enabled(False)
 
     def test_verbose_with_long_form_flag(self):
         """Test that --verbose (long form) works the same as -v."""

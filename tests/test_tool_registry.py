@@ -680,13 +680,14 @@ class TestInstallTool:
         """Test that apt install fails when not running as root."""
         from unittest.mock import patch
 
-        # Mock os.geteuid to return non-root user (uid != 0)
+        # Mock os.geteuid to return non-root user (uid != 0) and is_installed to return False
         with patch("pentest_workflow.tool_registry.os.geteuid", return_value=1000):
-            result = await registry.install_tool("nmap")
-            assert result.success is False
-            assert "Permission denied" in result.error
-            assert "root privileges" in result.error
-            assert result.return_code == -1
+            with patch.object(registry, "is_installed", return_value=False):
+                result = await registry.install_tool("nmap")
+                assert result.success is False
+                assert "Permission denied" in result.error
+                assert "root privileges" in result.error
+                assert result.return_code == -1
 
 
 class TestInstallToolAsyncExecution:
@@ -707,24 +708,25 @@ class TestInstallToolAsyncExecution:
         mock_process.communicate = AsyncMock(return_value=(b"Installation successful", b""))
         mock_process.returncode = 0
 
-        # Mock os.geteuid to return root (0)
+        # Mock os.geteuid to return root (0) and is_installed to return False
         with patch("pentest_workflow.tool_registry.os.geteuid", return_value=0):
-            with patch("asyncio.create_subprocess_exec", return_value=mock_process) as mock_exec:
-                result = await registry.install_tool("nmap")
+            with patch.object(registry, "is_installed", return_value=False):
+                with patch("asyncio.create_subprocess_exec", return_value=mock_process) as mock_exec:
+                    result = await registry.install_tool("nmap")
 
-                # Verify create_subprocess_exec was called with correct args
-                mock_exec.assert_called_once()
-                call_args = mock_exec.call_args
-                assert "apt-get" in call_args[0]
-                assert "install" in call_args[0]
-                assert "-y" in call_args[0]
-                assert "nmap" in call_args[0]
+                    # Verify create_subprocess_exec was called with correct args
+                    mock_exec.assert_called_once()
+                    call_args = mock_exec.call_args
+                    assert "apt-get" in call_args[0]
+                    assert "install" in call_args[0]
+                    assert "-y" in call_args[0]
+                    assert "nmap" in call_args[0]
 
-                # Verify result
-                assert result.success is True
-                assert result.return_code == 0
-                assert "Installation successful" in result.output
-                assert result.error == ""
+                    # Verify result
+                    assert result.success is True
+                    assert result.return_code == 0
+                    assert "Installation successful" in result.output
+                    assert result.error == ""
 
     @pytest.mark.asyncio
     async def test_install_tool_failure_mocked(self, registry):
@@ -737,12 +739,13 @@ class TestInstallToolAsyncExecution:
         mock_process.returncode = 100
 
         with patch("pentest_workflow.tool_registry.os.geteuid", return_value=0):
-            with patch("asyncio.create_subprocess_exec", return_value=mock_process):
-                result = await registry.install_tool("nmap")
+            with patch.object(registry, "is_installed", return_value=False):
+                with patch("asyncio.create_subprocess_exec", return_value=mock_process):
+                    result = await registry.install_tool("nmap")
 
-                assert result.success is False
-                assert result.return_code == 100
-                assert "Unable to locate package" in result.error
+                    assert result.success is False
+                    assert result.return_code == 100
+                    assert "Unable to locate package" in result.error
 
     @pytest.mark.asyncio
     async def test_install_tool_handles_file_not_found(self, registry):
@@ -750,15 +753,16 @@ class TestInstallToolAsyncExecution:
         from unittest.mock import patch
 
         with patch("pentest_workflow.tool_registry.os.geteuid", return_value=0):
-            with patch(
-                "asyncio.create_subprocess_exec",
-                side_effect=FileNotFoundError("apt-get not found"),
-            ):
-                result = await registry.install_tool("nmap")
+            with patch.object(registry, "is_installed", return_value=False):
+                with patch(
+                    "asyncio.create_subprocess_exec",
+                    side_effect=FileNotFoundError("apt-get not found"),
+                ):
+                    result = await registry.install_tool("nmap")
 
-                assert result.success is False
-                assert "Command not found" in result.error
-                assert result.return_code == -1
+                    assert result.success is False
+                    assert "Command not found" in result.error
+                    assert result.return_code == -1
 
     @pytest.mark.asyncio
     async def test_install_tool_handles_permission_error(self, registry):
@@ -766,15 +770,16 @@ class TestInstallToolAsyncExecution:
         from unittest.mock import patch
 
         with patch("pentest_workflow.tool_registry.os.geteuid", return_value=0):
-            with patch(
-                "asyncio.create_subprocess_exec",
-                side_effect=PermissionError("Permission denied"),
-            ):
-                result = await registry.install_tool("nmap")
+            with patch.object(registry, "is_installed", return_value=False):
+                with patch(
+                    "asyncio.create_subprocess_exec",
+                    side_effect=PermissionError("Permission denied"),
+                ):
+                    result = await registry.install_tool("nmap")
 
-                assert result.success is False
-                assert "Permission denied" in result.error
-                assert result.return_code == -1
+                    assert result.success is False
+                    assert "Permission denied" in result.error
+                    assert result.return_code == -1
 
     @pytest.mark.asyncio
     async def test_install_tool_handles_generic_exception(self, registry):
@@ -782,15 +787,16 @@ class TestInstallToolAsyncExecution:
         from unittest.mock import patch
 
         with patch("pentest_workflow.tool_registry.os.geteuid", return_value=0):
-            with patch(
-                "asyncio.create_subprocess_exec",
-                side_effect=RuntimeError("Unexpected error"),
-            ):
-                result = await registry.install_tool("nmap")
+            with patch.object(registry, "is_installed", return_value=False):
+                with patch(
+                    "asyncio.create_subprocess_exec",
+                    side_effect=RuntimeError("Unexpected error"),
+                ):
+                    result = await registry.install_tool("nmap")
 
-                assert result.success is False
-                assert "Failed to install" in result.error
-                assert result.return_code == -1
+                    assert result.success is False
+                    assert "Failed to install" in result.error
+                    assert result.return_code == -1
 
 
 class TestInstallResult:
@@ -874,19 +880,20 @@ class TestInstallToolPipExecution:
         )
         mock_process.returncode = 0
 
-        with patch("asyncio.create_subprocess_exec", return_value=mock_process) as mock_exec:
-            result = await registry.install_tool("crackmapexec")
+        with patch.object(registry, "is_installed", return_value=False):
+            with patch("asyncio.create_subprocess_exec", return_value=mock_process) as mock_exec:
+                result = await registry.install_tool("crackmapexec")
 
-            # Verify create_subprocess_exec was called with pip command
-            mock_exec.assert_called_once()
-            call_args = mock_exec.call_args[0]
-            assert "pip" in call_args
-            assert "install" in call_args
-            assert "crackmapexec" in call_args
+                # Verify create_subprocess_exec was called with pip command
+                mock_exec.assert_called_once()
+                call_args = mock_exec.call_args[0]
+                assert "pip" in call_args
+                assert "install" in call_args
+                assert "crackmapexec" in call_args
 
-            # Verify result
-            assert result.success is True
-            assert result.return_code == 0
+                # Verify result
+                assert result.success is True
+                assert result.return_code == 0
 
 
 class TestInstallToolWgetExecution:
@@ -907,18 +914,19 @@ class TestInstallToolWgetExecution:
         mock_process.communicate = AsyncMock(return_value=(b"Downloaded kerbrute", b""))
         mock_process.returncode = 0
 
-        with patch("asyncio.create_subprocess_exec", return_value=mock_process) as mock_exec:
-            result = await registry.install_tool("kerbrute")
+        with patch.object(registry, "is_installed", return_value=False):
+            with patch("asyncio.create_subprocess_exec", return_value=mock_process) as mock_exec:
+                result = await registry.install_tool("kerbrute")
 
-            # Verify create_subprocess_exec was called with wget command
-            mock_exec.assert_called_once()
-            call_args = mock_exec.call_args[0]
-            assert "wget" in call_args
-            assert "github.com" in " ".join(call_args)
+                # Verify create_subprocess_exec was called with wget command
+                mock_exec.assert_called_once()
+                call_args = mock_exec.call_args[0]
+                assert "wget" in call_args
+                assert "github.com" in " ".join(call_args)
 
-            # Verify result
-            assert result.success is True
-            assert result.return_code == 0
+                # Verify result
+                assert result.success is True
+                assert result.return_code == 0
 
 
 class TestInstallToolCacheInvalidation:
@@ -943,12 +951,13 @@ class TestInstallToolCacheInvalidation:
         mock_process.returncode = 0
 
         with patch("pentest_workflow.tool_registry.os.geteuid", return_value=0):
-            with patch("asyncio.create_subprocess_exec", return_value=mock_process):
-                result = await registry.install_tool("nmap")
+            with patch.object(registry, "is_installed", return_value=False):
+                with patch("asyncio.create_subprocess_exec", return_value=mock_process):
+                    result = await registry.install_tool("nmap")
 
-                assert result.success is True
-                # Cache entry should be cleared after successful install
-                assert "nmap" not in registry._installation_cache
+                    assert result.success is True
+                    # Cache entry should be cleared after successful install
+                    assert "nmap" not in registry._installation_cache
 
     @pytest.mark.asyncio
     async def test_failed_install_preserves_cache(self, registry):
@@ -964,9 +973,10 @@ class TestInstallToolCacheInvalidation:
         mock_process.returncode = 1
 
         with patch("pentest_workflow.tool_registry.os.geteuid", return_value=0):
-            with patch("asyncio.create_subprocess_exec", return_value=mock_process):
-                result = await registry.install_tool("nmap")
+            with patch.object(registry, "is_installed", return_value=False):
+                with patch("asyncio.create_subprocess_exec", return_value=mock_process):
+                    result = await registry.install_tool("nmap")
 
-                assert result.success is False
-                # Cache entry should still exist after failed install
-                assert "nmap" in registry._installation_cache
+                    assert result.success is False
+                    # Cache entry should still exist after failed install
+                    assert "nmap" in registry._installation_cache

@@ -32,6 +32,10 @@ from pentest_workflow.cli import (
     set_verbose_enabled,
     is_quiet_enabled,
     set_quiet_enabled,
+    validate_cidr,
+    validate_scope,
+    ValidationError,
+    VALID_CIDR_EXAMPLES,
 )
 from pentest_workflow.config import reset_config
 
@@ -2090,3 +2094,213 @@ class TestQuietMode:
         assert "[+]" in result
         assert "[*]" in result
         assert "Highlight message" in result
+
+
+class TestCIDRValidation:
+    """Test cases for CIDR validation functionality."""
+
+    def setup_method(self):
+        """Set up test fixtures."""
+        self.runner = CliRunner()
+
+    def test_validate_cidr_valid_class_c(self):
+        """Test validate_cidr with valid Class C private network."""
+        assert validate_cidr("192.168.1.0/24") is True
+
+    def test_validate_cidr_valid_class_a(self):
+        """Test validate_cidr with valid Class A private network."""
+        assert validate_cidr("10.0.0.0/8") is True
+
+    def test_validate_cidr_valid_class_b(self):
+        """Test validate_cidr with valid Class B private network."""
+        assert validate_cidr("172.16.0.0/12") is True
+
+    def test_validate_cidr_valid_public(self):
+        """Test validate_cidr with valid public network."""
+        assert validate_cidr("203.0.113.0/24") is True
+
+    def test_validate_cidr_valid_single_ip(self):
+        """Test validate_cidr with valid single IP (/32)."""
+        assert validate_cidr("192.168.1.1/32") is True
+
+    def test_validate_cidr_valid_ipv6(self):
+        """Test validate_cidr with valid IPv6 network."""
+        assert validate_cidr("2001:db8::/32") is True
+
+    def test_validate_cidr_single_ip_without_prefix(self):
+        """Test validate_cidr accepts IP without prefix (treated as /32)."""
+        # Python's ipaddress treats single IPs as valid networks
+        assert validate_cidr("192.168.1.0") is True
+
+    def test_validate_cidr_invalid_hostname(self):
+        """Test validate_cidr with hostname instead of IP."""
+        assert validate_cidr("example.com") is False
+
+    def test_validate_cidr_invalid_random_string(self):
+        """Test validate_cidr with random string."""
+        assert validate_cidr("invalid-scope") is False
+
+    def test_validate_cidr_invalid_prefix_too_large(self):
+        """Test validate_cidr with prefix length too large."""
+        assert validate_cidr("192.168.1.0/33") is False
+
+    def test_validate_cidr_invalid_octets(self):
+        """Test validate_cidr with invalid octet values."""
+        assert validate_cidr("192.168.1.256/24") is False
+
+    def test_validate_cidr_empty_string(self):
+        """Test validate_cidr with empty string."""
+        assert validate_cidr("") is False
+
+    def test_validate_scope_valid_single(self):
+        """Test validate_scope with valid single CIDR."""
+        result = validate_scope("192.168.1.0/24")
+        assert result == "192.168.1.0/24"
+
+    def test_validate_scope_valid_multiple(self):
+        """Test validate_scope with valid comma-separated CIDRs."""
+        result = validate_scope("192.168.1.0/24, 10.0.0.0/8")
+        assert result == "192.168.1.0/24, 10.0.0.0/8"
+
+    def test_validate_scope_empty_raises_error(self):
+        """Test validate_scope raises ValidationError for empty scope."""
+        import pytest
+        with pytest.raises(ValidationError) as exc_info:
+            validate_scope("")
+        assert "required" in str(exc_info.value).lower()
+
+    def test_validate_scope_none_raises_error(self):
+        """Test validate_scope raises ValidationError for None scope."""
+        import pytest
+        with pytest.raises(ValidationError) as exc_info:
+            validate_scope(None)
+        assert "required" in str(exc_info.value).lower()
+
+    def test_validate_scope_invalid_cidr_raises_error(self):
+        """Test validate_scope raises ValidationError for invalid CIDR."""
+        import pytest
+        with pytest.raises(ValidationError) as exc_info:
+            validate_scope("invalid-scope")
+        assert "invalid" in str(exc_info.value).lower()
+        assert "invalid-scope" in str(exc_info.value)
+
+    def test_validate_scope_shows_examples(self):
+        """Test that ValidationError includes valid format examples."""
+        import pytest
+        with pytest.raises(ValidationError) as exc_info:
+            validate_scope("not-a-cidr")
+        error_message = str(exc_info.value)
+        # Should contain example formats
+        assert "192.168.1.0/24" in error_message or "10.0.0.0/8" in error_message
+
+    def test_validation_error_has_examples(self):
+        """Test ValidationError stores examples."""
+        error = ValidationError("Test error", examples=["example1", "example2"])
+        assert error.examples == ["example1", "example2"]
+        assert "example1" in str(error)
+        assert "example2" in str(error)
+
+    def test_validation_error_without_examples(self):
+        """Test ValidationError works without examples."""
+        error = ValidationError("Test error")
+        assert error.examples == []
+        assert "Test error" in str(error)
+
+    def test_valid_cidr_examples_constant_exists(self):
+        """Test that VALID_CIDR_EXAMPLES constant exists and has content."""
+        assert isinstance(VALID_CIDR_EXAMPLES, list)
+        assert len(VALID_CIDR_EXAMPLES) >= 3
+        # Should contain common examples
+        examples_str = " ".join(VALID_CIDR_EXAMPLES)
+        assert "192.168" in examples_str
+        assert "10.0" in examples_str
+
+    def test_init_command_invalid_cidr_exits_with_error(self):
+        """Test init command exits with non-zero code for invalid CIDR."""
+        result = self.runner.invoke(cli, ["init", "--name", "Test", "--scope", "invalid-scope"])
+        assert result.exit_code != 0
+
+    def test_init_command_invalid_cidr_shows_helpful_error(self):
+        """Test init command shows helpful error message for invalid CIDR."""
+        result = self.runner.invoke(cli, ["init", "--name", "Test", "--scope", "not-a-cidr"])
+        # Should mention invalid CIDR
+        assert "invalid" in result.output.lower()
+        # Should show the invalid value
+        assert "not-a-cidr" in result.output
+
+    def test_init_command_invalid_cidr_shows_valid_formats(self):
+        """Test init command shows valid CIDR format examples in error."""
+        result = self.runner.invoke(cli, ["init", "--name", "Test", "--scope", "bad"])
+        # Should show at least one valid format example
+        assert "192.168.1.0/24" in result.output or "10.0.0.0/8" in result.output
+
+    def test_init_command_no_engagement_created_on_invalid_cidr(self):
+        """Test that no engagement is created when CIDR is invalid."""
+        with self.runner.isolated_filesystem():
+            result = self.runner.invoke(cli, ["init", "--name", "Test", "--scope", "invalid"])
+            assert result.exit_code != 0
+            # Check that no engagement directory was created
+            import os
+            assert not os.path.exists(".pentest_workflow")
+
+    def test_init_command_valid_cidr_succeeds(self):
+        """Test init command succeeds with valid CIDR."""
+        with self.runner.isolated_filesystem():
+            result = self.runner.invoke(cli, [
+                "init", "--name", "Test", "--scope", "192.168.1.0/24",
+                "--no-check-tools"
+            ])
+            assert result.exit_code == 0
+
+    def test_init_command_multiple_valid_cidrs(self):
+        """Test init command succeeds with multiple valid CIDRs."""
+        with self.runner.isolated_filesystem():
+            result = self.runner.invoke(cli, [
+                "init", "--name", "Test",
+                "--scope", "192.168.1.0/24, 10.0.0.0/8",
+                "--no-check-tools"
+            ])
+            assert result.exit_code == 0
+
+    def test_init_command_mixed_valid_invalid_cidr(self):
+        """Test init command fails when one CIDR is invalid in a list."""
+        result = self.runner.invoke(cli, [
+            "init", "--name", "Test",
+            "--scope", "192.168.1.0/24, invalid-cidr"
+        ])
+        assert result.exit_code != 0
+        assert "invalid" in result.output.lower()
+
+    def test_init_command_various_valid_cidrs(self):
+        """Test init command with various valid CIDR formats."""
+        valid_cidrs = [
+            "192.168.1.0/24",
+            "10.0.0.0/8",
+            "172.16.0.0/12",
+            "192.168.0.0/16",
+            "10.10.10.0/24",
+        ]
+        for cidr in valid_cidrs:
+            with self.runner.isolated_filesystem():
+                result = self.runner.invoke(cli, [
+                    "init", "--name", "Test", "--scope", cidr,
+                    "--no-check-tools"
+                ])
+                assert result.exit_code == 0, f"Failed for valid CIDR: {cidr}"
+
+    def test_init_command_various_invalid_cidrs(self):
+        """Test init command fails with various invalid CIDR formats."""
+        invalid_cidrs = [
+            "192.168.1.0/",      # Missing prefix length
+            "/24",               # Missing IP
+            "192.168.1.0/33",    # Prefix too large
+            "192.168.1.256/24",  # Invalid octet
+            "hostname.com",      # Hostname
+            "random-text",       # Random text
+            "192.168.1.0/24abc", # Extra characters
+        ]
+        for cidr in invalid_cidrs:
+            result = self.runner.invoke(cli, [
+                "init", "--name", "Test", "--scope", cidr
+            ])
+            assert result.exit_code != 0, f"Should fail for invalid CIDR: {cidr}"

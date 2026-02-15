@@ -1,0 +1,39 @@
+Task 078: Invalid CIDR Error Handling Test
+==========================================
+
+Test 1: Init command with invalid CIDR 'invalid-scope'
+-------------------------------------------------------
+
+$ python -m pentest_workflow.cli init --name "Test" --scope "invalid-scope"
+
+Error: Invalid value for '--scope' / '-s': Invalid CIDR notation: 'invalid-scope'
+
+Valid CIDR format examples:
+  - 192.168.1.0/24 (Class C private network)
+  - 10.0.0.0/8 (Class A private network)
+  - 172.16.0.0/12 (Class B private network)
+  - 192.168.0.0/16 (Large private network)
+  - 203.0.113.0/24 (Public network example)
+  - 10.10.10.0/24, 192.168.1.0/24 (Multiple networks)
+
+Exit code: 2 (non-zero as expected)
+
+Test 2: Valid CIDR should succeed
+----------------------------------
+
+$ python -m pentest_workflow.cli init --name "Test" --scope "192.168.1.0/24" --no-check-tools
+
+Result: Success (exit code 0)
+
+Test 3: No engagement directory created on error
+------------------------------------------------
+
+Verified: No .pentest_workflow directory is created when CIDR validation fails.
+
+Acceptance Criteria Status:
+---------------------------
+[X] Invalid CIDR raises ValidationError
+[X] Error message shows valid format
+[X] Examples of valid formats are shown
+[X] Command exits with error code (2)
+[X] No engagement is created

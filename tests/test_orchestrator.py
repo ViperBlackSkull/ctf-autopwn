@@ -29,6 +29,7 @@ from pentest_workflow.orchestrator import (
 )
 from pentest_workflow.engagement_context import Phase, EngagementContext
 from pentest_workflow.models import TaskStatus
+from pentest_workflow.tool_runner import NetworkError
 
 
 class TestOrchestratorTask:
@@ -719,3 +720,132 @@ class TestOrchestratorImports:
             PhaseTransitionError,
             TaskExecutionError,
         ])
+
+
+class TestOrchestratorNetworkError:
+    """Tests for NetworkError handling in orchestrator."""
+
+    @pytest.fixture
+    def orchestrator(self):
+        """Create an orchestrator instance."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            yield Orchestrator(tmpdir)
+
+    @pytest.mark.asyncio
+    async def test_network_error_marks_task_failed(self, orchestrator):
+        """Test that NetworkError marks task as failed."""
+        # Create a task that will raise NetworkError
+        async def failing_handler():
+            raise NetworkError("192.168.1.1", tool_name="nmap", original_error="network is unreachable")
+
+        task = OrchestratorTask(name="Network Test", handler=failing_handler)
+        orchestrator.add_task(task)
+
+        with pytest.raises(TaskExecutionError):
+            await orchestrator.execute_task(task)
+
+        assert task.status == TaskStatus.FAILED
+        assert task.id in orchestrator.failed_tasks
+
+    @pytest.mark.asyncio
+    async def test_network_error_updates_context(self, orchestrator):
+        """Test that NetworkError updates context with error status."""
+        async def failing_handler():
+            raise NetworkError("10.0.0.1", tool_name="nmap", original_error="no route to host")
+
+        task = OrchestratorTask(name="Network Test", handler=failing_handler)
+        orchestrator.add_task(task)
+
+        with pytest.raises(TaskExecutionError):
+            await orchestrator.execute_task(task)
+
+        # Check context was updated
+        assert "Network error" in orchestrator.context.progress
+        assert len(orchestrator.context.errors) == 1
+        assert orchestrator.context.errors[0]["error_type"] == "network"
+        assert orchestrator.context.errors[0]["network_address"] == "10.0.0.1"
+
+    @pytest.mark.asyncio
+    async def test_network_error_continues_next_task(self, orchestrator):
+        """Test that NetworkError allows execution to continue with next task."""
+        execution_order = []
+
+        async def failing_handler():
+            execution_order.append("first")
+            raise NetworkError("192.168.1.1", tool_name="nmap", original_error="network unreachable")
+
+        async def success_handler():
+            execution_order.append("second")
+            return "success"
+
+        # Add tasks with same priority - first will fail with NetworkError
+        task1 = OrchestratorTask(name="Failing Task", handler=failing_handler)
+        task2 = OrchestratorTask(name="Success Task", handler=success_handler)
+        orchestrator.add_task(task1)
+        orchestrator.add_task(task2)
+
+        # Run the orchestrator
+        results = await orchestrator.run()
+
+        # First task should fail, but second should still run
+        assert "first" in execution_order
+        assert "second" in execution_order
+        assert results["failed"] == 1
+        assert results["completed"] == 1
+
+    @pytest.mark.asyncio
+    async def test_network_error_callback(self, orchestrator):
+        """Test that on_task_error callback is called for NetworkError."""
+        error_tasks = []
+
+        def on_error(task, error):
+            error_tasks.append((task, error))
+
+        orchestrator.on_task_error = on_error
+
+        async def failing_handler():
+            raise NetworkError("192.168.1.1", tool_name="nmap", original_error="host unreachable")
+
+        task = OrchestratorTask(name="Network Test", handler=failing_handler)
+        orchestrator.add_task(task)
+
+        with pytest.raises(TaskExecutionError):
+            await orchestrator.execute_task(task)
+
+        assert len(error_tasks) == 1
+        assert isinstance(error_tasks[0][1], NetworkError)
+
+    @pytest.mark.asyncio
+    async def test_network_error_logs_error(self, orchestrator):
+        """Test that NetworkError is logged and error is captured in task."""
+        async def failing_handler():
+            raise NetworkError("192.168.1.50", tool_name="nmap", original_error="network unreachable")
+
+        task = OrchestratorTask(name="Network Test", handler=failing_handler)
+        orchestrator.add_task(task)
+
+        with pytest.raises(TaskExecutionError):
+            await orchestrator.execute_task(task)
+
+        # Verify error is captured in task error message (this confirms the error path was taken)
+        assert "Network unreachable" in task.error
+        assert "192.168.1.50" in task.error
+
+        # Verify error is recorded in context errors list
+        assert len(orchestrator.context.errors) == 1
+        assert orchestrator.context.errors[0]["error_type"] == "network"
+
+    @pytest.mark.asyncio
+    async def test_network_error_error_message_includes_address(self, orchestrator):
+        """Test that NetworkError includes network address in task error."""
+        async def failing_handler():
+            raise NetworkError("192.168.100.1", tool_name="nmap", original_error="network unreachable")
+
+        task = OrchestratorTask(name="Network Test", handler=failing_handler)
+        orchestrator.add_task(task)
+
+        with pytest.raises(TaskExecutionError):
+            await orchestrator.execute_task(task)
+
+        assert "192.168.100.1" in task.error
+        assert "Network unreachable" in task.error

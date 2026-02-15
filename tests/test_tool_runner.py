@@ -13,6 +13,10 @@ from pentest_workflow.tool_runner import (
     TOOL_TIMEOUTS,
     ToolTimeoutError,
     ToolNotFoundError,
+    NetworkError,
+    NETWORK_UNREACHABLE_PATTERNS,
+    _extract_network_address,
+    _check_network_unreachable,
 )
 from pentest_workflow.models import ToolResult
 
@@ -598,3 +602,209 @@ class TestRunToolGenericErrorHandling:
         # Should return error result, not crash
         assert result.success is False
         assert result.exit_code != 0
+
+
+class TestNetworkError:
+    """Tests for NetworkError exception class."""
+
+    def test_NetworkError_basic(self):
+        """Test basic NetworkError creation."""
+        error = NetworkError("192.168.1.1")
+        assert error.network_address == "192.168.1.1"
+        assert error.tool_name is None
+        assert error.command is None
+        assert error.original_error is None
+
+    def test_NetworkError_with_all_params(self):
+        """Test NetworkError with all parameters."""
+        error = NetworkError(
+            network_address="10.0.0.1",
+            tool_name="nmap",
+            command="nmap -sV 10.0.0.1",
+            original_error="network is unreachable",
+        )
+        assert error.network_address == "10.0.0.1"
+        assert error.tool_name == "nmap"
+        assert error.command == "nmap -sV 10.0.0.1"
+        assert error.original_error == "network is unreachable"
+
+    def test_NetworkError_message_contains_address(self):
+        """Test that error message contains network address."""
+        error = NetworkError("192.168.1.100")
+        message = str(error)
+        assert "192.168.1.100" in message
+        assert "Network unreachable" in message
+
+    def test_NetworkError_message_contains_tool_name(self):
+        """Test that error message contains tool name when provided."""
+        error = NetworkError("192.168.1.1", tool_name="nmap")
+        message = str(error)
+        assert "nmap" in message
+
+    def test_NetworkError_message_contains_original_error(self):
+        """Test that error message contains original error when provided."""
+        error = NetworkError("192.168.1.1", original_error="no route to host")
+        message = str(error)
+        assert "no route to host" in message
+
+    def test_NetworkError_inheritance(self):
+        """Test that NetworkError inherits from Exception."""
+        error = NetworkError("192.168.1.1")
+        assert isinstance(error, Exception)
+
+
+class TestExtractNetworkAddress:
+    """Tests for _extract_network_address helper function."""
+
+    def test_extract_ipv4_address(self):
+        """Test extracting IPv4 address from args."""
+        args = ["-sV", "192.168.1.1"]
+        result = _extract_network_address(args)
+        assert result == "192.168.1.1"
+
+    def test_extract_cidr_address(self):
+        """Test extracting CIDR address from args."""
+        args = ["-sV", "192.168.1.0/24"]
+        result = _extract_network_address(args)
+        assert result == "192.168.1.0/24"
+
+    def test_extract_hostname(self):
+        """Test extracting hostname from args."""
+        args = ["-sV", "example.com"]
+        result = _extract_network_address(args)
+        assert result == "example.com"
+
+    def test_extract_url(self):
+        """Test extracting URL from args."""
+        args = ["https://example.com/path"]
+        result = _extract_network_address(args)
+        # URL is returned as the full URL
+        assert result is not None
+        assert "example.com" in result
+
+    def test_extract_no_address(self):
+        """Test with no address in args."""
+        args = ["--help"]
+        result = _extract_network_address(args)
+        assert result is None
+
+    def test_extract_empty_args(self):
+        """Test with empty args list."""
+        args = []
+        result = _extract_network_address(args)
+        assert result is None
+
+    def test_extract_none_args(self):
+        """Test with None args."""
+        result = _extract_network_address(None)
+        assert result is None
+
+
+class TestCheckNetworkUnreachable:
+    """Tests for _check_network_unreachable helper function."""
+
+    def test_check_network_unreachable_pattern(self):
+        """Test detecting 'network is unreachable' pattern."""
+        result = _check_network_unreachable("", "network is unreachable", 1)
+        assert result == "network is unreachable"
+
+    def test_check_no_route_to_host_pattern(self):
+        """Test detecting 'no route to host' pattern."""
+        result = _check_network_unreachable("no route to host", "", 1)
+        assert result == "no route to host"
+
+    def test_check_host_unreachable_pattern(self):
+        """Test detecting 'host unreachable' pattern."""
+        result = _check_network_unreachable("", "Destination Host Unreachable", 1)
+        assert result is not None
+
+    def test_check_packet_loss_pattern(self):
+        """Test detecting '100% packet loss' pattern."""
+        result = _check_network_unreachable("100% packet loss", "", 1)
+        assert result == "100% packet loss"
+
+    def test_check_dns_resolution_failure(self):
+        """Test detecting DNS resolution failure patterns."""
+        result = _check_network_unreachable("", "name or service not known", 1)
+        assert result == "name or service not known"
+
+    def test_check_no_error(self):
+        """Test with no network error in output."""
+        result = _check_network_unreachable("scan completed successfully", "", 0)
+        assert result is None
+
+    def test_check_case_insensitive(self):
+        """Test that pattern matching is case insensitive."""
+        result = _check_network_unreachable("", "NETWORK IS UNREACHABLE", 1)
+        assert result is not None
+
+
+class TestRunToolNetworkError:
+    """Tests for network error handling in run_tool."""
+
+    @pytest.mark.asyncio
+    async def test_run_tool_raises_NetworkError_on_unreachable_network(self):
+        """Test that network unreachable raises NetworkError."""
+        # Use Python to simulate a network unreachable error
+        with pytest.raises(NetworkError) as exc_info:
+            await run_tool(
+                "python",
+                ["-c", "import sys; sys.stderr.write('network is unreachable\\n'); sys.exit(1)"],
+            )
+
+        error = exc_info.value
+        assert "network is unreachable" in str(error)
+
+    @pytest.mark.asyncio
+    async def test_run_tool_NetworkError_contains_address(self):
+        """Test that NetworkError contains extracted network address."""
+        with pytest.raises(NetworkError) as exc_info:
+            await run_tool(
+                "python",
+                ["-c", "import sys; sys.stderr.write('no route to host\\n'); sys.exit(1)", "192.168.1.1"],
+            )
+
+        error = exc_info.value
+        # Address extraction from python -c command may not find it, but we verify the error
+        assert error.network_address is not None
+
+    @pytest.mark.asyncio
+    async def test_run_tool_NetworkError_can_be_caught(self):
+        """Test that NetworkError can be caught as Exception."""
+        with pytest.raises(Exception):
+            await run_tool(
+                "python",
+                ["-c", "import sys; sys.stderr.write('destination host unreachable\\n'); sys.exit(1)"],
+            )
+
+    @pytest.mark.asyncio
+    async def test_run_tool_no_network_error_on_success(self):
+        """Test that successful commands don't raise NetworkError."""
+        result = await run_tool("echo", ["hello"])
+        assert result.exit_code == 0
+        assert result.success is True
+
+    @pytest.mark.asyncio
+    async def test_run_tool_network_patterns_constant(self):
+        """Test that NETWORK_UNREACHABLE_PATTERNS contains expected patterns."""
+        assert "network is unreachable" in NETWORK_UNREACHABLE_PATTERNS
+        assert "no route to host" in NETWORK_UNREACHABLE_PATTERNS
+        assert "destination host unreachable" in NETWORK_UNREACHABLE_PATTERNS
+        assert "host unreachable" in NETWORK_UNREACHABLE_PATTERNS
+        assert "100% packet loss" in NETWORK_UNREACHABLE_PATTERNS
+        assert "name or service not known" in NETWORK_UNREACHABLE_PATTERNS
+
+
+class TestNetworkErrorImport:
+    """Tests for importing NetworkError from the module."""
+
+    def test_import_NetworkError(self):
+        """Test that NetworkError can be imported."""
+        from pentest_workflow.tool_runner import NetworkError
+        assert issubclass(NetworkError, Exception)
+
+    def test_import_NETWORK_UNREACHABLE_PATTERNS(self):
+        """Test that NETWORK_UNREACHABLE_PATTERNS can be imported."""
+        from pentest_workflow.tool_runner import NETWORK_UNREACHABLE_PATTERNS
+        assert isinstance(NETWORK_UNREACHABLE_PATTERNS, list)
+        assert len(NETWORK_UNREACHABLE_PATTERNS) > 0

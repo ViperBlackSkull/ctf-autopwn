@@ -698,7 +698,7 @@ class TestGetState:
 
         state = context.get_state()
 
-        assert state["phase"] == "enumeration"
+        assert state["phase"] == "enum_uncredentialed"
         assert state["current_task"] == "TASK-001"
         assert state["progress"] == "1/5"
         assert state["findings_count"] == 1
@@ -770,7 +770,7 @@ class TestThreadSafety:
         # Only one should succeed
         threads = []
         for _ in range(5):
-            t = threading.Thread(target=try_transition, args=(Phase.ENUMERATION,))
+            t = threading.Thread(target=try_transition, args=(Phase.ENUM_UNCREDENTIALED,))
             threads.append(t)
             t.start()
 
@@ -779,8 +779,8 @@ class TestThreadSafety:
 
         # Only one should succeed since all tried to go to same phase
         successful_transitions = sum(1 for r in results if r)
-        # After transition, we should be at ENUMERATION
-        assert context.current_phase == Phase.ENUMERATION
+        # After transition, we should be at ENUM_UNCREDENTIALED
+        assert context.current_phase == Phase.ENUM_UNCREDENTIALED
         assert successful_transitions == 1
 
     def test_concurrent_update_progress(self):
@@ -863,3 +863,93 @@ class TestThreadSafety:
             t.join()
 
         assert len(errors) == 0
+
+
+class TestAddError:
+    """Tests for the add_error method."""
+
+    def test_add_error_basic(self):
+        """Test basic error addition."""
+        context = EngagementContext()
+
+        context.add_error(
+            error_type="network",
+            message="Network unreachable",
+            network_address="192.168.1.1",
+        )
+
+        assert len(context.errors) == 1
+        assert context.errors[0]["error_type"] == "network"
+        assert context.errors[0]["message"] == "Network unreachable"
+        assert context.errors[0]["network_address"] == "192.168.1.1"
+
+    def test_add_error_with_task_id(self):
+        """Test adding error with task ID."""
+        context = EngagementContext()
+
+        context.add_error(
+            error_type="timeout",
+            message="Task timed out",
+            task_id="TASK-001",
+        )
+
+        assert context.errors[0]["task_id"] == "TASK-001"
+
+    def test_add_error_with_details(self):
+        """Test adding error with details."""
+        context = EngagementContext()
+
+        context.add_error(
+            error_type="network",
+            message="Connection failed",
+            network_address="10.0.0.1",
+            details={"tool_name": "nmap", "retry_count": 3},
+        )
+
+        assert context.errors[0]["details"]["tool_name"] == "nmap"
+        assert context.errors[0]["details"]["retry_count"] == 3
+
+    def test_add_error_timestamp(self):
+        """Test that add_error sets timestamp."""
+        context = EngagementContext()
+
+        context.add_error(error_type="test", message="test error")
+
+        assert "timestamp" in context.errors[0]
+
+    def test_add_error_updates_timestamp(self):
+        """Test that add_error updates the context timestamp."""
+        context = EngagementContext()
+        original_updated_at = context.updated_at
+
+        time.sleep(0.01)
+        context.add_error(error_type="test", message="test error")
+
+        assert context.updated_at > original_updated_at
+
+    def test_add_multiple_errors(self):
+        """Test adding multiple errors."""
+        context = EngagementContext()
+
+        context.add_error(error_type="network", message="Error 1")
+        context.add_error(error_type="timeout", message="Error 2")
+        context.add_error(error_type="tool_not_found", message="Error 3")
+
+        assert len(context.errors) == 3
+
+    def test_get_state_includes_errors_count(self):
+        """Test that get_state includes errors_count."""
+        context = EngagementContext()
+
+        context.add_error(error_type="network", message="test")
+        state = context.get_state()
+
+        assert "errors_count" in state
+        assert state["errors_count"] == 1
+
+    def test_errors_default_empty_list(self):
+        """Test that errors defaults to empty list."""
+        context = EngagementContext()
+
+        assert context.errors == []
+

@@ -1,0 +1,63 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.0.2, pluggy-1.6.0 -- /home/viper/Code/your-claude-engineer/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/viper/Code/your-claude-engineer/generations/pentest-workflow
+configfile: pyproject.toml
+plugins: cov-7.0.0, anyio-4.12.1, asyncio-1.3.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 52 items
+
+tests/test_progress.py::TestTaskProgress::test_task_progress_creation PASSED [  1%]
+tests/test_progress.py::TestTaskProgress::test_task_progress_duration_not_started PASSED [  3%]
+tests/test_progress.py::TestTaskProgress::test_task_progress_duration_running PASSED [  5%]
+tests/test_progress.py::TestTaskProgress::test_task_progress_duration_completed PASSED [  7%]
+tests/test_progress.py::TestPhaseProgress::test_phase_progress_creation PASSED [  9%]
+tests/test_progress.py::TestPhaseProgress::test_phase_progress_percent_empty PASSED [ 11%]
+tests/test_progress.py::TestPhaseProgress::test_phase_progress_percent_partial PASSED [ 13%]
+tests/test_progress.py::TestPhaseProgress::test_phase_progress_percent_with_failures PASSED [ 15%]
+tests/test_progress.py::TestPhaseProgress::test_phase_progress_bar PASSED [ 17%]
+tests/test_progress.py::TestProgressDisplay::test_initialization PASSED  [ 19%]
+tests/test_progress.py::TestProgressDisplay::test_initialization_no_color PASSED [ 21%]
+tests/test_progress.py::TestProgressDisplay::test_initialization_non_interactive PASSED [ 23%]
+tests/test_progress.py::TestProgressDisplay::test_progress_percent_empty PASSED [ 25%]
+tests/test_progress.py::TestProgressDisplay::test_progress_percent_with_tasks PASSED [ 26%]
+tests/test_progress.py::TestProgressDisplay::test_elapsed_seconds_not_started PASSED [ 28%]
+tests/test_progress.py::TestProgressDisplay::test_elapsed_seconds_after_start PASSED [ 30%]
+tests/test_progress.py::TestProgressDisplay::test_start_method PASSED    [ 32%]
+tests/test_progress.py::TestProgressDisplay::test_update_current_task PASSED [ 34%]
+tests/test_progress.py::TestProgressDisplay::test_complete_task_success PASSED [ 36%]
+tests/test_progress.py::TestProgressDisplay::test_complete_task_failure PASSED [ 38%]
+tests/test_progress.py::TestProgressDisplay::test_update_phase PASSED    [ 40%]
+tests/test_progress.py::TestProgressDisplay::test_set_phase PASSED       [ 42%]
+tests/test_progress.py::TestProgressDisplay::test_complete_phase PASSED  [ 44%]
+tests/test_progress.py::TestProgressDisplay::test_complete_success PASSED [ 46%]
+tests/test_progress.py::TestProgressDisplay::test_complete_failure PASSED [ 48%]
+tests/test_progress.py::TestProgressDisplay::test_error PASSED           [ 50%]
+tests/test_progress.py::TestProgressDisplay::test_pause PASSED           [ 51%]
+tests/test_progress.py::TestProgressDisplay::test_resume PASSED          [ 53%]
+tests/test_progress.py::TestProgressDisplay::test_format_duration_seconds PASSED [ 55%]
+tests/test_progress.py::TestProgressDisplay::test_format_duration_minutes PASSED [ 57%]
+tests/test_progress.py::TestProgressDisplay::test_format_duration_hours PASSED [ 59%]
+tests/test_progress.py::TestProgressDisplay::test_render_progress_bar PASSED [ 61%]
+tests/test_progress.py::TestProgressDisplay::test_to_dict PASSED         [ 63%]
+tests/test_progress.py::TestProgressDisplay::test_get_output_buffer PASSED [ 65%]
+tests/test_progress.py::TestProgressDisplaySingleton::test_get_progress_display PASSED [ 67%]
+tests/test_progress.py::TestProgressDisplaySingleton::test_reset_progress_display PASSED [ 69%]
+tests/test_progress.py::TestProgressDisplaySingleton::test_get_progress_display_with_options PASSED [ 71%]
+tests/test_progress.py::TestProgressDisplayStateTransitions::test_idle_to_running PASSED [ 73%]
+tests/test_progress.py::TestProgressDisplayStateTransitions::test_running_to_completed PASSED [ 75%]
+tests/test_progress.py::TestProgressDisplayStateTransitions::test_running_to_error PASSED [ 76%]
+tests/test_progress.py::TestProgressDisplayStateTransitions::test_running_to_paused PASSED [ 78%]
+tests/test_progress.py::TestProgressDisplayStateTransitions::test_paused_to_running PASSED [ 80%]
+tests/test_progress.py::TestProgressDisplayThreadSafety::test_concurrent_task_updates PASSED [ 82%]
+tests/test_progress.py::TestProgressDisplayPhases::test_multiple_phases PASSED [ 84%]
+tests/test_progress.py::TestProgressDisplayPhases::test_phase_progress_independent PASSED [ 86%]
+tests/test_progress.py::TestProgressStateEnum::test_state_values PASSED  [ 88%]
+tests/test_progress.py::TestProgressDisplayColorOutput::test_color_enabled PASSED [ 90%]
+tests/test_progress.py::TestProgressDisplayColorOutput::test_color_disabled PASSED [ 92%]
+tests/test_progress.py::TestProgressDisplayColorOutput::test_get_state_display_running PASSED [ 94%]
+tests/test_progress.py::TestProgressDisplayColorOutput::test_get_state_display_no_color PASSED [ 96%]
+tests/test_progress.py::TestProgressDisplayImports::test_import_from_package PASSED [ 98%]
+tests/test_progress.py::TestProgressDisplayImports::test_import_all_classes PASSED [100%]
+
+============================== 52 passed in 0.15s ==============================

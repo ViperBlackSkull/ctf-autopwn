@@ -2585,3 +2585,381 @@ class TestListCommand:
         for status in valid_statuses:
             result = self.runner.invoke(cli, ["list", "--status", status, "--help"])
             assert result.exit_code == 0, f"Status {status} should be valid"
+
+
+class TestDeleteCommand:
+    """Test cases for the delete command."""
+
+    def setup_method(self):
+        """Set up test fixtures."""
+        self.runner = CliRunner()
+
+    def test_delete_command_exists(self):
+        """Test that delete command exists and shows help."""
+        result = self.runner.invoke(cli, ["delete", "--help"])
+        assert result.exit_code == 0
+        assert "delete" in result.output.lower() or "Delete" in result.output
+
+    def test_delete_command_requires_path(self):
+        """Test that delete command requires an engagement path argument."""
+        result = self.runner.invoke(cli, ["delete"])
+        assert result.exit_code != 0
+        assert "Missing argument" in result.output
+
+    def test_delete_nonexistent_engagement(self):
+        """Test delete command fails for non-existent engagement."""
+        with self.runner.isolated_filesystem():
+            result = self.runner.invoke(cli, ["delete", "/nonexistent/path"])
+            assert result.exit_code != 0
+            assert "not found" in result.output.lower()
+
+    def test_delete_non_engagement_directory(self):
+        """Test delete command fails for directory that is not an engagement."""
+        with self.runner.isolated_filesystem():
+            import os
+            os.makedirs("not_an_engagement")
+            result = self.runner.invoke(cli, ["delete", "not_an_engagement"])
+            assert result.exit_code != 0
+            assert "not appear to be" in result.output.lower() or "not found" in result.output.lower()
+
+    def test_delete_requires_confirmation(self):
+        """Test that delete command prompts for confirmation."""
+        import tempfile
+        import os
+        with tempfile.TemporaryDirectory() as tmpdir:
+            old_home = os.environ.get("HOME")
+            os.environ["HOME"] = tmpdir
+            try:
+                eng_dir = os.path.join(tmpdir, "test_eng")
+                os.makedirs(eng_dir)
+                os.chdir(eng_dir)
+                self.runner.invoke(cli, [
+                    "init", "--name", "Delete Test",
+                    "--scope", "192.168.1.0/24", "--no-check-tools"
+                ])
+                os.chdir(tmpdir)
+
+                # Run delete without confirming (should not delete)
+                result = self.runner.invoke(cli, ["delete", eng_dir], input="n\n")
+                # Should be cancelled or not proceed
+                assert "cancelled" in result.output.lower() or result.exit_code != 0 or os.path.exists(eng_dir)
+            finally:
+                if old_home:
+                    os.environ["HOME"] = old_home
+                    os.chdir(old_home)
+                else:
+                    os.environ.pop("HOME", None)
+
+    def test_delete_with_confirmation(self):
+        """Test delete command works when confirmed."""
+        import tempfile
+        import os
+        with tempfile.TemporaryDirectory() as tmpdir:
+            old_home = os.environ.get("HOME")
+            os.environ["HOME"] = tmpdir
+            try:
+                eng_dir = os.path.join(tmpdir, "test_eng")
+                os.makedirs(eng_dir)
+                os.chdir(eng_dir)
+                self.runner.invoke(cli, [
+                    "init", "--name", "Delete Test",
+                    "--scope", "192.168.1.0/24", "--no-check-tools"
+                ])
+                os.chdir(tmpdir)
+
+                # Verify engagement exists
+                assert os.path.exists(eng_dir)
+
+                # Run delete with confirmation
+                result = self.runner.invoke(cli, ["delete", eng_dir], input="y\n")
+                assert result.exit_code == 0
+                assert "deleted" in result.output.lower() or "success" in result.output.lower()
+
+                # Verify directory is removed
+                assert not os.path.exists(eng_dir)
+            finally:
+                if old_home:
+                    os.environ["HOME"] = old_home
+                    os.chdir(old_home)
+                else:
+                    os.environ.pop("HOME", None)
+
+    def test_delete_with_force_flag(self):
+        """Test delete command with --force flag skips confirmation."""
+        import tempfile
+        import os
+        with tempfile.TemporaryDirectory() as tmpdir:
+            old_home = os.environ.get("HOME")
+            os.environ["HOME"] = tmpdir
+            try:
+                eng_dir = os.path.join(tmpdir, "test_eng")
+                os.makedirs(eng_dir)
+                os.chdir(eng_dir)
+                self.runner.invoke(cli, [
+                    "init", "--name", "Force Delete Test",
+                    "--scope", "192.168.1.0/24", "--no-check-tools"
+                ])
+                os.chdir(tmpdir)
+
+                # Run delete with force flag (no confirmation needed)
+                result = self.runner.invoke(cli, ["delete", eng_dir, "--force"])
+                assert result.exit_code == 0
+                assert "deleted" in result.output.lower() or "success" in result.output.lower()
+
+                # Verify directory is removed
+                assert not os.path.exists(eng_dir)
+            finally:
+                if old_home:
+                    os.environ["HOME"] = old_home
+                    os.chdir(old_home)
+                else:
+                    os.environ.pop("HOME", None)
+
+    def test_delete_with_force_short_flag(self):
+        """Test delete command with -f short flag."""
+        import tempfile
+        import os
+        with tempfile.TemporaryDirectory() as tmpdir:
+            old_home = os.environ.get("HOME")
+            os.environ["HOME"] = tmpdir
+            try:
+                eng_dir = os.path.join(tmpdir, "test_eng")
+                os.makedirs(eng_dir)
+                os.chdir(eng_dir)
+                self.runner.invoke(cli, [
+                    "init", "--name", "Short Flag Test",
+                    "--scope", "192.168.1.0/24", "--no-check-tools"
+                ])
+                os.chdir(tmpdir)
+
+                result = self.runner.invoke(cli, ["delete", "-f", eng_dir])
+                assert result.exit_code == 0
+                assert not os.path.exists(eng_dir)
+            finally:
+                if old_home:
+                    os.environ["HOME"] = old_home
+                    os.chdir(old_home)
+                else:
+                    os.environ.pop("HOME", None)
+
+    def test_delete_removes_evidence(self):
+        """Test delete command removes evidence files."""
+        import tempfile
+        import os
+        with tempfile.TemporaryDirectory() as tmpdir:
+            old_home = os.environ.get("HOME")
+            os.environ["HOME"] = tmpdir
+            try:
+                eng_dir = os.path.join(tmpdir, "test_eng")
+                os.makedirs(eng_dir)
+                os.chdir(eng_dir)
+                self.runner.invoke(cli, [
+                    "init", "--name", "Evidence Test",
+                    "--scope", "192.168.1.0/24", "--no-check-tools"
+                ])
+
+                # Create some evidence files
+                evidence_dir = os.path.join(eng_dir, "evidence")
+                os.makedirs(evidence_dir, exist_ok=True)
+                with open(os.path.join(evidence_dir, "test_evidence.txt"), "w") as f:
+                    f.write("test evidence")
+
+                os.chdir(tmpdir)
+
+                # Verify evidence exists
+                assert os.path.exists(os.path.join(evidence_dir, "test_evidence.txt"))
+
+                # Delete engagement
+                result = self.runner.invoke(cli, ["delete", "-f", eng_dir])
+                assert result.exit_code == 0
+
+                # Verify evidence is removed
+                assert not os.path.exists(eng_dir)
+                assert not os.path.exists(evidence_dir)
+            finally:
+                if old_home:
+                    os.environ["HOME"] = old_home
+                    os.chdir(old_home)
+                else:
+                    os.environ.pop("HOME", None)
+
+    def test_delete_shows_evidence_count(self):
+        """Test delete command shows evidence file count before deletion."""
+        import tempfile
+        import os
+        with tempfile.TemporaryDirectory() as tmpdir:
+            old_home = os.environ.get("HOME")
+            os.environ["HOME"] = tmpdir
+            try:
+                eng_dir = os.path.join(tmpdir, "test_eng")
+                os.makedirs(eng_dir)
+                os.chdir(eng_dir)
+                self.runner.invoke(cli, [
+                    "init", "--name", "Count Test",
+                    "--scope", "192.168.1.0/24", "--no-check-tools"
+                ])
+
+                # Create multiple evidence files
+                evidence_dir = os.path.join(eng_dir, "evidence")
+                os.makedirs(evidence_dir, exist_ok=True)
+                for i in range(3):
+                    with open(os.path.join(evidence_dir, f"evidence_{i}.txt"), "w") as f:
+                        f.write(f"evidence {i}")
+
+                os.chdir(tmpdir)
+
+                result = self.runner.invoke(cli, ["delete", eng_dir], input="y\n")
+                assert result.exit_code == 0
+                # Should show the count of evidence files
+                assert "Evidence files:" in result.output or "evidence" in result.output.lower()
+            finally:
+                if old_home:
+                    os.environ["HOME"] = old_home
+                    os.chdir(old_home)
+                else:
+                    os.environ.pop("HOME", None)
+
+    def test_delete_removes_registry_entry(self):
+        """Test delete command removes engagement from registry."""
+        import tempfile
+        import os
+        with tempfile.TemporaryDirectory() as tmpdir:
+            old_home = os.environ.get("HOME")
+            os.environ["HOME"] = tmpdir
+            try:
+                eng_dir = os.path.join(tmpdir, "test_eng")
+                os.makedirs(eng_dir)
+                os.chdir(eng_dir)
+                self.runner.invoke(cli, [
+                    "init", "--name", "Registry Test",
+                    "--scope", "192.168.1.0/24", "--no-check-tools"
+                ])
+
+                # Verify engagement is in registry
+                list_result = self.runner.invoke(cli, ["list"])
+                assert "Registry Test" in list_result.output
+
+                os.chdir(tmpdir)
+
+                # Delete engagement
+                result = self.runner.invoke(cli, ["delete", "-f", eng_dir])
+                assert result.exit_code == 0
+
+                # Verify engagement is removed from registry
+                list_result = self.runner.invoke(cli, ["list"])
+                assert "Registry Test" not in list_result.output
+            finally:
+                if old_home:
+                    os.environ["HOME"] = old_home
+                    os.chdir(old_home)
+                else:
+                    os.environ.pop("HOME", None)
+
+    def test_delete_by_engagement_id(self):
+        """Test delete command works with engagement ID."""
+        import tempfile
+        import os
+        import json
+        with tempfile.TemporaryDirectory() as tmpdir:
+            old_home = os.environ.get("HOME")
+            os.environ["HOME"] = tmpdir
+            try:
+                eng_dir = os.path.join(tmpdir, "test_eng")
+                os.makedirs(eng_dir)
+                os.chdir(eng_dir)
+                self.runner.invoke(cli, [
+                    "init", "--name", "ID Delete Test",
+                    "--scope", "192.168.1.0/24", "--no-check-tools"
+                ])
+
+                # Get the engagement ID from registry
+                engagements_dir = os.path.join(tmpdir, ".pentest-workflow", "engagements")
+                registry_files = list(Path(engagements_dir).glob("*.json"))
+                assert len(registry_files) > 0
+
+                with open(registry_files[0], "r") as f:
+                    registry_data = json.load(f)
+                engagement_id = registry_data["id"]
+
+                os.chdir(tmpdir)
+
+                # Delete by ID
+                result = self.runner.invoke(cli, ["delete", "-f", engagement_id])
+                assert result.exit_code == 0
+
+                # Verify deleted
+                assert not os.path.exists(eng_dir)
+            finally:
+                if old_home:
+                    os.environ["HOME"] = old_home
+                    os.chdir(old_home)
+                else:
+                    os.environ.pop("HOME", None)
+
+    def test_delete_running_engagement_fails(self):
+        """Test that deleting a running engagement fails."""
+        import tempfile
+        import os
+        import json
+        with tempfile.TemporaryDirectory() as tmpdir:
+            old_home = os.environ.get("HOME")
+            os.environ["HOME"] = tmpdir
+            try:
+                eng_dir = os.path.join(tmpdir, "test_eng")
+                os.makedirs(eng_dir)
+                os.chdir(eng_dir)
+                self.runner.invoke(cli, [
+                    "init", "--name", "Running Test",
+                    "--scope", "192.168.1.0/24", "--no-check-tools"
+                ])
+
+                # Modify the context to have RUNNING status
+                context_path = os.path.join(eng_dir, ".pentest_workflow", "engagement_context.json")
+                with open(context_path, "r") as f:
+                    context = json.load(f)
+                context["current_phase"] = "RUNNING"
+                with open(context_path, "w") as f:
+                    json.dump(context, f)
+
+                os.chdir(tmpdir)
+
+                # Try to delete - should fail
+                result = self.runner.invoke(cli, ["delete", "-f", eng_dir])
+                assert result.exit_code != 0
+                assert "running" in result.output.lower()
+
+                # Verify directory still exists
+                assert os.path.exists(eng_dir)
+            finally:
+                if old_home:
+                    os.environ["HOME"] = old_home
+                    os.chdir(old_home)
+                else:
+                    os.environ.pop("HOME", None)
+
+    def test_delete_shows_warning_message(self):
+        """Test delete command shows warning about permanent deletion."""
+        import tempfile
+        import os
+        with tempfile.TemporaryDirectory() as tmpdir:
+            old_home = os.environ.get("HOME")
+            os.environ["HOME"] = tmpdir
+            try:
+                eng_dir = os.path.join(tmpdir, "test_eng")
+                os.makedirs(eng_dir)
+                os.chdir(eng_dir)
+                self.runner.invoke(cli, [
+                    "init", "--name", "Warning Test",
+                    "--scope", "192.168.1.0/24", "--no-check-tools"
+                ])
+                os.chdir(tmpdir)
+
+                result = self.runner.invoke(cli, ["delete", eng_dir], input="n\n")
+                # Should show warning about permanent deletion
+                assert "permanent" in result.output.lower() or "warning" in result.output.lower()
+            finally:
+                if old_home:
+                    os.environ["HOME"] = old_home
+                    os.chdir(old_home)
+                else:
+                    os.environ.pop("HOME", None)

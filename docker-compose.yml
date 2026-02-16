@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  pentest-workflow:
+    build: .
+    container_name: pentest-workflow
+    network_mode: host  # Needed for network scanning
+    privileged: true    # Needed for some security tools
+    volumes:
+      # Mount local directory for output
+      - ./output:/app/output
+      - ./evidence:/app/evidence
+      # Persist engagement data
+      - pentest-data:/root/.pentest-workflow
+    environment:
+      - PW_MASTER_PASSWORD=${PW_MASTER_PASSWORD:-default-password-change-me}
+      - PYTHONUNBUFFERED=1
+    # Override default command
+    command: ["python", "-m", "pentest_workflow.cli", "status"]
+
+  # Dashboard service
+  dashboard:
+    build: .
+    container_name: pentest-dashboard
+    ports:
+      - "8000:8000"
+    volumes:
+      - pentest-data:/root/.pentest-workflow
+    environment:
+      - PW_MASTER_PASSWORD=${PW_MASTER_PASSWORD:-default-password-change-me}
+    command: ["python", "-m", "pentest_workflow.cli", "dashboard", "--port", "8000", "--host", "0.0.0.0"]
+    profiles:
+      - dashboard
+
+volumes:
+  pentest-data:
+    driver: local

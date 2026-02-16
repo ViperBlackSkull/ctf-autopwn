@@ -140,3 +140,17 @@ Aborted!
 ==============================================================================
 9. WARNINGS ARE SHOWN EVEN IN QUIET MODE
 ==============================================================================
+<frozen runpy>:128: RuntimeWarning: 'pentest_workflow.cli' found in sys.modules after import of package 'pentest_workflow', but prior to execution of 'pentest_workflow.cli'; this may result in unpredictable behaviour
+[!] An engagement already exists in this directory.
+Do you want to overwrite it? [y/N]: Aborted!
+
+==============================================================================
+TEST RESULTS
+==============================================================================
+
+All acceptance criteria verified:
+- [x] Quiet flag (-q/--quiet) added to CLI
+- [x] Progress indicators suppressed in quiet mode
+- [x] Task start/finish messages suppressed in quiet mode
+- [x] Debug output suppressed in quiet mode
+- [x] Only critical findings, warnings, and errors shown

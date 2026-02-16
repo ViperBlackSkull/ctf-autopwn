@@ -1,8 +1,20 @@
 {
   "metadata": {
-    "total_tasks": 87,
-    "feature_count": 11,
-    "project_name": "pentest-workflow"
+    "total_tasks": 107,
+    "feature_count": 17,
+    "project_name": "pentest-workflow",
+    "phases": {
+      "phase1": {
+        "name": "MVP - Credentialed Enumeration",
+        "tasks": "001-087",
+        "status": "complete"
+      },
+      "phase2": {
+        "name": "Credentialed + Dashboard",
+        "tasks": "088-107",
+        "status": "complete"
+      }
+    }
   },
   "tasks": [
     {
@@ -24,13 +36,16 @@
         "Verify tests/__init__.py exists",
         "Run 'python -c import pentest_workflow' to verify package structure",
         "Check that pyproject.toml contains project name, version, and dependencies"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-002",
       "title": "Create core data models (pydantic models)",
       "feature": "Data Models",
-      "dependencies": ["task-001"],
+      "dependencies": [
+        "task-001"
+      ],
       "description": "Create Pydantic models for Engagement, Finding, Task, ToolResult, and LearnedRule with proper validation",
       "acceptance_criteria": [
         "Engagement model with all fields from spec (id, name, scope, state, hosts_discovered, findings, timestamps)",
@@ -45,13 +60,16 @@
         "Create a Finding instance and verify validation works",
         "Test that invalid data raises ValidationError",
         "Run 'pytest tests/test_models.py -v'"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-003",
       "title": "Create EngagementContext dataclass for state management",
       "feature": "Data Models",
-      "dependencies": ["task-002"],
+      "dependencies": [
+        "task-002"
+      ],
       "description": "Create a dataclass for managing the engagement context including phase tracking, progress, and discovered hosts",
       "acceptance_criteria": [
         "EngagementContext class exists with phase, current_task, progress fields",
@@ -66,13 +84,16 @@
         "Test advance_phase() method transitions phases correctly",
         "Test update_progress() method updates progress string",
         "Test add_host() and add_finding() methods"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-004",
       "title": "Create JSON storage backend for engagement context",
       "feature": "Storage",
-      "dependencies": ["task-003"],
+      "dependencies": [
+        "task-003"
+      ],
       "description": "Implement JSON file storage for .engagement_context.json with load/save operations",
       "acceptance_criteria": [
         "EngagementStore class with load(engagement_path) and save(context) methods",
@@ -87,13 +108,16 @@
         "Verify .engagement_context.json exists with valid JSON",
         "Load context from file and verify data integrity",
         "Test loading non-existent file returns None or empty context"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-005",
       "title": "Create JSON storage for learned rules in user home directory",
       "feature": "Storage",
-      "dependencies": ["task-002"],
+      "dependencies": [
+        "task-002"
+      ],
       "description": "Implement JSON file storage for ~/.pentest-workflow/learned.json with CRUD operations",
       "acceptance_criteria": [
         "LearningStore class with add_rule(), get_rules(), delete_rule() methods",
@@ -108,17 +132,20 @@
         "Add a test rule and verify it's saved",
         "Load rules and verify test rule exists",
         "Test delete_rule() removes rule from storage"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-006",
       "title": "Create tool registry with 5 MVP tools configuration",
       "feature": "Tool Registry",
-      "dependencies": ["task-001"],
+      "dependencies": [
+        "task-001"
+      ],
       "description": "Create a tool registry defining nmap, crackmapexec, ffuf, whatweb, kerbrute with their install commands and check methods",
       "acceptance_criteria": [
         "ToolRegistry class with tools dictionary",
-        "Each tool has: name, check_command, install_commands (apt/pip/wget),
+        "Each tool has: name, check_command, install_commands (apt/pip/wget)",
         "is_installed(tool_name) method checks if tool is available",
         "install_tool(tool_name) method executes installation",
         "get_tool(tool_name) returns tool configuration"
@@ -129,13 +156,16 @@
         "Check all 5 tools are registered",
         "Test is_installed() for a tool that exists (e.g., nmap)",
         "Test get_tool() returns correct configuration"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-007",
       "title": "Implement tool availability checking with shlex.which",
       "feature": "Tool Registry",
-      "dependencies": ["task-006"],
+      "dependencies": [
+        "task-006"
+      ],
       "description": "Implement the is_installed() method using shlex.which or shutil.which to check tool availability",
       "acceptance_criteria": [
         "is_installed() returns True for tools in PATH",
@@ -148,13 +178,16 @@
         "Test is_installed('nonexistent_tool_xyz') returns False",
         "Test that calling is_installed twice uses cache",
         "Verify cache can be cleared if needed"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-008",
       "title": "Implement tool installation logic for apt packages",
       "feature": "Tool Registry",
-      "dependencies": ["task-007"],
+      "dependencies": [
+        "task-007"
+      ],
       "description": "Implement apt package installation with subprocess execution and error handling",
       "acceptance_criteria": [
         "install_tool() runs apt install for apt-based tools",
@@ -169,13 +202,16 @@
         "Verify correct command would be executed",
         "Test error handling when apt fails",
         "Test handling when not running as root"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-009",
       "title": "Implement tool installation logic for pip packages",
       "feature": "Tool Registry",
-      "dependencies": ["task-007"],
+      "dependencies": [
+        "task-007"
+      ],
       "description": "Implement pip package installation for Python-based tools",
       "acceptance_criteria": [
         "install_tool() runs pip install for pip-based tools",
@@ -190,13 +226,16 @@
         "Verify correct pip command would be executed",
         "Test error handling when pip fails",
         "Test handling of package not found"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-010",
       "title": "Implement tool installation logic for wget/download",
       "feature": "Tool Registry",
-      "dependencies": ["task-007"],
+      "dependencies": [
+        "task-007"
+      ],
       "description": "Implement wget-based tool installation for tools that need to be downloaded",
       "acceptance_criteria": [
         "install_tool() downloads via wget for wget-based tools",
@@ -211,13 +250,16 @@
         "Verify correct wget command would be executed",
         "Test handling of download failure",
         "Test permission setting logic"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-011",
       "title": "Create async tool runner with subprocess execution",
       "feature": "Tool Runner",
-      "dependencies": ["task-001"],
+      "dependencies": [
+        "task-001"
+      ],
       "description": "Create the run_tool() async function that executes tools using asyncio subprocess and captures output",
       "acceptance_criteria": [
         "run_tool(tool_name, args) async function exists",
@@ -232,13 +274,16 @@
         "Verify ToolResult has exit_code=0, stdout='test'",
         "Test with a command that has stderr output",
         "Verify timeout works with --timeout parameter"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-012",
       "title": "Add timeout handling to tool runner",
       "feature": "Tool Runner",
-      "dependencies": ["task-011"],
+      "dependencies": [
+        "task-011"
+      ],
       "description": "Implement timeout handling using asyncio.wait_for with ToolTimeoutError exception",
       "acceptance_criteria": [
         "run_tool() accepts timeout parameter",
@@ -253,13 +298,16 @@
         "Verify process was killed",
         "Test that normal completion doesn't raise timeout error",
         "Test tool-specific timeout configuration"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-013",
       "title": "Add tool not found error handling",
       "feature": "Tool Runner",
-      "dependencies": ["task-011"],
+      "dependencies": [
+        "task-011"
+      ],
       "description": "Add FileNotFoundError handling and raise ToolNotInstalledError when tool is not in PATH",
       "acceptance_criteria": [
         "Catches FileNotFoundError when tool not found",
@@ -273,13 +321,16 @@
         "Verify error message includes tool name",
         "Verify error suggests installation method",
         "Test that existing tools don't raise this error"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-014",
       "title": "Implement evidence directory creation and file storage",
       "feature": "Evidence Capture",
-      "dependencies": ["task-011"],
+      "dependencies": [
+        "task-011"
+      ],
       "description": "Create evidence/{task_id} directories and store command output with SHA256 calculation",
       "acceptance_criteria": [
         "EvidenceManager class with create_task_dir(task_id) method",
@@ -294,13 +345,16 @@
         "Verify evidence/TASK-001/ directory exists",
         "Save a ToolResult and verify output.txt exists",
         "Verify metadata.json contains command, exit_code, sha256"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-015",
       "title": "Add SHA256 hash calculation for evidence files",
       "feature": "Evidence Capture",
-      "dependencies": ["task-014"],
+      "dependencies": [
+        "task-014"
+      ],
       "description": "Implement SHA256 hash calculation for all evidence output files",
       "acceptance_criteria": [
         "calculate_sha256() function using hashlib",
@@ -314,13 +368,16 @@
         "Verify hash matches expected value",
         "Modify file and verify hash changes",
         "Test hash verification function"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-016",
       "title": "Create Click CLI base structure",
       "feature": "CLI",
-      "dependencies": ["task-001"],
+      "dependencies": [
+        "task-001"
+      ],
       "description": "Create the base Click CLI application with main group and help text",
       "acceptance_criteria": [
         "cli.py with @click.group() decorator",
@@ -335,13 +392,17 @@
         "Run 'pentest-workflow --version'",
         "Verify version is displayed",
         "Test help for each subcommand"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-017",
       "title": "Implement init command with network and name options",
       "feature": "CLI",
-      "dependencies": ["task-016", "task-004"],
+      "dependencies": [
+        "task-016",
+        "task-004"
+      ],
       "description": "Create the init command that initializes a new engagement with network scope and name",
       "acceptance_criteria": [
         "init command with --network and --name options",
@@ -356,13 +417,17 @@
         "Verify .engagement_context.json exists",
         "Check that network and name are stored correctly",
         "Test invalid network CIDR is rejected"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-018",
       "title": "Add tool checking to init command",
       "feature": "CLI",
-      "dependencies": ["task-017", "task-006"],
+      "dependencies": [
+        "task-017",
+        "task-006"
+      ],
       "description": "Make init command check for required tools and offer to install missing ones",
       "acceptance_criteria": [
         "init checks for all 5 MVP tools",
@@ -377,13 +442,16 @@
         "Test prompt for installation",
         "Verify installation status messages",
         "Verify init completes even if tools can't be installed"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-019",
       "title": "Implement status command for engagement state",
       "feature": "CLI",
-      "dependencies": ["task-016"],
+      "dependencies": [
+        "task-016"
+      ],
       "description": "Create status command that shows current engagement state, progress, and findings",
       "acceptance_criteria": [
         "status command with optional --engagement-path option",
@@ -399,13 +467,17 @@
         "Verify engagement info is displayed",
         "Run some tasks and verify status updates",
         "Test with --engagement-path pointing to different engagement"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-020",
       "title": "Implement report command for markdown generation",
       "feature": "CLI",
-      "dependencies": ["task-016", "task-082"],
+      "dependencies": [
+        "task-016",
+        "task-082"
+      ],
       "description": "Create report command that generates markdown report from engagement data",
       "acceptance_criteria": [
         "report command with --engagement-path option",
@@ -420,13 +492,17 @@
         "Verify report.md is created",
         "Verify report contains engagement metadata",
         "Verify report includes findings with evidence"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-021",
       "title": "Implement task command for single task execution",
       "feature": "CLI",
-      "dependencies": ["task-016", "task-037"],
+      "dependencies": [
+        "task-016",
+        "task-037"
+      ],
       "description": "Create task command that accepts a task description and executes it",
       "acceptance_criteria": [
         "task command with TASK_DESCRIPTION argument",
@@ -441,13 +517,17 @@
         "Verify command is executed",
         "Verify results are displayed",
         "Verify evidence is saved"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-022",
       "title": "Create orchestrator state machine for task execution",
       "feature": "Orchestrator",
-      "dependencies": ["task-004", "task-011"],
+      "dependencies": [
+        "task-004",
+        "task-011"
+      ],
       "description": "Implement the orchestrator async state machine that manages task queue and execution state",
       "acceptance_criteria": [
         "Orchestrator class with async run() method",
@@ -462,13 +542,16 @@
         "Run orchestrator and verify tasks execute in order",
         "Verify context is updated after each task",
         "Test failure handling with a failing task"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-023",
       "title": "Add phase-based task organization to orchestrator",
       "feature": "Orchestrator",
-      "dependencies": ["task-022"],
+      "dependencies": [
+        "task-022"
+      ],
       "description": "Organize tasks into phases (enum_uncredentialed) for sequential execution",
       "acceptance_criteria": [
         "Tasks are grouped by phase",
@@ -483,13 +566,17 @@
         "Verify all tasks execute before phase completes",
         "Test that failure in phase stops execution",
         "Verify phase is updated in context"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-024",
       "title": "Implement run command for full engagement execution",
       "feature": "CLI",
-      "dependencies": ["task-017", "task-022"],
+      "dependencies": [
+        "task-017",
+        "task-022"
+      ],
       "description": "Create run command that starts the orchestrator for full engagement",
       "acceptance_criteria": [
         "run command with --engagement-path option",
@@ -506,13 +593,17 @@
         "Verify progress is displayed",
         "Verify context is updated",
         "Check final summary"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-025",
       "title": "Create network discovery task using nmap",
       "feature": "Network Discovery",
-      "dependencies": ["task-011", "task-014"],
+      "dependencies": [
+        "task-011",
+        "task-014"
+      ],
       "description": "Implement network discovery using nmap -sn for host discovery",
       "acceptance_criteria": [
         "NetworkDiscoveryTask class",
@@ -527,13 +618,16 @@
         "Verify hosts are parsed from output",
         "Verify hosts are added to context",
         "Test with /32 single host"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-026",
       "title": "Create port scan task using nmap",
       "feature": "Network Discovery",
-      "dependencies": ["task-025"],
+      "dependencies": [
+        "task-025"
+      ],
       "description": "Implement port scanning using nmap to discover open ports on hosts",
       "acceptance_criteria": [
         "PortScanTask class with host/target parameter",
@@ -548,13 +642,17 @@
         "Verify ports are parsed correctly",
         "Verify service detection works",
         "Test with host that has no open ports"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-027",
       "title": "Create SMB enumeration task using crackmapexec",
       "feature": "SMB Enumeration",
-      "dependencies": ["task-011", "task-014"],
+      "dependencies": [
+        "task-011",
+        "task-014"
+      ],
       "description": "Implement SMB enumeration using crackmapexec for network-wide SMB scanning",
       "acceptance_criteria": [
         "SMBEnumTask class with network parameter",
@@ -569,13 +667,16 @@
         "Verify SMB signing is detected",
         "Verify null sessions are detected",
         "Test with network that has no SMB"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-028",
       "title": "Add SMB signing detection findings to parser",
       "feature": "SMB Enumeration",
-      "dependencies": ["task-027"],
+      "dependencies": [
+        "task-027"
+      ],
       "description": "Parse SMB signing disabled status from crackmapexec output and create findings",
       "acceptance_criteria": [
         "Parses 'signing: disabled' or 'not required' from output",
@@ -590,13 +691,16 @@
         "Verify finding has correct severity",
         "Verify affected hosts are listed",
         "Test with a target where signing is enabled"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-029",
       "title": "Add null session detection findings to parser",
       "feature": "SMB Enumeration",
-      "dependencies": ["task-027"],
+      "dependencies": [
+        "task-027"
+      ],
       "description": "Parse null session availability from crackmapexec output and create findings",
       "acceptance_criteria": [
         "Parses null session availability from output",
@@ -611,13 +715,17 @@
         "Verify severity is Medium",
         "Verify evidence is captured",
         "Test with target that doesn't allow null sessions"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-030",
       "title": "Create web enumeration task using whatweb",
       "feature": "Web Enumeration",
-      "dependencies": ["task-011", "task-014"],
+      "dependencies": [
+        "task-011",
+        "task-014"
+      ],
       "description": "Implement web technology detection using whatweb",
       "acceptance_criteria": [
         "WebEnumTask class with host parameter",
@@ -632,13 +740,17 @@
         "Verify technologies are parsed",
         "Verify tech stack is stored",
         "Test with non-web host"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-031",
       "title": "Create directory fuzzing task using ffuf",
       "feature": "Web Enumeration",
-      "dependencies": ["task-011", "task-014"],
+      "dependencies": [
+        "task-011",
+        "task-014"
+      ],
       "description": "Implement directory/path fuzzing using ffuf with common wordlist",
       "acceptance_criteria": [
         "DirFuzzTask class with host and wordlist parameters",
@@ -653,13 +765,17 @@
         "Verify discovered paths are parsed",
         "Verify status codes are tracked",
         "Test with a host that returns no results"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-032",
       "title": "Create Kerberos user enumeration task using kerbrute",
       "feature": "Kerberos Enumeration",
-      "dependencies": ["task-011", "task-014"],
+      "dependencies": [
+        "task-011",
+        "task-014"
+      ],
       "description": "Implement Kerberos user enumeration using kerbrute",
       "acceptance_criteria": [
         "KerberosEnumTask class with domain and wordlist parameters",
@@ -674,13 +790,16 @@
         "Verify usernames are parsed",
         "Verify usernames are stored",
         "Test with a domain that has no Kerberos"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-033",
       "title": "Implement finding parser base class",
       "feature": "Finding Parser",
-      "dependencies": ["task-002"],
+      "dependencies": [
+        "task-002"
+      ],
       "description": "Create base FindingParser class with interface for tool-specific parsers",
       "acceptance_criteria": [
         "FindingParser base class exists",
@@ -695,13 +814,16 @@
         "Test parse() method interface",
         "Test can_parse() method",
         "Verify error handling in base class"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-034",
       "title": "Create nmap output parser",
       "feature": "Finding Parser",
-      "dependencies": ["task-033"],
+      "dependencies": [
+        "task-033"
+      ],
       "description": "Implement parser for nmap output (normal and grepable formats)",
       "acceptance_criteria": [
         "NmapParser extends FindingParser",
@@ -717,13 +839,16 @@
         "Parse nmap port scan output",
         "Verify ports and services are extracted",
         "Test with invalid output"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-035",
       "title": "Create crackmapexec output parser",
       "feature": "Finding Parser",
-      "dependencies": ["task-033"],
+      "dependencies": [
+        "task-033"
+      ],
       "description": "Implement parser for crackmapexec output",
       "acceptance_criteria": [
         "CrackmapexecParser extends FindingParser",
@@ -738,13 +863,16 @@
         "Verify signing status is extracted",
         "Verify null session detection works",
         "Test with output that has no findings"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-036",
       "title": "Create ffuf output parser",
       "feature": "Finding Parser",
-      "dependencies": ["task-033"],
+      "dependencies": [
+        "task-033"
+      ],
       "description": "Implement parser for ffuf directory fuzzing output",
       "acceptance_criteria": [
         "FfufParser extends FindingParser",
@@ -759,13 +887,17 @@
         "Verify paths are extracted",
         "Verify status codes are tracked",
         "Test filtering by status code"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-037",
       "title": "Implement autonomous tool selection logic",
       "feature": "Tool Selection",
-      "dependencies": ["task-006", "task-033"],
+      "dependencies": [
+        "task-006",
+        "task-033"
+      ],
       "description": "Implement tool selection based on task type and available tools",
       "acceptance_criteria": [
         "ToolSelector class with select_tool(task_type, context) method",
@@ -781,13 +913,16 @@
         "Request tool for 'web_enum' task",
         "Verify whatweb/ffuf is selected",
         "Test fallback behavior when primary unavailable"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-038",
       "title": "Add task type to tool mappings for all 5 tools",
       "feature": "Tool Selection",
-      "dependencies": ["task-037"],
+      "dependencies": [
+        "task-037"
+      ],
       "description": "Create mappings for network_discovery, port_scan, smb_enum, web_enum, dir_fuzz, kerberos_enum",
       "acceptance_criteria": [
         "network_discovery -> nmap",
@@ -804,13 +939,17 @@
         "Verify command templates are correct",
         "Test invalid task type raises error",
         "Test task with no available tool"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-039",
       "title": "Create finding validator with re-run validation",
       "feature": "Validation",
-      "dependencies": ["task-011", "task-002"],
+      "dependencies": [
+        "task-011",
+        "task-002"
+      ],
       "description": "Implement finding validation by re-running the detection command",
       "acceptance_criteria": [
         "FindingValidator class with validate(finding) method",
@@ -826,13 +965,16 @@
         "Verify command is re-run",
         "Verify validation result is set",
         "Test with non-reproducible finding"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-040",
       "title": "Add confidence scoring to validation",
       "feature": "Validation",
-      "dependencies": ["task-039"],
+      "dependencies": [
+        "task-039"
+      ],
       "description": "Implement confidence scoring based on output similarity and reproducibility",
       "acceptance_criteria": [
         "Confidence score 0.0 to 1.0",
@@ -848,13 +990,16 @@
         "Verify confidence < 1.0",
         "Test with no output match",
         "Verify confidence = 0.0"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-041",
       "title": "Add human review prompt for low confidence findings",
       "feature": "Validation",
-      "dependencies": ["task-040"],
+      "dependencies": [
+        "task-040"
+      ],
       "description": "Implement prompt for human review when confidence < 50%",
       "acceptance_criteria": [
         "Confidence threshold configurable (default 0.5)",
@@ -871,13 +1016,16 @@
         "Test reject response",
         "Test modify response",
         "Test skip response"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-042",
       "title": "Create learning rule storage from rejection",
       "feature": "Learning",
-      "dependencies": ["task-005"],
+      "dependencies": [
+        "task-005"
+      ],
       "description": "Implement storing learned rules when findings are rejected",
       "acceptance_criteria": [
         "learn_from_rejection(finding, reason) method",
@@ -892,13 +1040,16 @@
         "Verify rule is stored",
         "Load rules and verify content",
         "Verify times_applied = 0 initially"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-043",
       "title": "Implement pattern matching for learned rules",
       "feature": "Learning",
-      "dependencies": ["task-042"],
+      "dependencies": [
+        "task-042"
+      ],
       "description": "Implement pattern matching to check if new findings match learned rules",
       "acceptance_criteria": [
         "should_skip(finding) method checks against rules",
@@ -915,13 +1066,16 @@
         "Confirm rule application",
         "Verify times_applied incremented",
         "Test with non-matching finding"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-044",
       "title": "Add rule confirmation prompt on match",
       "feature": "Learning",
-      "dependencies": ["task-043"],
+      "dependencies": [
+        "task-043"
+      ],
       "description": "Add prompt asking if user wants to apply learned rule when pattern matches",
       "acceptance_criteria": [
         "Prompt shows rule details (pattern, reason)",
@@ -938,13 +1092,16 @@
         "Test no response",
         "Verify normal validation proceeds",
         "Test delete option"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-045",
       "title": "Create rule management commands (list, delete, show)",
       "feature": "Learning",
-      "dependencies": ["task-042"],
+      "dependencies": [
+        "task-042"
+      ],
       "description": "Add CLI commands for managing learned rules",
       "acceptance_criteria": [
         "rules list command shows all rules",
@@ -961,13 +1118,16 @@
         "Verify details are shown",
         "Test delete command",
         "Test clear command"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-046",
       "title": "Create unit tests for tool runner",
       "feature": "Testing",
-      "dependencies": ["task-013"],
+      "dependencies": [
+        "task-013"
+      ],
       "description": "Write unit tests for the tool runner module",
       "acceptance_criteria": [
         "test_run_tool_success() tests successful execution",
@@ -983,13 +1143,16 @@
         "Write test_run_tool_not_installed",
         "Run 'pytest tests/test_tool_runner.py -v'",
         "Verify all tests pass"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-047",
       "title": "Create unit tests for data models",
       "feature": "Testing",
-      "dependencies": ["task-003"],
+      "dependencies": [
+        "task-003"
+      ],
       "description": "Write unit tests for all Pydantic models",
       "acceptance_criteria": [
         "test_engagement_model() tests Engagement validation",
@@ -1005,13 +1168,16 @@
         "Test invalid data raises ValidationError",
         "Run 'pytest tests/test_models.py -v'",
         "Verify all tests pass"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-048",
       "title": "Create unit tests for evidence manager",
       "feature": "Testing",
-      "dependencies": ["task-015"],
+      "dependencies": [
+        "task-015"
+      ],
       "description": "Write unit tests for evidence capture and storage",
       "acceptance_criteria": [
         "test_create_task_dir() tests directory creation",
@@ -1027,13 +1193,16 @@
         "Write test_calculate_sha256",
         "Run 'pytest tests/test_evidence.py -v'",
         "Verify all tests pass"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-049",
       "title": "Create unit tests for finding parser",
       "feature": "Testing",
-      "dependencies": ["task-036"],
+      "dependencies": [
+        "task-036"
+      ],
       "description": "Write unit tests for all finding parsers",
       "acceptance_criteria": [
         "test_nmap_parser() tests nmap output parsing",
@@ -1049,13 +1218,16 @@
         "Test with invalid outputs",
         "Run 'pytest tests/test_parsers.py -v'",
         "Verify all tests pass"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-050",
       "title": "Create unit tests for validator",
       "feature": "Testing",
-      "dependencies": ["task-041"],
+      "dependencies": [
+        "task-041"
+      ],
       "description": "Write unit tests for finding validation",
       "acceptance_criteria": [
         "test_validate_reproducible() tests confirmed findings",
@@ -1071,13 +1243,16 @@
         "Write test_confidence_scoring",
         "Run 'pytest tests/test_validator.py -v'",
         "Verify all tests pass"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-051",
       "title": "Create unit tests for learning store",
       "feature": "Testing",
-      "dependencies": ["task-045"],
+      "dependencies": [
+        "task-045"
+      ],
       "description": "Write unit tests for learning system",
       "acceptance_criteria": [
         "test_store_rule() tests rule creation",
@@ -1093,13 +1268,17 @@
         "Test pattern matching with wildcards",
         "Run 'pytest tests/test_learning.py -v'",
         "Verify all tests pass"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-052",
       "title": "Create integration test for full workflow",
       "feature": "Testing",
-      "dependencies": ["task-024", "task-032"],
+      "dependencies": [
+        "task-024",
+        "task-032"
+      ],
       "description": "Write end-to-end integration test for complete scan cycle",
       "acceptance_criteria": [
         "test_full_scan_cycle() tests complete workflow",
@@ -1117,13 +1296,16 @@
         "Verify report is generated",
         "Run 'pytest tests/integration/ -v'",
         "Verify all tests pass"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-053",
       "title": "Create integration test for validation flow",
       "feature": "Testing",
-      "dependencies": ["task-041"],
+      "dependencies": [
+        "task-041"
+      ],
       "description": "Write integration test for validation with human feedback",
       "acceptance_criteria": [
         "test_validation_with_feedback() tests validation cycle",
@@ -1140,13 +1322,16 @@
         "Verify findings and rules",
         "Run 'pytest tests/integration/test_validation.py -v'",
         "Verify all tests pass"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-054",
       "title": "Add pytest configuration and coverage",
       "feature": "Testing Infrastructure",
-      "dependencies": ["task-001"],
+      "dependencies": [
+        "task-001"
+      ],
       "description": "Configure pytest with coverage reporting",
       "acceptance_criteria": [
         "pytest.ini or pyproject.toml with pytest config",
@@ -1161,13 +1346,16 @@
         "Run 'pytest --cov'",
         "Verify coverage report is generated",
         "Check coverage threshold works"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-055",
       "title": "Create requirements.txt with all dependencies",
       "feature": "Dependencies",
-      "dependencies": ["task-001"],
+      "dependencies": [
+        "task-001"
+      ],
       "description": "Create requirements.txt with Python dependencies",
       "acceptance_criteria": [
         "requirements.txt exists",
@@ -1183,13 +1371,16 @@
         "Check for pydantic dependency",
         "Check for testing dependencies",
         "Test 'pip install -r requirements.txt' works"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-056",
       "title": "Create .pre-commit-config.yaml",
       "feature": "Quality",
-      "dependencies": ["task-054"],
+      "dependencies": [
+        "task-054"
+      ],
       "description": "Set up pre-commit hooks for linting and testing",
       "acceptance_criteria": [
         ".pre-commit-config.yaml exists",
@@ -1204,13 +1395,16 @@
         "Add test hook",
         "Run 'pre-commit install'",
         "Test hooks run on commit"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-057",
       "title": "Create GitHub Actions CI workflow",
       "feature": "CI/CD",
-      "dependencies": ["task-054"],
+      "dependencies": [
+        "task-054"
+      ],
       "description": "Set up GitHub Actions for automated testing",
       "acceptance_criteria": [
         ".github/workflows/test.yml exists",
@@ -1226,13 +1420,16 @@
         "Push to GitHub",
         "Verify workflow runs",
         "Check test results"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-058",
       "title": "Create README with installation and usage",
       "feature": "Documentation",
-      "dependencies": ["task-055"],
+      "dependencies": [
+        "task-055"
+      ],
       "description": "Write comprehensive README documentation",
       "acceptance_criteria": [
         "README.md exists",
@@ -1247,13 +1444,16 @@
         "Verify usage examples",
         "Verify all commands are documented",
         "Check for clarity and completeness"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-059",
       "title": "Create CLI reference documentation",
       "feature": "Documentation",
-      "dependencies": ["task-021"],
+      "dependencies": [
+        "task-021"
+      ],
       "description": "Document all CLI commands and options",
       "acceptance_criteria": [
         "docs/cli.md exists",
@@ -1267,13 +1467,16 @@
         "Verify all commands are documented",
         "Check examples are correct",
         "Verify options are explained"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-060",
       "title": "Create architecture documentation",
       "feature": "Documentation",
-      "dependencies": ["task-022"],
+      "dependencies": [
+        "task-022"
+      ],
       "description": "Document the system architecture and components",
       "acceptance_criteria": [
         "docs/architecture.md exists",
@@ -1287,13 +1490,16 @@
         "Verify diagram exists",
         "Check all components explained",
         "Verify data flow is clear"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-061",
       "title": "Create CONTRIBUTING.md with development setup",
       "feature": "Documentation",
-      "dependencies": ["task-054"],
+      "dependencies": [
+        "task-054"
+      ],
       "description": "Document how to contribute to the project",
       "acceptance_criteria": [
         "CONTRIBUTING.md exists",
@@ -1308,13 +1514,16 @@
         "Verify testing guide",
         "Check coding standards",
         "Verify PR guidelines"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-062",
       "title": "Add dry-run mode to run command",
       "feature": "CLI",
-      "dependencies": ["task-024"],
+      "dependencies": [
+        "task-024"
+      ],
       "description": "Add --dry-run flag to show planned execution without running",
       "acceptance_criteria": [
         "--dry-run flag works on run command",
@@ -1331,13 +1540,16 @@
         "Verify estimated time is shown",
         "Confirm prompt appears",
         "Verify no tools are executed"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-063",
       "title": "Add --continue flag to run command",
       "feature": "CLI",
-      "dependencies": ["task-024"],
+      "dependencies": [
+        "task-024"
+      ],
       "description": "Add --continue flag to resume from last completed task",
       "acceptance_criteria": [
         "--continue flag skips completed tasks",
@@ -1352,13 +1564,16 @@
         "Verify completed tasks are skipped",
         "Verify execution resumes correctly",
         "Test with failed engagement"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-064",
       "title": "Add --phase flag to run specific phase",
       "feature": "CLI",
-      "dependencies": ["task-024"],
+      "dependencies": [
+        "task-024"
+      ],
       "description": "Add --phase flag to run only a specific phase",
       "acceptance_criteria": [
         "--phase flag accepts phase name",
@@ -1372,13 +1587,16 @@
         "Verify only that phase runs",
         "Test with invalid phase name",
         "Test with incomplete prerequisites"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-065",
       "title": "Create progress display for task execution",
       "feature": "CLI",
-      "dependencies": ["task-024"],
+      "dependencies": [
+        "task-024"
+      ],
       "description": "Add real-time progress display with task status indicators",
       "acceptance_criteria": [
         "Shows current task being executed",
@@ -1393,13 +1611,16 @@
         "Verify current task is shown",
         "Verify count updates",
         "Check for spinner/progress bar"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-066",
       "title": "Add verbose mode with detailed output",
       "feature": "CLI",
-      "dependencies": ["task-011"],
+      "dependencies": [
+        "task-011"
+      ],
       "description": "Add -v/--verbose flag for detailed command output",
       "acceptance_criteria": [
         "-v flag enables verbose output",
@@ -1414,13 +1635,16 @@
         "Verify output is displayed",
         "Check evidence paths are shown",
         "Test error messages are detailed"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-067",
       "title": "Add quiet mode for minimal output",
       "feature": "CLI",
-      "dependencies": ["task-011"],
+      "dependencies": [
+        "task-011"
+      ],
       "description": "Add -q/--quiet flag for minimal output (errors only)",
       "acceptance_criteria": [
         "-q flag enables quiet mode",
@@ -1435,13 +1659,16 @@
         "Verify errors are still shown",
         "Check prompts still appear",
         "Test in script context"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-068",
       "title": "Add logging configuration",
       "feature": "CLI",
-      "dependencies": ["task-001"],
+      "dependencies": [
+        "task-001"
+      ],
       "description": "Configure logging for debugging and audit trail",
       "acceptance_criteria": [
         "Logs written to file in engagement directory",
@@ -1456,13 +1683,16 @@
         "Verify timestamps are present",
         "Check tool executions are logged",
         "Verify errors are captured"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-069",
       "title": "Create markdown report template",
       "feature": "Report Generation",
-      "dependencies": ["task-002"],
+      "dependencies": [
+        "task-002"
+      ],
       "description": "Create Jinja2 template for markdown report generation",
       "acceptance_criteria": [
         "templates/report.md.j2 exists",
@@ -1477,13 +1707,17 @@
         "Verify all sections exist",
         "Check template syntax",
         "Test rendering with sample data"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-070",
       "title": "Implement markdown report generator",
       "feature": "Report Generation",
-      "dependencies": ["task-069", "task-004"],
+      "dependencies": [
+        "task-069",
+        "task-004"
+      ],
       "description": "Implement report generation using Jinja2 template",
       "acceptance_criteria": [
         "ReportGenerator class with generate() method",
@@ -1498,13 +1732,16 @@
         "Verify report.md is created",
         "Verify all findings are included",
         "Check evidence references are correct"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-071",
       "title": "Add findings severity filtering to report",
       "feature": "Report Generation",
-      "dependencies": ["task-070"],
+      "dependencies": [
+        "task-070"
+      ],
       "description": "Add ability to filter findings by severity in report",
       "acceptance_criteria": [
         "--severity flag accepts severity levels",
@@ -1519,13 +1756,16 @@
         "Test with multiple severities",
         "Check count is correct",
         "Test without filter"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-072",
       "title": "Add evidence archive creation",
       "feature": "Report Generation",
-      "dependencies": ["task-070"],
+      "dependencies": [
+        "task-070"
+      ],
       "description": "Create a zip archive of all evidence files with report",
       "acceptance_criteria": [
         "evidence.zip is created with report",
@@ -1540,13 +1780,16 @@
         "Extract and verify contents",
         "Check directory structure",
         "Verify all evidence is included"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-073",
       "title": "Add color-coded output to terminal",
       "feature": "CLI",
-      "dependencies": ["task-016"],
+      "dependencies": [
+        "task-016"
+      ],
       "description": "Add color to terminal output for better readability",
       "acceptance_criteria": [
         "Success messages are green",
@@ -1561,13 +1804,16 @@
         "Check errors are red",
         "Test with NO_COLOR=1",
         "Verify colors are disabled"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-074",
       "title": "Add interactive menu for finding review",
       "feature": "CLI",
-      "dependencies": ["task-041"],
+      "dependencies": [
+        "task-041"
+      ],
       "description": "Create interactive menu for reviewing findings",
       "acceptance_criteria": [
         "Menu shows finding details",
@@ -1583,13 +1829,16 @@
         "Test Reject option",
         "Test View Evidence",
         "Test Modify option"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-075",
       "title": "Create mock test environment for integration tests",
       "feature": "Testing Infrastructure",
-      "dependencies": ["task-001"],
+      "dependencies": [
+        "task-001"
+      ],
       "description": "Create test utilities for mocking network services",
       "acceptance_criteria": [
         "TestEnvironment class exists",
@@ -1604,13 +1853,16 @@
         "Verify service is accessible",
         "Test service responds to requests",
         "Stop service and verify cleanup"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-076",
       "title": "Create test fixtures for common test data",
       "feature": "Testing Infrastructure",
-      "dependencies": ["task-054"],
+      "dependencies": [
+        "task-054"
+      ],
       "description": "Create pytest fixtures for engagement, findings, tasks",
       "acceptance_criteria": [
         "engagement fixture creates test engagement",
@@ -1625,13 +1877,16 @@
         "Write test using finding fixture",
         "Run tests and verify fixtures work",
         "Check temp cleanup"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-077",
       "title": "Add error handling for network unreachable",
       "feature": "Error Handling",
-      "dependencies": ["task-011"],
+      "dependencies": [
+        "task-011"
+      ],
       "description": "Handle network unreachable errors gracefully",
       "acceptance_criteria": [
         "NetworkError is raised on unreachable network",
@@ -1646,13 +1901,16 @@
         "Check error is logged",
         "Verify next task runs",
         "Check context is updated"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-078",
       "title": "Add error handling for invalid network CIDR",
       "feature": "Error Handling",
-      "dependencies": ["task-017"],
+      "dependencies": [
+        "task-017"
+      ],
       "description": "Validate network CIDR notation in init command",
       "acceptance_criteria": [
         "Invalid CIDR raises ValidationError",
@@ -1667,13 +1925,16 @@
         "Check error message is helpful",
         "Verify command exits with error",
         "Check no engagement directory created"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-079",
       "title": "Add configuration file support",
       "feature": "Configuration",
-      "dependencies": ["task-001"],
+      "dependencies": [
+        "task-001"
+      ],
       "description": "Support ~/.pentest-workflow/config.yaml for user settings",
       "acceptance_criteria": [
         "Config file is loaded on startup",
@@ -1688,13 +1949,16 @@
         "Run commands and verify config is used",
         "Test missing config uses defaults",
         "Test invalid config is handled"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-080",
       "title": "Add engagement list command",
       "feature": "CLI",
-      "dependencies": ["task-016"],
+      "dependencies": [
+        "task-016"
+      ],
       "description": "Add command to list all engagements",
       "acceptance_criteria": [
         "list command shows all engagements",
@@ -1709,13 +1973,16 @@
         "Verify all are shown",
         "Verify details are correct",
         "Test status filtering"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-081",
       "title": "Add engagement delete command",
       "feature": "CLI",
-      "dependencies": ["task-080"],
+      "dependencies": [
+        "task-080"
+      ],
       "description": "Add command to delete an engagement",
       "acceptance_criteria": [
         "delete command accepts engagement path",
@@ -1731,13 +1998,16 @@
         "Confirm deletion",
         "Verify directory is removed",
         "Test deleting running engagement fails"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-082",
       "title": "Implement markdown report template with findings table",
       "feature": "Report Generation",
-      "dependencies": ["task-069"],
+      "dependencies": [
+        "task-069"
+      ],
       "description": "Complete the markdown report template with proper formatting",
       "acceptance_criteria": [
         "Report has professional formatting",
@@ -1752,13 +2022,16 @@
         "Check findings table columns",
         "Verify severity grouping",
         "Check evidence formatting"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-083",
       "title": "Add executive summary generation",
       "feature": "Report Generation",
-      "dependencies": ["task-070"],
+      "dependencies": [
+        "task-070"
+      ],
       "description": "Generate executive summary from findings",
       "acceptance_criteria": [
         "Summary includes critical finding count",
@@ -1773,13 +2046,16 @@
         "Check critical/high counts are correct",
         "Verify risk assessment is present",
         "Check summary is concise"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-084",
       "title": "Add findings export to JSON",
       "feature": "Report Generation",
-      "dependencies": ["task-070"],
+      "dependencies": [
+        "task-070"
+      ],
       "description": "Export findings to JSON format",
       "acceptance_criteria": [
         "--format json flag works",
@@ -1794,13 +2070,16 @@
         "Validate JSON syntax",
         "Check all fields present",
         "Test JSON can be loaded"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-085",
       "title": "Create end-to-end demo script",
       "feature": "Documentation",
-      "dependencies": ["task-058"],
+      "dependencies": [
+        "task-058"
+      ],
       "description": "Create demo script showing all MVP features",
       "acceptance_criteria": [
         "demo.sh script exists",
@@ -1815,13 +2094,16 @@
         "Verify tasks run",
         "Verify findings are shown",
         "Check report is generated"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-086",
       "title": "Create man page documentation",
       "feature": "Documentation",
-      "dependencies": ["task-059"],
+      "dependencies": [
+        "task-059"
+      ],
       "description": "Create Unix man page for CLI",
       "acceptance_criteria": [
         "pentest-workflow.1 man page exists",
@@ -1835,13 +2117,19 @@
         "Verify all commands documented",
         "Check examples are present",
         "Test man page installation"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "task-087",
       "title": "Perform full system integration test",
       "feature": "Testing",
-      "dependencies": ["task-052", "task-053", "task-072", "task-082"],
+      "dependencies": [
+        "task-052",
+        "task-053",
+        "task-072",
+        "task-082"
+      ],
       "description": "Complete end-to-end test of all MVP features",
       "acceptance_criteria": [
         "All 5 tools work correctly",
@@ -1857,7 +2145,632 @@
         "Verify rules are learned",
         "Generate report",
         "Verify all PRD criteria are met"
-      ]
+      ],
+      "status": "done"
+    },
+    {
+      "id": "task-088",
+      "title": "Add credential management system",
+      "feature": "Credential Management",
+      "dependencies": [
+        "task-004"
+      ],
+      "description": "Create secure credential storage and management system for credentialed enumeration",
+      "acceptance_criteria": [
+        "CredentialManager class with add(), get(), delete(), list() methods",
+        "Credentials stored encrypted in ~/.pentest-workflow/credentials.json",
+        "Supports username/password pairs",
+        "Supports NTLM hashes",
+        "Supports credential tags/domains",
+        "Credentials never logged or displayed in plaintext",
+        "Encryption at rest using cryptography library"
+      ],
+      "test_steps": [
+        "Import CredentialManager from pentest_workflow.credentials",
+        "Add test credentials for a domain",
+        "Verify credentials are encrypted in storage",
+        "Retrieve credentials and verify they match",
+        "List all credentials and verify tags work",
+        "Delete credentials and verify removal",
+        "Test that plaintext passwords are never logged"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "task-089",
+      "title": "Create credentialed SMB enumeration task",
+      "feature": "Credentialed Enumeration",
+      "dependencies": [
+        "task-088",
+        "task-027"
+      ],
+      "description": "Implement SMB enumeration with credentials using crackmapexec",
+      "acceptance_criteria": [
+        "CredentialedSMBEnumTask class extends SMBEnumTask",
+        "Accepts credential ID or username/password",
+        "Uses crackmapexec with -u and -p flags",
+        "Parses authentication results",
+        "Detects admin access",
+        "Enumerates shares with access",
+        "Creates findings for privileged access"
+      ],
+      "test_steps": [
+        "Create CredentialedSMBEnumTask with valid credentials",
+        "Execute task against test target",
+        "Verify authentication succeeds",
+        "Verify shares are enumerated",
+        "Verify admin access is detected",
+        "Check findings are created for privileged access",
+        "Test with invalid credentials fails gracefully"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "task-090",
+      "title": "Add LDAP/Active Directory enumeration",
+      "feature": "Credentialed Enumeration",
+      "dependencies": [
+        "task-088"
+      ],
+      "description": "Implement LDAP enumeration for Active Directory discovery",
+      "acceptance_criteria": [
+        "LDAPEnumTask class with domain and credentials",
+        "Uses ldapsearch or python-ldap",
+        "Enumerates domain users",
+        "Enumerates domain groups",
+        "Enumerates group memberships",
+        "Detects privileged accounts (Domain Admins, Enterprise Admins)",
+        "Parses organizational units",
+        "Creates findings for AD misconfigurations"
+      ],
+      "test_steps": [
+        "Create LDAPEnumTask with domain credentials",
+        "Execute task against test domain controller",
+        "Verify users are enumerated",
+        "Verify groups are discovered",
+        "Check privileged groups are identified",
+        "Verify findings are created for misconfigurations",
+        "Test with no LDAP available fails gracefully"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "task-091",
+      "title": "Add BloodHound integration",
+      "feature": "Advanced Tools",
+      "dependencies": [
+        "task-090"
+      ],
+      "description": "Integrate BloodHound for AD relationship mapping",
+      "acceptance_criteria": [
+        "BloodHoundCollector class for data collection",
+        "Uses SharpHound or BloodHound.py",
+        "Collects AD relationships",
+        "Stores JSON output in evidence directory",
+        "Parses critical paths to domain admin",
+        "Creates findings for attack paths",
+        "Generates summary of privileged relationships"
+      ],
+      "test_steps": [
+        "Create BloodHoundCollector instance",
+        "Execute collection against test domain",
+        "Verify JSON files are created in evidence",
+        "Parse output and verify relationships found",
+        "Check attack paths are identified",
+        "Verify findings include attack path details",
+        "Test without domain access fails gracefully"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "task-092",
+      "title": "Add impacket tools integration",
+      "feature": "Advanced Tools",
+      "dependencies": [
+        "task-088"
+      ],
+      "description": "Integrate impacket suite tools (secretsdump, wmiexec, psexec, etc.)",
+      "acceptance_criteria": [
+        "ImpacketRunner class with tool-specific methods",
+        "Supports secretsdump for credential extraction",
+        "Supports wmiexec for command execution",
+        "Supports psexec for service execution",
+        "Supports GetUserSPNs for Kerberoasting",
+        "Supports findDelegation for delegation discovery",
+        "Each tool has proper output parsing",
+        "Creates findings for discovered credentials"
+      ],
+      "test_steps": [
+        "Create ImpacketRunner instance",
+        "Test secretsdump against test target",
+        "Verify credentials are extracted from output",
+        "Test wmiexec command execution",
+        "Verify output is captured",
+        "Test GetUserSPNs for SPN discovery",
+        "Check findings are created for delegation",
+        "Verify all tools handle failures gracefully"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "task-093",
+      "title": "Create web dashboard backend with FastAPI",
+      "feature": "Dashboard",
+      "dependencies": [
+        "task-004"
+      ],
+      "description": "Implement FastAPI backend for web dashboard",
+      "acceptance_criteria": [
+        "FastAPI application in src/pentest_workflow/dashboard/",
+        "GET /api/engagements - list all engagements",
+        "GET /api/engagements/{id} - get engagement details",
+        "GET /api/engagements/{id}/findings - get findings",
+        "GET /api/engagements/{id}/tasks - get task status",
+        "POST /api/engagements/{id}/findings/{id}/validate - validate finding",
+        "WebSocket /ws/engagements/{id} - real-time task updates",
+        "CORS enabled for frontend",
+        "API documentation with /docs"
+      ],
+      "test_steps": [
+        "Start FastAPI server with uvicorn",
+        "Access /docs and verify API documentation",
+        "Test GET /api/engagements returns list",
+        "Test GET /api/engagements/{id} returns details",
+        "Test findings endpoint",
+        "Connect WebSocket and verify it works",
+        "Test validation endpoint",
+        "Verify CORS is configured"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "task-094",
+      "title": "Create web dashboard frontend",
+      "feature": "Dashboard",
+      "dependencies": [
+        "task-093"
+      ],
+      "description": "Implement React-based web dashboard UI",
+      "acceptance_criteria": [
+        "React app in src/pentest_workflow/dashboard/frontend/",
+        "Engagement list view with status indicators",
+        "Engagement detail view with findings table",
+        "Task progress visualization",
+        "Finding review interface",
+        "Real-time updates via WebSocket",
+        "Responsive design for mobile/tablet",
+        "Dark theme support",
+        "Build to static assets for serving"
+      ],
+      "test_steps": [
+        "Install frontend dependencies",
+        "Run development server",
+        "Verify engagement list loads",
+        "Click engagement and verify details load",
+        "Check findings table displays correctly",
+        "Test finding review interface",
+        "Verify real-time updates work",
+        "Test responsive design on different screen sizes",
+        "Build production version"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "task-095",
+      "title": "Add real-time task monitoring to dashboard",
+      "feature": "Dashboard",
+      "dependencies": [
+        "task-093",
+        "task-094"
+      ],
+      "description": "Implement real-time task execution monitoring",
+      "acceptance_criteria": [
+        "WebSocket broadcasts task start/complete/fail",
+        "Live task progress updates",
+        "Current task indicator with status",
+        "Task queue visualization",
+        "Output streaming for active tasks",
+        "Auto-refresh of engagement status",
+        "Task history timeline"
+      ],
+      "test_steps": [
+        "Start engagement from CLI",
+        "Open dashboard and observe real-time updates",
+        "Verify task start events are received",
+        "Verify task completion updates status",
+        "Check progress indicators update correctly",
+        "Test task failure handling",
+        "Verify output streaming works",
+        "Check task history timeline"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "task-096",
+      "title": "Add screenshot capture for findings",
+      "feature": "Evidence Capture",
+      "dependencies": [
+        "task-014"
+      ],
+      "description": "Implement screenshot capture functionality for critical findings",
+      "acceptance_criteria": [
+        "ScreenshotCapture class with capture(url) method",
+        "Uses playwright or selenium for headless capture",
+        "Captures full page screenshots",
+        "Stores screenshots in evidence/{task_id}/screenshots/",
+        "Associates screenshots with findings",
+        "Supports multiple screenshots per finding",
+        "Generates thumbnails for dashboard",
+        "Screenshots included in evidence archive"
+      ],
+      "test_steps": [
+        "Create ScreenshotCapture instance",
+        "Capture screenshot of test URL",
+        "Verify screenshot file is created",
+        "Check thumbnail is generated",
+        "Associate screenshot with finding",
+        "Verify screenshot appears in evidence archive",
+        "Test with invalid URL fails gracefully",
+        "Test multiple screenshots for single finding"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "task-097",
+      "title": "Add session management to dashboard",
+      "feature": "Dashboard",
+      "dependencies": [
+        "task-093"
+      ],
+      "description": "Implement user authentication and session management",
+      "acceptance_criteria": [
+        "Login page with username/password",
+        "JWT token-based authentication",
+        "Session timeout after inactivity",
+        "Logout functionality",
+        "Protected routes require auth",
+        "API endpoints validate tokens",
+        "Refresh token support",
+        "Password hashing with bcrypt"
+      ],
+      "test_steps": [
+        "Access dashboard without auth - verify redirect to login",
+        "Login with valid credentials",
+        "Verify JWT token is stored",
+        "Access protected route with valid token",
+        "Test session timeout expires correctly",
+        "Test logout invalidates session",
+        "Test invalid token is rejected",
+        "Verify refresh token works"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "task-098",
+      "title": "Add findings review UI to dashboard",
+      "feature": "Dashboard",
+      "dependencies": [
+        "task-094",
+        "task-097"
+      ],
+      "description": "Create interactive findings review interface",
+      "acceptance_criteria": [
+        "Findings table with sortable columns",
+        "Filter by severity, status, type",
+        "Detail view for each finding",
+        "Evidence viewer for output files",
+        "Screenshot gallery for visual findings",
+        "Confirm/Reject buttons with reason input",
+        "Edit finding modal",
+        "Bulk actions for multiple findings",
+        "Real-time status updates"
+      ],
+      "test_steps": [
+        "Open findings review page",
+        "Verify table loads with findings",
+        "Test filtering by severity",
+        "Click finding and verify detail view opens",
+        "View evidence file in viewer",
+        "Test screenshot gallery",
+        "Confirm a finding and verify status updates",
+        "Reject finding with reason",
+        "Test bulk select and actions",
+        "Verify real-time updates work"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "task-099",
+      "title": "Add dashboard authentication configuration",
+      "feature": "Dashboard",
+      "dependencies": [
+        "task-097"
+      ],
+      "description": "Configure dashboard authentication with user management",
+      "acceptance_criteria": [
+        "Default admin user created on first run",
+        "Password change required on first login",
+        "User creation endpoint for admins",
+        "Role-based access (admin, viewer)",
+        "API key generation for automation",
+        "Configurable session timeout",
+        "Audit logging for auth events",
+        "Password complexity requirements"
+      ],
+      "test_steps": [
+        "Start dashboard for first time",
+        "Login with default admin credentials",
+        "Verify password change prompt appears",
+        "Change password successfully",
+        "Create new user via API",
+        "Test login with new user",
+        "Generate API key for automation",
+        "Test API key authentication",
+        "Verify audit logs are created",
+        "Test role-based access restrictions"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "task-100",
+      "title": "Add credentialed enumeration phase to orchestrator",
+      "feature": "Orchestrator",
+      "dependencies": [
+        "task-089",
+        "task-090",
+        "task-091",
+        "task-092"
+      ],
+      "description": "Add enum_credentialed phase to orchestrator",
+      "acceptance_criteria": [
+        "enum_credentialed phase added to phase enum",
+        "Credentialed tasks run after uncredentialed complete",
+        "Prompts for credentials before phase starts",
+        "Validates credentials before execution",
+        "Runs credentialed SMB, LDAP, BloodHound, impacket",
+        "Creates findings from credentialed output",
+        "Updates context with discovered privileged accounts",
+        "Can be skipped if no credentials available"
+      ],
+      "test_steps": [
+        "Initialize engagement",
+        "Run uncredentialed phase to completion",
+        "Start credentialed phase",
+        "Verify credential prompt appears",
+        "Enter valid credentials",
+        "Verify credentialed tasks execute",
+        "Check findings are created",
+        "Verify privileged accounts are stored",
+        "Test phase skip with no credentials",
+        "Test invalid credentials are rejected"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "task-101",
+      "title": "Add dashboard CLI command",
+      "feature": "CLI",
+      "dependencies": [
+        "task-093"
+      ],
+      "description": "Add dashboard command to start web interface",
+      "acceptance_criteria": [
+        "dashboard command with --host and --port options",
+        "Starts FastAPI server with uvicorn",
+        "Shows dashboard URL in output",
+        "Supports --reload for development",
+        "Supports --production for production mode",
+        "Validates host/port are available",
+        "Graceful shutdown on Ctrl+C",
+        "Logs server startup and requests"
+      ],
+      "test_steps": [
+        "Run 'pentest-workflow dashboard'",
+        "Verify server starts on default port",
+        "Check dashboard URL is displayed",
+        "Access URL in browser",
+        "Verify API docs are accessible",
+        "Test --host and --port options",
+        "Test --reload mode",
+        "Stop server with Ctrl+C",
+        "Verify graceful shutdown"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "task-102",
+      "title": "Add auto-screenshot for web findings",
+      "feature": "Evidence Capture",
+      "dependencies": [
+        "task-096"
+      ],
+      "description": "Automatically capture screenshots for web-based findings",
+      "acceptance_criteria": [
+        "Auto-captures screenshots for HTTP/HTTPS discoveries",
+        "Triggers on port 80/443 findings",
+        "Triggers on web tech detection",
+        "Captures on directory discoveries",
+        "Screenshots linked to findings automatically",
+        "Configurable capture delay",
+        "Can be disabled via config",
+        "Handles authentication for protected pages"
+      ],
+      "test_steps": [
+        "Create web finding on port 80",
+        "Verify screenshot is auto-captured",
+        "Create finding for port 443",
+        "Verify HTTPS screenshot works",
+        "Test directory discovery triggers screenshot",
+        "Configure capture delay",
+        "Disable auto-capture in config",
+        "Test authenticated page capture"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "task-103",
+      "title": "Add credential spray attack task",
+      "feature": "Credentialed Enumeration",
+      "dependencies": [
+        "task-088"
+      ],
+      "description": "Implement credential spraying for password validation",
+      "acceptance_criteria": [
+        "CredentialSprayTask class",
+        "Accepts list of usernames and password",
+        "Uses crackmapexec for spraying",
+        "Rate-limited to avoid lockouts",
+        "Configurable delay between attempts",
+        "Tracks successful credentials",
+        "Creates findings for valid credentials",
+        "Respects spray best practices"
+      ],
+      "test_steps": [
+        "Create CredentialSprayTask with test users",
+        "Execute with low delay",
+        "Verify rate limiting works",
+        "Test with valid credentials",
+        "Verify successful auth is detected",
+        "Check findings are created",
+        "Test with all invalid credentials",
+        "Verify lockout protection works"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "task-104",
+      "title": "Add AS-REP roasting enumeration",
+      "feature": "Credentialed Enumeration",
+      "dependencies": [
+        "task-088"
+      ],
+      "description": "Implement AS-REP roasting detection",
+      "acceptance_criteria": [
+        "AsRepRoastTask class",
+        "Uses impacket's GetNPUsers",
+        "Identifies accounts without pre-auth",
+        "Extracts crackable hashes",
+        "Creates findings for vulnerable accounts",
+        "Stores hashes in evidence",
+        "Supports Kerberoasting with GetUserSPNs",
+        "Parses output for crackable hashes"
+      ],
+      "test_steps": [
+        "Create AsRepRoastTask for test domain",
+        "Execute against domain controller",
+        "Verify accounts without pre-auth are found",
+        "Check hashes are extracted",
+        "Verify findings include vulnerability details",
+        "Test GetUserSPNs for Kerberoasting",
+        "Verify hash storage in evidence",
+        "Test with no vulnerable accounts"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "task-105",
+      "title": "Add dashboard engagement creation",
+      "feature": "Dashboard",
+      "dependencies": [
+        "task-098",
+        "task-099"
+      ],
+      "description": "Add UI for creating new engagements",
+      "acceptance_criteria": [
+        "Create engagement form in dashboard",
+        "Fields: name, network/CIDR, description",
+        "Network validation in UI",
+        "Tool availability check on creation",
+        "Shows created engagement details",
+        "Redirects to engagement view",
+        "Error handling for invalid input",
+        "Supports bulk creation"
+      ],
+      "test_steps": [
+        "Open dashboard and click New Engagement",
+        "Fill in engagement details",
+        "Test network validation",
+        "Submit form",
+        "Verify engagement is created",
+        "Check redirect to engagement view",
+        "Test with invalid network",
+        "Verify error message appears",
+        "Test bulk creation"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "task-106",
+      "title": "Add dashboard report generation",
+      "feature": "Dashboard",
+      "dependencies": [
+        "task-070",
+        "task-098"
+      ],
+      "description": "Add report generation and download to dashboard",
+      "acceptance_criteria": [
+        "Generate report button in engagement view",
+        "Format selection: markdown, JSON, PDF",
+        "Severity filtering options",
+        "Real-time generation progress",
+        "Download generated report",
+        "Email report option",
+        "Report history with timestamps",
+        "Scheduled report generation"
+      ],
+      "test_steps": [
+        "Open engagement in dashboard",
+        "Click Generate Report",
+        "Select markdown format",
+        "Verify generation progress",
+        "Download report",
+        "Verify file is correct",
+        "Test JSON format",
+        "Test severity filtering",
+        "Generate multiple reports",
+        "Check report history"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "task-107",
+      "title": "Phase 2 integration tests",
+      "feature": "Testing",
+      "dependencies": [
+        "task-100",
+        "task-101",
+        "task-102"
+      ],
+      "description": "Comprehensive integration tests for Phase 2 features",
+      "acceptance_criteria": [
+        "test_credentialed_workflow() tests full credentialed phase",
+        "test_dashboard_api() tests all API endpoints",
+        "test_dashboard_ui() tests frontend interactions",
+        "test_screenshot_capture() tests screenshot functionality",
+        "test_bloodhound_integration() tests BloodHound data collection",
+        "test_impacket_tools() tests all impacket integrations",
+        "test_credential_security() tests credential encryption",
+        "test_real_time_updates() tests WebSocket functionality",
+        "All tests pass with >80% coverage"
+      ],
+      "test_steps": [
+        "Run test_credentialed_workflow",
+        "Verify all credentialed tasks execute",
+        "Run test_dashboard_api",
+        "Verify all endpoints work",
+        "Run test_dashboard_ui",
+        "Verify UI interactions work",
+        "Run test_screenshot_capture",
+        "Verify screenshots are captured",
+        "Run test_bloodhound_integration",
+        "Run test_impacket_tools",
+        "Run test_credential_security",
+        "Verify encryption works",
+        "Run test_real_time_updates",
+        "Run pytest with coverage",
+        "Verify >80% coverage for Phase 2 code"
+      ],
+      "status": "done"
     }
   ],
   "execution_order": [
@@ -1947,6 +2860,26 @@
     "task-084",
     "task-085",
     "task-086",
-    "task-087"
+    "task-087",
+    "task-088",
+    "task-089",
+    "task-090",
+    "task-091",
+    "task-092",
+    "task-093",
+    "task-094",
+    "task-095",
+    "task-096",
+    "task-097",
+    "task-098",
+    "task-099",
+    "task-100",
+    "task-101",
+    "task-102",
+    "task-103",
+    "task-104",
+    "task-105",
+    "task-106",
+    "task-107"
   ]
 }

@@ -1,3 +1,4 @@
+# Python
 __pycache__/
 *.py[cod]
 *$py.class
@@ -9,7 +10,25 @@ dist/
 build/
 .pytest_cache/
 .coverage
+
 # screenshots/ - tracked for task verification evidence
 *.log
 .data/
 engagements/
+
+# Output and evidence directories
+output/
+evidence/
+demo_output/
+.pentest_workflow/
+
+# Test outputs
+report.md
+*.log
+
+# Temporary files
+app_spec.txt
+test_*.txt
+verification-*.png
+FINAL_VERIFICATION_REPORT.md
+test_verification_*.md

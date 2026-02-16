@@ -22,7 +22,7 @@ async def test_dashboard_api_root():
     assert response.status_code == 200
     data = response.json()
     assert data["name"] == "Pentest Workflow Dashboard API"
-    assert data["version"] == "0.2.0"
+    assert data["version"] == "0.3.0"
     assert "endpoints" in data
 
 

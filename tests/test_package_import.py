@@ -16,7 +16,7 @@ def test_package_import():
     assert hasattr(pentest_workflow, '__author__')
     assert hasattr(pentest_workflow, '__description__')
 
-    assert pentest_workflow.__version__ == "0.1.0"
+    assert pentest_workflow.__version__ == "0.3.0"
     assert pentest_workflow.__author__ == "Pentest Workflow Team"
     assert "security testing" in pentest_workflow.__description__.lower()
 

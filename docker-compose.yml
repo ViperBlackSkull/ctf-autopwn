@@ -1,26 +1,36 @@
 version: '3.8'
 
 services:
+  # Main pentest-workflow service
   pentest-workflow:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
     container_name: pentest-workflow
     network_mode: host  # Needed for network scanning
     privileged: true    # Needed for some security tools
+    cap_add:
+      - NET_ADMIN       # For network operations
+      - NET_RAW         # For raw socket access (nmap)
     volumes:
       # Mount local directory for output
       - ./output:/app/output
       - ./evidence:/app/evidence
+      - ./demo_output:/app/demo_output
       # Persist engagement data
       - pentest-data:/root/.pentest-workflow
     environment:
       - PW_MASTER_PASSWORD=${PW_MASTER_PASSWORD:-default-password-change-me}
       - PYTHONUNBUFFERED=1
-    # Override default command
-    command: ["python", "-m", "pentest_workflow.cli", "status"]
+      - DEBIAN_FRONTEND=noninteractive
+    # Default to bash shell for interactive use
+    command: ["/bin/bash"]
 
   # Dashboard service
   dashboard:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
     container_name: pentest-dashboard
     ports:
       - "8000:8000"
@@ -28,9 +38,32 @@ services:
       - pentest-data:/root/.pentest-workflow
     environment:
       - PW_MASTER_PASSWORD=${PW_MASTER_PASSWORD:-default-password-change-me}
-    command: ["python", "-m", "pentest_workflow.cli", "dashboard", "--port", "8000", "--host", "0.0.0.0"]
+      - PYTHONUNBUFFERED=1
+    command: ["python3", "-m", "pentest_workflow.cli", "dashboard", "--port", "8000", "--host", "0.0.0.0"]
     profiles:
       - dashboard
+
+  # Interactive shell for manual testing
+  shell:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: pentest-shell
+    network_mode: host
+    privileged: true
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    volumes:
+      - ./output:/app/output
+      - ./evidence:/app/evidence
+      - pentest-data:/root/.pentest-workflow
+    environment:
+      - PW_MASTER_PASSWORD=${PW_MASTER_PASSWORD:-default-password-change-me}
+      - PYTHONUNBUFFERED=1
+    command: ["/bin/bash"]
+    profiles:
+      - shell
 
 volumes:
   pentest-data:

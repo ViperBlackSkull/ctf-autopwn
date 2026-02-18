@@ -1,0 +1,132 @@
+================================================================================
+TASK-040: Confidence Scoring Test Results
+Issue #51: Add confidence scoring to validation
+================================================================================
+
+Test Command: python -m pytest tests/test_finding_validator.py -v --no-cov
+
+================================================================================
+All Finding Validator Tests (52 total):
+================================================================================
+
+tests/test_finding_validator.py::TestFindingValidatorInit::test_init_default_params PASSED
+tests/test_finding_validator.py::TestFindingValidatorInit::test_init_custom_similarity_threshold PASSED
+tests/test_finding_validator.py::TestFindingValidatorInit::test_init_custom_timeout PASSED
+tests/test_finding_validator.py::TestFindingValidatorInit::test_init_invalid_similarity_threshold_low PASSED
+tests/test_finding_validator.py::TestFindingValidatorInit::test_init_invalid_similarity_threshold_high PASSED
+tests/test_finding_validator.py::TestValidationResultData::test_validation_result_data_creation PASSED
+tests/test_finding_validator.py::TestValidationResultData::test_validation_result_data_with_all_fields PASSED
+tests/test_finding_validator.py::TestFindingValidatorValidate::test_validate_reproducible_finding PASSED
+tests/test_finding_validator.py::TestFindingValidatorValidate::test_validate_finding_without_command PASSED
+tests/test_finding_validator.py::TestFindingValidatorValidate::test_validate_finding_empty_command PASSED
+tests/test_finding_validator.py::TestFindingValidatorValidate::test_validate_nonexistent_tool PASSED
+tests/test_finding_validator.py::TestFindingValidatorValidate::test_validate_different_output PASSED
+tests/test_finding_validator.py::TestFindingValidatorValidate::test_validate_no_original_output PASSED
+tests/test_finding_validator.py::TestFindingValidatorValidate::test_validate_with_timeout PASSED
+tests/test_finding_validator.py::TestFindingValidatorValidate::test_validate_custom_similarity_threshold PASSED
+tests/test_finding_validator.py::TestFindingValidatorValidateAndUpdate::test_validate_and_update_sets_validation PASSED
+tests/test_finding_validator.py::TestFindingValidatorValidateAndUpdate::test_validate_and_updates_timestamp PASSED
+tests/test_finding_validator.py::TestFindingValidatorValidateAndUpdate::test_validate_and_update_returns_result PASSED
+tests/test_finding_validator.py::TestFindingValidatorCalculateSimilarity::test_identical_outputs PASSED
+tests/test_finding_validator.py::TestFindingValidatorCalculateSimilarity::test_completely_different_outputs PASSED
+tests/test_finding_validator.py::TestFindingValidatorCalculateSimilarity::test_empty_outputs PASSED
+tests/test_finding_validator.py::TestFindingValidatorCalculateSimilarity::test_one_empty_output PASSED
+tests/test_finding_validator.py::TestFindingValidatorCalculateSimilarity::test_similar_outputs PASSED
+tests/test_finding_validator.py::TestFindingValidatorCalculateSimilarity::test_multiline_outputs PASSED
+tests/test_finding_validator.py::TestFindingValidatorNormalizeOutput::test_normalize_timestamps PASSED
+tests/test_finding_validator.py::TestFindingValidatorNormalizeOutput::test_normalize_whitespace PASSED
+tests/test_finding_validator.py::TestFindingValidatorNormalizeOutput::test_normalize_empty_output PASSED
+tests/test_finding_validator.py::TestFindingValidatorNormalizeOutput::test_normalize_line_endings PASSED
+tests/test_finding_validator.py::TestFindingValidatorCalculateConfidence::test_high_similarity_success PASSED
+tests/test_finding_validator.py::TestFindingValidatorCalculateConfidence::test_high_similarity_failure PASSED
+tests/test_finding_validator.py::TestFindingValidatorCalculateConfidence::test_low_similarity PASSED
+tests/test_finding_validator.py::TestFindingValidatorCalculateConfidence::test_zero_similarity PASSED
+tests/test_finding_validator.py::TestFindingValidatorEdgeCases::test_validate_command_with_special_characters PASSED
+tests/test_finding_validator.py::TestFindingValidatorEdgeCases::test_validate_very_long_output PASSED
+tests/test_finding_validator.py::TestFindingValidatorEdgeCases::test_validate_unicode_output PASSED
+tests/test_finding_validator.py::TestFindingValidatorEdgeCases::test_validate_command_with_pipe_syntax PASSED
+tests/test_finding_validator.py::TestImportFromModule::test_import_finding_validator PASSED
+tests/test_finding_validator.py::TestImportFromModule::test_import_validation_result_data PASSED
+tests/test_finding_validator.py::TestImportFromModule::test_finding_validator_is_callable PASSED
+tests/test_finding_validator.py::TestFindingValidatorWithMultipleFindings::test_validate_multiple_findings PASSED
+
+================================================================================
+TASK-040 Confidence Scoring Tests (12 total):
+================================================================================
+
+tests/test_finding_validator.py::TestTask040ConfidenceScoring::test_exact_match_confidence_is_one_point_oh PASSED
+tests/test_finding_validator.py::TestTask040ConfidenceScoring::test_partial_match_reduces_confidence PASSED
+tests/test_finding_validator.py::TestTask040ConfidenceScoring::test_no_match_confidence_is_zero PASSED
+tests/test_finding_validator.py::TestTask040ConfidenceScoring::test_failure_to_reproduce_confidence_zero PASSED
+tests/test_finding_validator.py::TestTask040ConfidenceScoring::test_confidence_score_in_valid_range PASSED
+tests/test_finding_validator.py::TestTask040ConfidenceScoring::test_calculate_confidence_exact_match_returns_one PASSED
+tests/test_finding_validator.py::TestTask040ConfidenceScoring::test_calculate_confidence_partial_reduces_score PASSED
+tests/test_finding_validator.py::TestTask040ConfidenceScoring::test_calculate_confidence_zero_similarity PASSED
+tests/test_finding_validator.py::TestTask040ConfidenceScoring::test_confidence_stored_in_finding PASSED
+tests/test_finding_validator.py::TestTask040ConfidenceScoring::test_similarity_exact_match PASSED
+tests/test_finding_validator.py::TestTask040ConfidenceScoring::test_similarity_partial_match PASSED
+tests/test_finding_validator.py::TestTask040ConfidenceScoring::test_similarity_no_match PASSED
+
+============================== 52 passed in 0.20s ==============================
+
+================================================================================
+Acceptance Criteria Verification:
+================================================================================
+
+[X] Confidence score 0.0 to 1.0
+    - test_confidence_score_in_valid_range
+    - _calculate_confidence() returns values clamped between 0.0 and 1.0
+    - Code: return max(0.0, min(1.0, base_confidence))
+
+[X] Exact match = 1.0 confidence
+    - test_exact_match_confidence_is_one_point_oh
+    - test_calculate_confidence_exact_match_returns_one
+    - test_similarity_exact_match
+    - _calculate_similarity() returns 1.0 for identical strings
+    - _calculate_confidence(1.0, True) returns 1.0
+
+[X] Partial match reduces confidence
+    - test_partial_match_reduces_confidence
+    - test_calculate_confidence_partial_reduces_score
+    - test_similarity_partial_match
+    - Confidence is calculated based on similarity score
+
+[X] Failure to reproduce = 0.0 confidence
+    - test_no_match_confidence_is_zero
+    - test_failure_to_reproduce_confidence_zero
+    - test_calculate_confidence_zero_similarity
+    - test_similarity_no_match
+    - Empty command returns confidence 0.0
+    - _calculate_confidence(0.0, True) returns 0.0
+
+[X] Stores confidence in finding
+    - test_confidence_stored_in_finding
+    - validate_and_update() stores confidence in finding.validation.confidence
+    - Code: finding.validation = Validation(..., confidence=result_data.confidence, ...)
+
+================================================================================
+Implementation Details:
+================================================================================
+
+The confidence scoring is implemented in finding_validator.py with:
+
+1. _calculate_similarity(original, new) -> float [0.0, 1.0]
+   - Uses SequenceMatcher for string similarity
+   - Compares line-by-line overlap
+   - Weights: 60% string similarity + 40% line similarity
+
+2. _calculate_confidence(similarity, command_success) -> float [0.0, 1.0]
+   - Base confidence = similarity score
+   - Boost by 10% if command succeeded (capped at 1.0)
+   - Reduce by 20% if command failed
+
+3. validate() -> ValidationResultData
+   - Returns confidence score in result.confidence
+   - Returns similarity_score in result.similarity_score
+
+4. validate_and_update(finding)
+   - Stores confidence in finding.validation.confidence
+
+================================================================================
+Summary: ALL 52 TESTS PASSED - FEATURE VERIFIED
+================================================================================

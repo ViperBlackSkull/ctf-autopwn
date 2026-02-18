@@ -1,0 +1,151 @@
+=== DEMO SCRIPT TEST: Initialize Engagement ===
+[*] Initializing engagement: Demo Engagement
+  Scope: 192.0.2.0/24
+  Type: network
+[+] Engagement initialized successfully!
+
+Engagement Details:
+  Name:       Demo Engagement
+  Scope:      192.0.2.0/24
+  Type:       network
+  Output Dir: ./demo_output
+  Storage:    /home/viper/Code/your-claude-engineer/generations/pentest-workflow/.pentest_workflow/engagement_context.json
+
+[*] Use 'pentest-workflow status' to view engagement status.
+[*] Use 'pentest-workflow run' to start the workflow.
+
+╔══════════════════════════════════════════╗
+║         ENGAGEMENT STATUS                ║
+╚══════════════════════════════════════════╝
+
+Overview
+--------
+  Name:          Demo Engagement
+  Scope/Network: 192.0.2.0/24
+  Type:          network
+
+Current State
+-------------
+  Phase:         Reconnaissance
+
+Statistics
+----------
+  Tasks:         0/0 completed
+  Findings:      0 discovered
+  Hosts:         0 discovered
+
+Timeline
+--------
+  Started:       2026-02-15T05:18:46.967144
+  Created:       2026-02-15 05:18:46
+  Last Updated:  2026-02-15 05:18:46
+
+═══════════════════════════════════════════
+            DETAILED INFORMATION           
+═══════════════════════════════════════════
+
+Configuration
+-------------
+  Output Dir:        ./demo_output
+  Evidence Dir:      ./demo_output/evidence
+  Max Concurrent:    5
+  Timeout:           3600s
+  Auto-validate:     True
+  Verbose:           False
+
+Available Phase Transitions
+---------------------------
+  - Enum Uncredentialed
+  - Reporting
+
+[*] Custom Settings:
+    engagement_type: network
+    scope: 192.0.2.0/24
+
+[*] Storage: /home/viper/Code/your-claude-engineer/generations/pentest-workflow/.pentest_workflow/engagement_context.json
+
+============================================================
+  TASK EXECUTION
+============================================================
+
+[*] Description: Discover live hosts on 192.0.2.0/24
+[*] Detected task type: network_discovery
+[*] Target: 192.0.2.0/24
+
+Tool Selection
+----------------------------------------
+[*]   Tool: nmap
+[*]   Description: Network discovery and security auditing scanner for port scanning and service detection
+[*]   Available: Yes
+
+Execution Plan
+----------------------------------------
+[*]   Command: nmap -sC -sV -oN nmap_scan.txt 192.0.2.0/24
+[*]   Dry run: True
+[*]   Save evidence: True
+
+[+] Dry run complete - no commands executed
+
+============================================================
+  STARTING ENGAGEMENT WORKFLOW
+============================================================
+
+[*] Engagement: Demo Engagement
+[*] Scope: 192.0.2.0/24
+[*] Starting Phase: reconnaissance
+[*] Stop on Error: True
+[*] Save Evidence: True
+
+[*] Adding default tasks for reconnaissance phase...
+[+] Added 2 tasks to queue
+
+Task Queue:
+  Total tasks: 2
+    Reconnaissance: 2 tasks
+
+Tools to be used:
+  echo (2 task(s))
+
+Estimated Time:
+  1m 0s
+
+============================================================
+  DRY RUN MODE - NO TOOLS WILL BE EXECUTED
+============================================================
+
+Planned Tasks:
+  1. [TASK-728F4EDA] Host Discovery
+     Phase: Reconnaissance | Priority: HIGH
+     Command: echo Host discovery placeholder - integrate nmap here
+
+  2. [TASK-F9C717B8] Port Scan
+     Phase: Reconnaissance | Priority: MEDIUM
+     Command: echo Port scan placeholder - integrate nmap here
+
+
+Dry Run Summary:
+  Total tasks:     2
+  Estimated time:  1m 0s
+  Tools needed:    1
+
+Tool Availability Check:
+  echo: AVAILABLE
+
+[*] This was a dry run. No tools were executed.
+[*] Remove --dry-run flag to execute the workflow.
+[*] Generating report in markdown format...
+  Output file: ./demo_output/demo-report.md
+[+] Report generated: demo_output/demo-report.md
+
+[*] Total findings in report: 0
+[*] Generating report in json format...
+  Output file: ./demo_output/demo-report.json
+[+] JSON findings exported: demo_output/demo-report.json
+
+[*] Total findings exported: 0
+total 20
+drwxr-xr-x  3 viper viper 4096 Feb 15 05:19 .
+drwxr-xr-x 17 viper viper 4096 Feb 15 05:19 ..
+-rw-r--r--  1 viper viper  757 Feb 15 05:19 demo-report.json
+-rw-r--r--  1 viper viper 2806 Feb 15 05:19 demo-report.md
+drwxr-xr-x  2 viper viper 4096 Feb 15 05:19 evidence

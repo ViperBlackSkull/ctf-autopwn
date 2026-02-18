@@ -1,0 +1,28 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.0.2, pluggy-1.6.0 -- /home/viper/Code/your-claude-engineer/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/viper/Code/your-claude-engineer/generations/pentest-workflow
+configfile: pyproject.toml
+plugins: cov-7.0.0, anyio-4.12.1
+collecting ... collected 11 items
+
+tests/test_cli.py::TestColorCodedOutput::test_colors_constant_exists PASSED [  9%]
+tests/test_cli.py::TestColorCodedOutput::test_colors_constant_values PASSED [ 18%]
+tests/test_cli.py::TestColorCodedOutput::test_echo_success_output PASSED [ 27%]
+tests/test_cli.py::TestColorCodedOutput::test_echo_success_has_prefix PASSED [ 36%]
+tests/test_cli.py::TestColorCodedOutput::test_echo_error_has_prefix PASSED [ 45%]
+tests/test_cli.py::TestColorCodedOutput::test_echo_warning_has_prefix PASSED [ 54%]
+tests/test_cli.py::TestColorCodedOutput::test_echo_info_has_prefix PASSED [ 63%]
+tests/test_cli.py::TestColorCodedOutput::test_echo_highlight_no_prefix PASSED [ 72%]
+tests/test_cli.py::TestColorCodedOutput::test_echo_functions_callable PASSED [ 81%]
+tests/test_cli.py::TestColorCodedOutput::test_echo_functions_used_in_cli_commands PASSED [ 90%]
+tests/test_cli.py::TestColorCodedOutput::test_status_command_uses_color_output PASSED [100%]
+
+=============================== warnings summary ===============================
+../../.venv/lib/python3.14/site-packages/_pytest/config/__init__.py:1428
+  /home/viper/Code/your-claude-engineer/.venv/lib/python3.14/site-packages/_pytest/config/__init__.py:1428: PytestConfigWarning: Unknown config option: asyncio_mode
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 11 passed, 1 warning in 0.11s =========================

@@ -1,0 +1,113 @@
+================================================================================
+TEST 1: CLI Help with Logging Options
+================================================================================
+Usage: cli [OPTIONS] COMMAND [ARGS]...
+
+  Pentest Workflow - Autonomous Security Testing Workflow Orchestration Tool.
+
+  This CLI provides commands for managing penetration testing engagements,
+  running security tools, tracking findings, and generating reports.
+
+  Logging Options:
+    --verbose/-v       Enable INFO level logging
+    --debug/-d         Enable DEBUG level logging
+    --log-level LEVEL  Set explicit log level (DEBUG, INFO, WARNING, ERROR)
+    --log-file PATH    Write logs to a file
+
+  Environment Variables:
+    PENTEST_WORKFLOW_LOG_LEVEL  Default log level
+    PENTEST_WORKFLOW_LOG_FILE   Default log file path
+
+Options:
+  -v, --verbose                   Enable verbose output (INFO level)
+  -d, --debug                     Enable debug output (DEBUG level)
+  --log-level [debug|info|warning|error]
+                                  Set explicit log level (overrides --verbose
+                                  and --debug)
+  --log-file PATH                 Path to log file for persistent logging
+  --version                       Show the version and exit.
+  --help                          Show this message and exit.
+
+Commands:
+  init    Initialize a new penetration testing engagement.
+  report  Generate a report of the engagement findings.
+  run     Run a penetration testing workflow or specific tool.
+  status  Show the status of the current engagement.
+  task    Manage tasks within an engagement.
+
+
+================================================================================
+TEST 2: Init Command with --log-level DEBUG
+================================================================================
+2026-02-13 19:15:25 | DEBUG    | pentest_workflow:249 | Logging configured: level=DEBUG, file=none
+2026-02-13 19:15:25 | DEBUG    | pentest_workflow.cli:178 | CLI initialized
+2026-02-13 19:15:25 | DEBUG    | pentest_workflow.cli:279 | Starting command: init(name='Test', scope='192.168.1.0/24', type='network')
+2026-02-13 19:15:25 | DEBUG    | pentest_workflow.cli.init:384 | Starting engagement initialization
+2026-02-13 19:15:25 | DEBUG    | pentest_workflow.cli.init:385 | Parameters: name='Test', scope='192.168.1.0/24', type='network'
+2026-02-13 19:15:25 | DEBUG    | pentest_workflow.cli.init:386 | Output directory: ./output
+2026-02-13 19:15:25 | DEBUG    | pentest_workflow.cli.init:387 | Check tools: False
+[*] Initializing engagement: Test
+2026-02-13 19:15:25 | DEBUG    | pentest_workflow.cli.init:392 | Validating scope: 192.168.1.0/24
+  Scope: 192.168.1.0/24
+  Type: network
+2026-02-13 19:15:25 | DEBUG    | pentest_workflow.cli.init:397 | Checking for existing engagement
+2026-02-13 19:15:25 | DEBUG    | pentest_workflow.cli.init:399 | Storage path: /tmp/tmpsjh0cia2/.pentest_workflow/engagement_context.json
+2026-02-13 19:15:25 | DEBUG    | pentest_workflow.cli.init:420 | Creating engagement configuration
+[+] Engagement initialized successfully!
+
+Engagement Details:
+  Name:       Test
+  Scope:      192.168.1.0/24
+  Type:       network
+  Output Dir: ./output
+  Storage:    /tmp/tmpsjh0cia2/.pentest_workflow/engagement_context.json
+
+[*] Use 'pentest-workflow status' to view engagement status.
+[*] Use 'pentest-workflow run' to start the workflow.
+
+
+================================================================================
+TEST 3: Init Command with --log-file
+================================================================================
+2026-02-13 19:15:25 | DEBUG    | pentest_workflow:229 | Logging to file: pentest.log
+2026-02-13 19:15:25 | DEBUG    | pentest_workflow:249 | Logging configured: level=DEBUG, file=pentest.log
+2026-02-13 19:15:25 | DEBUG    | pentest_workflow.cli:178 | CLI initialized
+2026-02-13 19:15:25 | DEBUG    | pentest_workflow.cli:279 | Starting command: init(name='LogFileTest', scope='10.0.0.0/24', type='network')
+2026-02-13 19:15:25 | DEBUG    | pentest_workflow.cli.init:384 | Starting engagement initialization
+2026-02-13 19:15:25 | DEBUG    | pentest_workflow.cli.init:385 | Parameters: name='LogFileTest', scope='10.0.0.0/24', type='network'
+2026-02-13 19:15:25 | DEBUG    | pentest_workflow.cli.init:386 | Output directory: ./output
+2026-02-13 19:15:25 | DEBUG    | pentest_workflow.cli.init:387 | Check tools: False
+[*] Initializing engagement: LogFileTest
+2026-02-13 19:15:25 | DEBUG    | pentest_workflow.cli.init:392 | Validating scope: 10.0.0.0/24
+  Scope: 10.0.0.0/24
+  Type: network
+2026-02-13 19:15:25 | DEBUG    | pentest_workflow.cli.init:397 | Checking for existing engagement
+2026-02-13 19:15:25 | DEBUG    | pentest_workflow.cli.init:399 | Storage path: /tmp/tmpqp1np0u2/.pentest_workflow/engagement_context.json
+2026-02-13 19:15:25 | DEBUG    | pentest_workflow.cli.init:420 | Creating engagement configuration
+[+] Engagement initialized successfully!
+
+Engagement Details:
+  Name:       LogFileTest
+  Scope:      10.0.0.0/24
+  Type:       network
+  Output Dir: ./output
+  Storage:    /tmp/tmpqp1np0u2/.pentest_workflow/engagement_context.json
+
+[*] Use 'pentest-workflow status' to view engagement status.
+[*] Use 'pentest-workflow run' to start the workflow.
+
+
+--- Log file contents: ---
+2026-02-13 19:15:25 | DEBUG    | pentest_workflow:229 | Logging to file: pentest.log
+2026-02-13 19:15:25 | DEBUG    | pentest_workflow:249 | Logging configured: level=DEBUG, file=pentest.log
+2026-02-13 19:15:25 | DEBUG    | pentest_workflow.cli:178 | CLI initialized
+2026-02-13 19:15:25 | DEBUG    | pentest_workflow.cli:279 | Starting command: init(name='LogFileTest', scope='10.0.0.0/24', type='network')
+2026-02-13 19:15:25 | DEBUG    | pentest_workflow.cli.init:384 | Starting engagement initialization
+2026-02-13 19:15:25 | DEBUG    | pentest_workflow.cli.init:385 | Parameters: name='LogFileTest', scope='10.0.0.0/24', type='network'
+2026-02-13 19:15:25 | DEBUG    | pentest_workflow.cli.init:386 | Output directory: ./output
+2026-02-13 19:15:25 | DEBUG    | pentest_workflow.cli.init:387 | Check tools: False
+2026-02-13 19:15:25 | DEBUG    | pentest_workflow.cli.init:392 | Validating scope: 10.0.0.0/24
+2026-02-13 19:15:25 | DEBUG    | pentest_workflow.cli.init:397 | Checking for existing engagement
+2026-02-13 19:15:25 | DEBUG    | pentest_workflow.cli.init:399 | Storage path: /tmp/tmpqp1np0u2/.pentest_workflow/engagement_context.json
+2026-02-13 19:15:25 | DEBUG    | pentest_workflow.cli.init:420 | Creating engagement configuration
+

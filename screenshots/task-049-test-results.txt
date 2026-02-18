@@ -1,0 +1,155 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.0.2, pluggy-1.6.0 -- /home/viper/Code/your-claude-engineer/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/viper/Code/your-claude-engineer/generations/pentest-workflow
+configfile: pyproject.toml
+plugins: cov-7.0.0, anyio-4.12.1, asyncio-1.3.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 99 items
+
+tests/parsers/test_finding_parser.py::TestParseResult::test_parse_result_defaults PASSED [  1%]
+tests/parsers/test_finding_parser.py::TestParseResult::test_parse_result_finding_count PASSED [  2%]
+tests/parsers/test_finding_parser.py::TestParseResult::test_parse_result_has_errors PASSED [  3%]
+tests/parsers/test_finding_parser.py::TestParseResult::test_parse_result_has_warnings PASSED [  4%]
+tests/parsers/test_finding_parser.py::TestParseResult::test_parse_result_add_finding PASSED [  5%]
+tests/parsers/test_finding_parser.py::TestParseResult::test_parse_result_add_error PASSED [  6%]
+tests/parsers/test_finding_parser.py::TestParseResult::test_parse_result_add_warning PASSED [  7%]
+tests/parsers/test_finding_parser.py::TestParseResult::test_parse_result_merge PASSED [  8%]
+tests/parsers/test_finding_parser.py::TestParserError::test_parser_error_basic PASSED [  9%]
+tests/parsers/test_finding_parser.py::TestParserError::test_parser_error_with_parser_name PASSED [ 10%]
+tests/parsers/test_finding_parser.py::TestMalformedOutputError::test_malformed_output_error_basic PASSED [ 11%]
+tests/parsers/test_finding_parser.py::TestMalformedOutputError::test_malformed_output_error_with_position PASSED [ 12%]
+tests/parsers/test_finding_parser.py::TestFindingParserBase::test_parser_name_default PASSED [ 13%]
+tests/parsers/test_finding_parser.py::TestFindingParserBase::test_parser_name_custom PASSED [ 14%]
+tests/parsers/test_finding_parser.py::TestFindingParserBase::test_detect_format_json PASSED [ 15%]
+tests/parsers/test_finding_parser.py::TestFindingParserBase::test_detect_format_xml PASSED [ 16%]
+tests/parsers/test_finding_parser.py::TestFindingParserBase::test_detect_format_stdout PASSED [ 17%]
+tests/parsers/test_finding_parser.py::TestFindingParserBase::test_detect_format_file PASSED [ 18%]
+tests/parsers/test_finding_parser.py::TestFindingParserBase::test_detect_format_unknown PASSED [ 19%]
+tests/parsers/test_finding_parser.py::TestFindingParserBase::test_get_raw_content_from_string PASSED [ 20%]
+tests/parsers/test_finding_parser.py::TestFindingParserBase::test_get_raw_content_from_tool_result PASSED [ 21%]
+tests/parsers/test_finding_parser.py::TestFindingParserBase::test_get_raw_content_from_path PASSED [ 22%]
+tests/parsers/test_finding_parser.py::TestFindingParserBase::test_get_raw_content_from_invalid_path PASSED [ 23%]
+tests/parsers/test_finding_parser.py::TestFindingParserBase::test_regex_search_with_match PASSED [ 24%]
+tests/parsers/test_finding_parser.py::TestFindingParserBase::test_regex_search_with_named_groups PASSED [ 25%]
+tests/parsers/test_finding_parser.py::TestFindingParserBase::test_regex_search_no_match PASSED [ 26%]
+tests/parsers/test_finding_parser.py::TestFindingParserBase::test_regex_search_with_group_parameter PASSED [ 27%]
+tests/parsers/test_finding_parser.py::TestFindingParserBase::test_regex_findall PASSED [ 28%]
+tests/parsers/test_finding_parser.py::TestFindingParserBase::test_regex_split PASSED [ 29%]
+tests/parsers/test_finding_parser.py::TestFindingParserBase::test_parse_json_valid PASSED [ 30%]
+tests/parsers/test_finding_parser.py::TestFindingParserBase::test_parse_json_invalid PASSED [ 31%]
+tests/parsers/test_finding_parser.py::TestFindingParserBase::test_parse_json_strict_mode PASSED [ 32%]
+tests/parsers/test_finding_parser.py::TestFindingParserBase::test_parse_xml_valid PASSED [ 33%]
+tests/parsers/test_finding_parser.py::TestFindingParserBase::test_parse_xml_invalid PASSED [ 34%]
+tests/parsers/test_finding_parser.py::TestFindingParserBase::test_parse_xml_strict_mode PASSED [ 35%]
+tests/parsers/test_finding_parser.py::TestFindingParserBase::test_create_finding PASSED [ 36%]
+tests/parsers/test_finding_parser.py::TestFindingParserBase::test_create_finding_string_severity PASSED [ 37%]
+tests/parsers/test_finding_parser.py::TestFindingParserBase::test_create_finding_confidence_clamping PASSED [ 38%]
+tests/parsers/test_finding_parser.py::TestFindingParserBase::test_create_evidence PASSED [ 39%]
+tests/parsers/test_finding_parser.py::TestFindingParserBase::test_get_lines PASSED [ 40%]
+tests/parsers/test_finding_parser.py::TestFindingParserBase::test_strip_ansi PASSED [ 41%]
+tests/parsers/test_finding_parser.py::TestFindingParserBase::test_normalize_whitespace PASSED [ 42%]
+tests/parsers/test_finding_parser.py::TestFindingParserBase::test_extract_ips PASSED [ 43%]
+tests/parsers/test_finding_parser.py::TestFindingParserBase::test_extract_ports PASSED [ 44%]
+tests/parsers/test_finding_parser.py::TestFindingParserBase::test_parse_severity PASSED [ 45%]
+tests/parsers/test_finding_parser.py::TestFindingParserBase::test_handle_parse_error PASSED [ 46%]
+tests/parsers/test_finding_parser.py::TestFindingParserBase::test_handle_parse_error_with_existing_result PASSED [ 47%]
+tests/parsers/test_finding_parser.py::TestNmapParser::test_nmap_parser_creation PASSED [ 48%]
+tests/parsers/test_finding_parser.py::TestNmapParser::test_nmap_parser_custom_name PASSED [ 49%]
+tests/parsers/test_finding_parser.py::TestNmapParser::test_can_parse_valid_xml PASSED [ 50%]
+tests/parsers/test_finding_parser.py::TestNmapParser::test_can_parse_invalid_output PASSED [ 51%]
+tests/parsers/test_finding_parser.py::TestNmapParser::test_parse_returns_parse_result PASSED [ 52%]
+tests/parsers/test_finding_parser.py::TestNmapParser::test_parse_extracts_open_ports PASSED [ 53%]
+tests/parsers/test_finding_parser.py::TestNmapParser::test_parse_from_tool_result PASSED [ 54%]
+tests/parsers/test_finding_parser.py::TestNmapParser::test_parse_from_path PASSED [ 55%]
+tests/parsers/test_finding_parser.py::TestNmapParser::test_parse_empty_output PASSED [ 56%]
+tests/parsers/test_finding_parser.py::TestNmapParser::test_parse_invalid_xml PASSED [ 57%]
+tests/parsers/test_finding_parser.py::TestNmapParser::test_extract_cves PASSED [ 58%]
+tests/parsers/test_finding_parser.py::TestNmapParser::test_assess_port_severity PASSED [ 59%]
+tests/parsers/test_finding_parser.py::TestCrackmapexecParser::test_parser_creation PASSED [ 60%]
+tests/parsers/test_finding_parser.py::TestCrackmapexecParser::test_can_parse_valid_output PASSED [ 61%]
+tests/parsers/test_finding_parser.py::TestCrackmapexecParser::test_can_parse_invalid_output PASSED [ 62%]
+tests/parsers/test_finding_parser.py::TestCrackmapexecParser::test_parse_returns_parse_result PASSED [ 63%]
+tests/parsers/test_finding_parser.py::TestCrackmapexecParser::test_parse_extracts_hosts PASSED [ 64%]
+tests/parsers/test_finding_parser.py::TestCrackmapexecParser::test_parse_signing_status PASSED [ 65%]
+tests/parsers/test_finding_parser.py::TestCrackmapexecParser::test_parse_null_session PASSED [ 66%]
+tests/parsers/test_finding_parser.py::TestCrackmapexecParser::test_parse_creates_findings PASSED [ 67%]
+tests/parsers/test_finding_parser.py::TestCrackmapexecParser::test_parse_empty_output PASSED [ 68%]
+tests/parsers/test_finding_parser.py::TestSMBHostInfo::test_smb_host_info_defaults PASSED [ 69%]
+tests/parsers/test_finding_parser.py::TestSMBHostInfo::test_smb_host_info_to_dict PASSED [ 70%]
+tests/parsers/test_finding_parser.py::TestFfufParser::test_parser_creation PASSED [ 71%]
+tests/parsers/test_finding_parser.py::TestFfufParser::test_can_parse_valid_json PASSED [ 72%]
+tests/parsers/test_finding_parser.py::TestFfufParser::test_can_parse_invalid_output PASSED [ 73%]
+tests/parsers/test_finding_parser.py::TestFfufParser::test_parse_returns_parse_result PASSED [ 74%]
+tests/parsers/test_finding_parser.py::TestFfufParser::test_parse_extracts_paths PASSED [ 75%]
+tests/parsers/test_finding_parser.py::TestFfufParser::test_parse_creates_findings PASSED [ 76%]
+tests/parsers/test_finding_parser.py::TestFfufParser::test_parse_empty_results PASSED [ 77%]
+tests/parsers/test_finding_parser.py::TestFfufParser::test_parse_from_tool_result PASSED [ 78%]
+tests/parsers/test_finding_parser.py::TestFfufParser::test_parse_invalid_json PASSED [ 79%]
+tests/parsers/test_finding_parser.py::TestFfufParser::test_assess_status_severity PASSED [ 80%]
+tests/parsers/test_finding_parser.py::TestFfufParser::test_get_interesting_path_info PASSED [ 81%]
+tests/parsers/test_finding_parser.py::TestFfufResult::test_ffuf_result_defaults PASSED [ 82%]
+tests/parsers/test_finding_parser.py::TestFfufResult::test_ffuf_result_path_property PASSED [ 83%]
+tests/parsers/test_finding_parser.py::TestFfufResult::test_ffuf_result_host_property PASSED [ 84%]
+tests/parsers/test_finding_parser.py::TestFfufResult::test_ffuf_result_to_dict PASSED [ 85%]
+tests/parsers/test_finding_parser.py::TestEdgeCases::test_nmap_parser_host_without_address PASSED [ 86%]
+tests/parsers/test_finding_parser.py::TestEdgeCases::test_nmap_parser_no_open_ports PASSED [ 87%]
+tests/parsers/test_finding_parser.py::TestEdgeCases::test_crackmapexec_parser_with_ansi_codes PASSED [ 88%]
+tests/parsers/test_finding_parser.py::TestEdgeCases::test_ffuf_parser_direct_list_format PASSED [ 89%]
+tests/parsers/test_finding_parser.py::TestEdgeCases::test_parser_with_whitespace_only_input PASSED [ 90%]
+tests/parsers/test_finding_parser.py::TestEdgeCases::test_parser_with_none_content PASSED [ 91%]
+tests/parsers/test_finding_parser.py::TestEdgeCases::test_finding_id_uniqueness_nmap PASSED [ 92%]
+tests/parsers/test_finding_parser.py::TestEdgeCases::test_finding_id_uniqueness_crackmapexec PASSED [ 93%]
+tests/parsers/test_finding_parser.py::TestEdgeCases::test_finding_id_uniqueness_ffuf PASSED [ 94%]
+tests/parsers/test_finding_parser.py::TestEdgeCases::test_parse_result_with_large_output PASSED [ 95%]
+tests/parsers/test_finding_parser.py::TestParserIntegration::test_nmap_full_workflow PASSED [ 96%]
+tests/parsers/test_finding_parser.py::TestParserIntegration::test_crackmapexec_full_workflow PASSED [ 97%]
+tests/parsers/test_finding_parser.py::TestParserIntegration::test_ffuf_full_workflow PASSED [ 98%]
+tests/parsers/test_finding_parser.py::TestParserIntegration::test_parser_selection_by_format PASSED [100%]
+ERROR: Coverage failure: total of 28 is less than fail-under=70
+
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.14.2-final-0 ________________
+
+Name                                                   Stmts   Miss  Cover   Missing
+------------------------------------------------------------------------------------
+src/pentest_workflow/__init__.py                          16      0   100%
+src/pentest_workflow/cli.py                             1144    989    14%   67, 73, 94-106, 125-131, 140-143, 148-151, 156-159, 164-167, 172-175, 234-255, 268-273, 291-304, 315-316, 330-389, 400-429, 455-542, 604-1031, 1044-1212, 1229-1237, 1252-1265, 1290, 1310-1352, 1365-1377, 1402-1433, 1443-1461, 1473-1507, 1523-1544, 1561-1587, 1645-1802, 1836, 1846, 1856-1902, 1932-1969, 1990-2059, 2078-2117, 2137-2171, 2191-2221, 2249-2314, 2320
+src/pentest_workflow/config.py                           169    107    37%   120-124, 173-174, 186-191, 201, 217-233, 251-279, 294-307, 319-330, 346-358, 373-384, 397-434, 445, 470-473, 479
+src/pentest_workflow/engagement_context.py               188    124    34%   129, 153-166, 191-212, 229-231, 251-253, 267-272, 283-284, 301-303, 320-322, 343-348, 362-367, 381-387, 401-407, 418-423, 434-439, 456-457, 484-492, 510-515, 533-538, 560-565, 593-595, 618-623, 650-659
+src/pentest_workflow/engagement_store.py                  90     66    27%   81-82, 95-133, 148, 172-181, 208-225, 246-287, 299-300, 315-324
+src/pentest_workflow/evidence.py                         108     86    20%   37-38, 42, 57-64, 77-78, 98-137, 150-151, 174-184, 196-198, 210-222, 236-256, 270-298
+src/pentest_workflow/learning.py                         131     97    26%   92-107, 120-160, 174, 198-206, 227-254, 267-298, 312-313, 333-342, 354, 369-374, 389-394, 406-409, 418, 427, 436, 448
+src/pentest_workflow/learning/__init__.py                 15      0   100%
+src/pentest_workflow/learning/pattern_matcher.py         141    119    16%   50-54, 94-96, 114-122, 140-152, 168-178, 196-252, 271-312, 342-392, 415-416, 438-444
+src/pentest_workflow/learning/store.py                   217    165    24%   75-87, 91, 149-164, 177-209, 223, 247-249, 270-297, 310-341, 372-400, 415-425, 437, 452-457, 472-477, 499-536, 545-546, 574-605, 617-620, 629, 638, 647, 659
+src/pentest_workflow/logging_config.py                   113     81    28%   24-40, 53-56, 60, 94-95, 100-107, 120-128, 140-146, 158, 181-249, 277-279, 290-292
+src/pentest_workflow/models.py                           227     43    81%   104-107, 132, 174, 182, 187, 208-211, 232, 270-273, 278-280, 284-286, 320-322, 326-327, 331-332, 336-338, 342-345, 349-352, 356, 360
+src/pentest_workflow/orchestrator.py                     306    223    27%   95-97, 101, 105, 126, 204-225, 229-235, 239-244, 248-261, 270-288, 301-308, 333-341, 353-356, 360, 364, 368, 372, 387-401, 410, 414, 418, 433-491, 505-595, 609-625, 637, 646, 658-659, 668-675, 679-681, 685-687, 696-723, 732-741, 761-764, 768-776
+src/pentest_workflow/parsers/__init__.py                   5      0   100%
+src/pentest_workflow/parsers/base.py                     192      7    96%   118, 206-207, 214-215, 260, 313
+src/pentest_workflow/parsers/crackmapexec_parser.py      195     45    77%   221-223, 321-332, 349, 356, 364-366, 405-406, 418-424, 462, 530-557, 561-584
+src/pentest_workflow/parsers/ffuf_parser.py              214     38    82%   244-254, 259, 277-279, 298-301, 324, 345, 349, 364, 441, 496, 499-501, 518, 538, 547, 563, 579, 592-593, 595-596, 598-599, 614-615
+src/pentest_workflow/parsers/nmap_parser.py              279    124    56%   103-105, 119, 148-149, 178, 183, 220, 249, 280-282, 299, 313-331, 343-405, 423-453, 465-467, 477-526, 536-569, 579-610, 636
+src/pentest_workflow/storage.py                          135    106    21%   87-96, 108-111, 120-124, 137-185, 199, 223-232, 262-317, 333-364, 373, 385-402, 411
+src/pentest_workflow/tasks/__init__.py                     7      7     0%   8-15
+src/pentest_workflow/tasks/ffuf_enum.py                  205    205     0%   8-692
+src/pentest_workflow/tasks/kerberos_enum.py              175    175     0%   8-616
+src/pentest_workflow/tasks/network_discovery.py          100    100     0%   8-319
+src/pentest_workflow/tasks/port_scan.py                  129    129     0%   8-415
+src/pentest_workflow/tasks/smb_enum.py                   166    166     0%   9-539
+src/pentest_workflow/tasks/web_enum.py                   163    163     0%   8-580
+src/pentest_workflow/tool_registry.py                    151     97    36%   48, 66-68, 74-76, 80-91, 154-156, 160-161, 173, 182, 191, 203, 219-249, 258, 267, 283-399, 413, 417, 421, 425, 434-437, 452-454
+src/pentest_workflow/tool_runner.py                       60     47    22%   45-52, 59-64, 92-191
+src/pentest_workflow/tools/__init__.py                     3      3     0%   7-23
+src/pentest_workflow/tools/registry.py                    83     83     0%   9-305
+src/pentest_workflow/tools/selector.py                    82     82     0%   8-331
+src/pentest_workflow/validators/__init__.py                3      3     0%   7-18
+src/pentest_workflow/validators/finding_validator.py     102    102     0%   8-365
+src/pentest_workflow/validators/reviewer.py              224    224     0%   9-665
+------------------------------------------------------------------------------------
+TOTAL                                                   5538   4006    28%
+Coverage HTML written to dir htmlcov
+FAIL Required test coverage of 70% not reached. Total coverage: 27.66%
+============================== 99 passed in 1.55s ==============================

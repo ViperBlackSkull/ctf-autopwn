@@ -1,0 +1,55 @@
+Task 078: CIDR Validation Test Results
+======================================
+
+Test Session: 2024-02-15
+Python: 3.14.2
+pytest: 9.0.2
+
+Summary: 30 passed in 0.04s
+
+Test Details:
+=============
+
+validate_cidr function tests:
+------------------------------
+[PASSED] test_validate_cidr_valid_class_c - 192.168.1.0/24
+[PASSED] test_validate_cidr_valid_class_a - 10.0.0.0/8
+[PASSED] test_validate_cidr_valid_class_b - 172.16.0.0/12
+[PASSED] test_validate_cidr_valid_public - 203.0.113.0/24
+[PASSED] test_validate_cidr_valid_single_ip - /32 notation
+[PASSED] test_validate_cidr_valid_ipv6 - IPv6 network
+[PASSED] test_validate_cidr_single_ip_without_prefix - Single IP treated as /32
+[PASSED] test_validate_cidr_invalid_hostname - hostname.com rejected
+[PASSED] test_validate_cidr_invalid_random_string - random-text rejected
+[PASSED] test_validate_cidr_invalid_prefix_too_large - /33 rejected
+[PASSED] test_validate_cidr_invalid_octets - 256 octet rejected
+[PASSED] test_validate_cidr_empty_string - empty string rejected
+
+validate_scope function tests:
+-------------------------------
+[PASSED] test_validate_scope_valid_single - Single valid CIDR
+[PASSED] test_validate_scope_valid_multiple - Comma-separated CIDRs
+[PASSED] test_validate_scope_empty_raises_error - Empty scope raises ValidationError
+[PASSED] test_validate_scope_none_raises_error - None scope raises ValidationError
+[PASSED] test_validate_scope_invalid_cidr_raises_error - Invalid CIDR raises ValidationError
+[PASSED] test_validate_scope_shows_examples - Error shows valid format examples
+
+ValidationError class tests:
+----------------------------
+[PASSED] test_validation_error_has_examples - Examples stored and displayed
+[PASSED] test_validation_error_without_examples - Works without examples
+[PASSED] test_valid_cidr_examples_constant_exists - VALID_CIDR_EXAMPLES constant
+
+init command integration tests:
+-------------------------------
+[PASSED] test_init_command_invalid_cidr_exits_with_error - Exit code != 0
+[PASSED] test_init_command_invalid_cidr_shows_helpful_error - Error message helpful
+[PASSED] test_init_command_invalid_cidr_shows_valid_formats - Shows format examples
+[PASSED] test_init_command_no_engagement_created_on_invalid_cidr - No directory created
+[PASSED] test_init_command_valid_cidr_succeeds - Valid CIDR works
+[PASSED] test_init_command_multiple_valid_cidrs - Multiple CIDRs work
+[PASSED] test_init_command_mixed_valid_invalid_cidr - Mixed fails on invalid
+[PASSED] test_init_command_various_valid_cidrs - All valid formats tested
+[PASSED] test_init_command_various_invalid_cidrs - All invalid formats rejected
+
+All CLI tests (193 total): PASSED

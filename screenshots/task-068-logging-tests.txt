@@ -1,0 +1,27 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.0.2, pluggy-1.6.0 -- /home/viper/Code/your-claude-engineer/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/viper/Code/your-claude-engineer/generations/pentest-workflow
+configfile: pyproject.toml
+plugins: cov-7.0.0, anyio-4.12.1
+collecting ... collected 10 items
+
+tests/test_cli.py::TestLoggingConfiguration::test_configure_logging_default_level PASSED [ 10%]
+tests/test_cli.py::TestLoggingConfiguration::test_configure_logging_verbose_level PASSED [ 20%]
+tests/test_cli.py::TestLoggingConfiguration::test_configure_logging_debug_level PASSED [ 30%]
+tests/test_cli.py::TestLoggingConfiguration::test_configure_logging_debug_overrides_verbose PASSED [ 40%]
+tests/test_cli.py::TestLoggingConfiguration::test_cli_verbose_flag_sets_info_level PASSED [ 50%]
+tests/test_cli.py::TestLoggingConfiguration::test_cli_debug_flag_sets_debug_level PASSED [ 60%]
+tests/test_cli.py::TestLoggingConfiguration::test_cli_default_is_warning_level PASSED [ 70%]
+tests/test_cli.py::TestLoggingConfiguration::test_logging_format_verbose PASSED [ 80%]
+tests/test_cli.py::TestLoggingConfiguration::test_logging_format_debug PASSED [ 90%]
+tests/test_cli.py::TestLoggingConfiguration::test_logging_output_to_stderr PASSED [100%]
+
+=============================== warnings summary ===============================
+../../.venv/lib/python3.14/site-packages/_pytest/config/__init__.py:1428
+  /home/viper/Code/your-claude-engineer/.venv/lib/python3.14/site-packages/_pytest/config/__init__.py:1428: PytestConfigWarning: Unknown config option: asyncio_mode
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 10 passed, 1 warning in 0.09s =========================

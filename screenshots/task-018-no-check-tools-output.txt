@@ -1,0 +1,15 @@
+[*] Initializing engagement: Test Engagement
+  Scope: 192.168.1.0/24
+  Type: network
+[+] Engagement initialized successfully!
+
+Engagement Details:
+  Name:       Test Engagement
+  Scope:      192.168.1.0/24
+  Type:       network
+  Output Dir: ./output
+  Storage:    /tmp/test_task018_nocheck/.pentest_workflow/engagement_context.json
+
+[*] Use 'pentest-workflow status' to view engagement status.
+[*] Use 'pentest-workflow run' to start the workflow.
+

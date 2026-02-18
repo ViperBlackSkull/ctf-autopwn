@@ -1,0 +1,85 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.0.2, pluggy-1.6.0
+rootdir: /home/viper/Code/your-claude-engineer/generations/pentest-workflow
+config: pyproject.toml
+plugins: cov-4.0.3, anyio-4.3.0, asyncio-0.23.3
+
+tests/test_web_enum.py::TestTechnologyInfo::test_technology_info_defaults PASSED [  2%]
+tests/test_web_enum.py::TestTechnologyInfo::test_technology_info_with_values PASSED [  4%]
+tests/test_web_enum.py::TestTechnologyInfo::test_technology_info_to_dict PASSED [  6%]
+tests/test_web_enum.py::TestTechnologyInfo::test_technology_info_str_with_version PASSED [  8%]
+tests/test_web_enum.py::TestTechnologyInfo::test_technology_info_str_without_version PASSED [ 10%]
+tests/test_web_enum.py::TestWebEnumResult::test_result_defaults PASSED   [ 12%]
+tests/test_web_enum.py::TestWebEnumResult::test_result_with_values PASSED [ 14%]
+tests/test_web_enum.py::TestWebEnumTaskInit::test_init_basic PASSED      [ 16%]
+tests/test_web_enum.py::TestWebEnumTaskInit::test_init_with_custom_id PASSED [ 18%]
+tests/test_web_enum.py::TestWebEnumTaskInit::test_init_with_context PASSED [ 20%]
+tests/test_web_enum.py::TestWebEnumTaskInit::test_init_with_evidence_manager PASSED [ 22%]
+tests/test_web_enum.py::TestWebEnumTaskInit::test_init_with_timeout PASSED [ 25%]
+tests/test_web_enum.py::TestWebEnumTaskInit::test_init_normalizes_host_without_protocol PASSED [ 27%]
+tests/test_web_enum.py::TestWebEnumTaskInit::test_init_preserves_https_protocol PASSED [ 29%]
+tests/test_web_enum.py::TestWebEnumTaskInit::test_init_preserves_http_protocol PASSED [ 31%]
+tests/test_web_enum.py::TestWebEnumTaskInit::test_init_strips_trailing_slash PASSED [ 33%]
+tests/test_web_enum.py::TestWebEnumTaskInit::test_init_strips_whitespace PASSED [ 35%]
+tests/test_web_enum.py::TestWebEnumTaskGetCommand::test_get_command_basic PASSED [ 37%]
+tests/test_web_enum.py::TestWebEnumTaskGetCommand::test_get_command_with_https PASSED [ 39%]
+tests/test_web_enum.py::TestWebEnumTaskParseOutput::test_parse_output_basic PASSED [ 41%]
+tests/test_web_enum.py::TestWebEnumTaskParseOutput::test_parse_output_with_multiple_technologies PASSED [ 43%]
+tests/test_web_enum.py::TestWebEnumTaskParseOutput::test_parse_output_with_version PASSED [ 45%]
+tests/test_web_enum.py::TestWebEnumTaskParseOutput::test_parse_output_without_version PASSED [ 47%]
+tests/test_web_enum.py::TestWebEnumTaskParseOutput::test_parse_output_empty PASSED [ 50%]
+tests/test_web_enum.py::TestWebEnumTaskParseOutput::test_parse_output_no_technologies PASSED [ 52%]
+tests/test_web_enum.py::TestWebEnumTaskCreateFindings::test_create_findings_outdated_php PASSED [ 54%]
+tests/test_web_enum.py::TestWebEnumTaskCreateFindings::test_create_findings_interesting_technology PASSED [ 56%]
+tests/test_web_enum.py::TestWebEnumTaskCreateFindings::test_create_findings_jenkins_detected PASSED [ 58%]
+tests/test_web_enum.py::TestWebEnumTaskCreateFindings::test_create_findings_no_vulnerabilities PASSED [ 60%]
+tests/test_web_enum.py::TestWebEnumTaskCreateFindings::test_create_findings_includes_evidence PASSED [ 62%]
+tests/test_web_enum.py::TestWebEnumTaskCreateFindings::test_create_findings_phpmyadmin_detected PASSED [ 64%]
+tests/test_web_enum.py::TestWebEnumTaskExecute::test_execute_success PASSED [ 66%]
+tests/test_web_enum.py::TestWebEnumTaskExecute::test_execute_updates_context PASSED [ 68%]
+tests/test_web_enum.py::TestWebEnumTaskExecute::test_execute_adds_findings_to_context PASSED [ 70%]
+tests/test_web_enum.py::TestWebEnumTaskExecute::test_execute_saves_evidence PASSED [ 72%]
+tests/test_web_enum.py::TestWebEnumTaskExecute::test_execute_tool_not_found PASSED [ 75%]
+tests/test_web_enum.py::TestWebEnumTaskExecute::test_execute_timeout PASSED [ 77%]
+tests/test_web_enum.py::TestWebEnumTaskExecute::test_execute_non_web_host PASSED [ 79%]
+tests/test_web_enum.py::TestWebEnumTaskSerialization::test_to_dict PASSED [ 81%]
+tests/test_web_enum.py::TestWebEnumTaskSerialization::test_from_dict PASSED [ 83%]
+tests/test_web_enum.py::TestWebEnumTaskSerialization::test_roundtrip_serialization PASSED [ 85%]
+tests/test_web_enum.py::TestWebEnumTaskIntegration::test_full_workflow PASSED [ 87%]
+tests/test_web_enum.py::TestWebEnumTaskIntegration::test_https_target PASSED [ 89%]
+tests/test_web_enum.py::TestWebEnumTaskIntegration::test_detects_outdated_apache PASSED [ 91%]
+tests/test_web_enum.py::TestWebEnumTaskIntegration::test_detects_interesting_cms PASSED [ 93%]
+tests/test_web_enum.py::TestWebEnumTaskCategoryDetection::test_detects_web_server_category PASSED [ 95%]
+tests/test_web_enum.py::TestWebEnumTaskCategoryDetection::test_detects_cms_category PASSED [ 97%]
+tests/test_web_enum.py::TestWebEnumTaskCategoryDetection::test_detects_programming_language_category PASSED [100%]
+
+============================== 48 passed in 0.13s ==============================
+
+=== Task 030: Web Enumeration Task Summary ===
+
+Files Created/Modified:
+- src/pentest_workflow/tasks/web_enum.py (created - web enumeration task module)
+- src/pentest_workflow/tasks/__init__.py (modified - added WebEnumTask exports)
+- tests/test_web_enum.py (created - comprehensive test suite)
+
+Key Features Implemented:
+1. WebEnumTask class for web technology enumeration using whatweb
+2. TechnologyInfo dataclass for detected technology information
+3. WebEnumResult dataclass for task results
+4. Host normalization (adds http:// if no protocol specified)
+5. Output parsing for whatweb technology detection
+6. Finding creation for outdated/interesting technologies
+7. Evidence storage with SHA256 hash
+8. Engagement context integration
+9. Task serialization/deserialization
+
+Task Features:
+- Accepts target hosts as URLs or IP addresses
+- Normalizes host format (adds http:// if missing)
+- Executes whatweb with --color=never -a 3 flags
+- Parses detected technologies with versions
+- Creates findings for:
+  - Outdated technologies (PHP 5.x, Apache 2.2, etc.)
+  - Interesting technologies (WordPress, Jenkins, etc.)
+- Stores results in engagement context
+- Saves evidence to evidence directory

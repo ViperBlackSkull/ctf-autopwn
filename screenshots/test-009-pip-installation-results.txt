@@ -1,0 +1,78 @@
+================================================================================
+PYTEST RESULTS: tests/test_pip_installation.py
+================================================================================
+
+Test Session: 2026-02-13
+Platform: linux -- Python 3.14.2, pytest-9.0.2, pluggy-1.6.0
+Rootdir: /home/viper/Code/your-claude-engineer/generations/pentest-workflow
+
+Collected 28 items
+
+PASSED test_pip_installation.py::TestPipInstallationCommandStructure::test_pip_install_uses_correct_command_structure
+PASSED test_pip_installation.py::TestPipInstallationCommandStructure::test_pip_install_command_includes_package_name
+PASSED test_pip_installation.py::TestPipInstallationCommandStructure::test_pip_install_uses_current_python_environment
+PASSED test_pip_installation.py::TestPipInstallationCommandStructure::test_dry_run_shows_correct_pip_command
+PASSED test_pip_installation.py::TestPipInstallationAlreadyInstalled::test_install_skips_if_already_installed
+PASSED test_pip_installation.py::TestPipInstallationAlreadyInstalled::test_install_attempts_if_not_installed
+PASSED test_pip_installation.py::TestPipInstallationAlreadyInstalled::test_already_installed_returns_success
+PASSED test_pip_installation.py::TestPipInstallationErrorHandling::test_pip_install_package_not_found
+PASSED test_pip_installation.py::TestPipInstallationErrorHandling::test_pip_install_permission_denied
+PASSED test_pip_installation.py::TestPipInstallationErrorHandling::test_pip_command_not_found
+PASSED test_pip_installation.py::TestPipInstallationErrorHandling::test_pip_install_network_error
+PASSED test_pip_installation.py::TestPipInstallationErrorHandling::test_pip_install_unexpected_exception
+PASSED test_pip_installation.py::TestPipInstallationCacheUpdate::test_cache_cleared_after_successful_install
+PASSED test_pip_installation.py::TestPipInstallationCacheUpdate::test_cache_not_cleared_after_failed_install
+PASSED test_pip_installation.py::TestPipInstallationCacheUpdate::test_cache_not_modified_if_not_present
+PASSED test_pip_installation.py::TestPipInstallationWithCrackmapexec::test_crackmapexec_is_pip_package
+PASSED test_pip_installation.py::TestPipInstallationWithCrackmapexec::test_install_crackmapexec_success
+PASSED test_pip_installation.py::TestPipInstallationWithCrackmapexec::test_install_crackmapexec_case_insensitive
+PASSED test_pip_installation.py::TestPipInstallationWithCrackmapexec::test_install_crackmapexec_output_capture
+PASSED test_pip_installation.py::TestPipInstallationSuccessStatus::test_success_result_has_correct_attributes
+PASSED test_pip_installation.py::TestPipInstallationSuccessStatus::test_failure_result_has_correct_attributes
+PASSED test_pip_installation.py::TestPipInstallationSuccessStatus::test_result_bool_conversion
+PASSED test_pip_installation.py::TestPipInstallationNonExistentTool::test_nonexistent_tool_returns_failure
+PASSED test_pip_installation.py::TestPipInstallationNonExistentTool::test_nonexistent_tool_does_not_call_subprocess
+PASSED test_pip_installation.py::TestPipInstallationAsyncBehavior::test_install_is_coroutine_function
+PASSED test_pip_installation.py::TestPipInstallationAsyncBehavior::test_install_uses_asyncio_subprocess
+PASSED test_pip_installation.py::TestPipInstallationWithRegistry::test_get_registry_install_pip_tool
+PASSED test_pip_installation.py::TestPipInstallationCustomTool::test_install_custom_pip_tool
+
+======================== 28 passed, 1 warning in 0.11s =========================
+
+================================================================================
+ACCEPTANCE CRITERIA VERIFICATION
+================================================================================
+
+1. install_tool() method can install pip packages           - PASS
+   - Test: test_pip_install_uses_correct_command_structure
+   - Test: test_install_crackmapexec_success
+
+2. Checks if tool is already installed before attempting    - PASS
+   - Test: test_install_skips_if_already_installed
+   - Test: test_install_attempts_if_not_installed
+
+3. Runs pip install command with proper flags               - PASS
+   - Test: test_pip_install_uses_correct_command_structure
+   - Test: test_pip_install_command_includes_package_name
+
+4. Handles installation errors gracefully                    - PASS
+   - Test: test_pip_install_package_not_found
+   - Test: test_pip_install_permission_denied
+   - Test: test_pip_command_not_found
+   - Test: test_pip_install_network_error
+   - Test: test_pip_install_unexpected_exception
+
+5. Returns success/failure status                            - PASS
+   - Test: test_success_result_has_correct_attributes
+   - Test: test_failure_result_has_correct_attributes
+   - Test: test_result_bool_conversion
+
+6. Updates cache after installation                          - PASS
+   - Test: test_cache_cleared_after_successful_install
+   - Test: test_cache_not_cleared_after_failed_install
+
+7. Uses the current Python environment                       - PASS
+   - Test: test_pip_install_uses_current_python_environment
+   - Uses sys.executable -m pip instead of pip directly
+
+================================================================================

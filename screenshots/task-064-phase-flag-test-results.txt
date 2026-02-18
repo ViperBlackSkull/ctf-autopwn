@@ -1,0 +1,157 @@
+================================================================================
+TASK-064: --phase flag with prerequisite checking - test results
+================================================================================
+
+Test Date: 2026-02-14
+Feature: Add --phase flag to run specific phase with prerequisite checking
+
+SUMMARY
+-------
+All acceptance criteria are met:
+- [x] --phase flag accepts phase name
+- [x] Validates phase name
+- [x] Runs only tasks in specified phase
+- [x] Requires prerequisites to be complete
+- [x] Shows phase progress
+
+================================================================================
+TEST 1: Initialize engagement
+================================================================================
+Command: pentest-workflow init --name "Phase Test Engagement" --scope 192.168.1.0/24 --no-check-tools
+Result: PASS
+Exit Code: 0
+
+================================================================================
+TEST 2: Run reconnaissance phase (no prerequisites)
+================================================================================
+Command: pentest-workflow run --phase reconnaissance -y
+Result: PASS
+Exit Code: 0
+
+Output shows:
+[*] Phase selection: reconnaissance (only tasks in this phase will execute)
+
+============================================================
+  RUNNING PHASE: RECONNAISSANCE
+============================================================
+
+[*] Phase Filter: reconnaissance (only this phase)
+[*] Executing only tasks in 'reconnaissance' phase
+[+] Added 2 tasks to queue
+
+  [Reconnaissance] Host Discovery - COMPLETED
+  [Reconnaissance] Port Scan - COMPLETED
+
+[+] Status: COMPLETED
+Task Statistics:
+  Total:      2
+  Completed:  2
+  Failed:     0
+
+Phase Progress:
+  Current Phase: Enum Uncredentialed
+
+================================================================================
+TEST 3: Run exploitation phase (should fail - prerequisites not met)
+================================================================================
+Command: pentest-workflow run --phase exploitation
+Result: PASS (correctly rejected)
+Exit Code: 1
+
+Output shows:
+[*] Phase selection: exploitation (only tasks in this phase will execute)
+[-] Prerequisites not met for phase 'exploitation'
+[*] The following prerequisite phases must be complete:
+[*]   - reconnaissance (not started)
+[*]   - enum_uncredentialed (not started)
+[*]   - enumeration (not started)
+[*]   - vulnerability_analysis (not started)
+[*]
+[*] Options:
+[*]   1. Run previous phases first: pentest-workflow run --phase reconnaissance
+[*]   2. Use --continue to resume from a previous run
+[*]   3. Use --skip-prereqs to bypass this check (advanced)
+Aborted!
+
+================================================================================
+TEST 4: Run exploitation with --skip-prereqs (should work)
+================================================================================
+Command: pentest-workflow run --phase exploitation --skip-prereqs -y
+Result: PASS
+Exit Code: 0
+
+Output shows:
+[*] Phase selection: exploitation (only tasks in this phase will execute)
+[!] Skipping prerequisite checks (--skip-prereqs flag used)
+[!] Running phases out of order may produce unexpected results.
+
+============================================================
+  RUNNING PHASE: EXPLOITATION
+============================================================
+
+  [Exploitation] Exploitation Task - COMPLETED
+
+[+] Status: COMPLETED
+
+================================================================================
+TEST 5: Invalid phase name
+================================================================================
+Command: pentest-workflow run --phase invalid_phase
+Result: PASS (correctly rejected)
+Exit Code: 2
+
+Output shows:
+Error: Invalid value for '--phase' / '-p': Invalid phase 'invalid_phase'.
+Available phases:
+  reconnaissance, enum_uncredentialed, enumeration, vulnerability_analysis,
+  exploitation, post_exploitation, reporting
+
+================================================================================
+HELP OUTPUT - New flags
+================================================================================
+$ pentest-workflow run --help
+
+Options:
+  -p, --phase TEXT            Run only tasks in the specified phase.
+                              Available: reconnaissance, enum_uncredentialed,
+                              enumeration, vulnerability_analysis,
+                              exploitation, post_exploitation, reporting
+  --skip-prereqs              Skip prerequisite phase checking when using
+                              --phase (advanced use only)
+
+================================================================================
+PREREQUISITE MAPPING
+================================================================================
+reconnaissance:      [] (no prerequisites - first phase)
+enum_uncredentialed: [reconnaissance]
+enumeration:         [reconnaissance, enum_uncredentialed]
+vulnerability_analysis: [reconnaissance, enum_uncredentialed, enumeration]
+exploitation:        [reconnaissance, enum_uncredentialed, enumeration, vulnerability_analysis]
+post_exploitation:   [reconnaissance, enum_uncredentialed, enumeration, vulnerability_analysis, exploitation]
+reporting:           [] (can run at any time)
+
+================================================================================
+FILES CHANGED
+================================================================================
+- src/pentest_workflow/cli.py
+  - Added _PHASE_PREREQUISITES mapping for phase prerequisites
+  - Added check_phase_prerequisites() function to validate phase dependencies
+  - Added --skip-prereqs flag for advanced use
+  - Added prerequisite checking in run command with helpful error messages
+
+- tests/test_cli.py
+  - Added test_run_command_phase_flag_requires_prerequisites
+  - Added test_run_command_phase_flag_prereq_first_phase_allowed
+  - Added test_run_command_phase_flag_skip_prereqs_allows_any_phase
+  - Added test_run_command_phase_flag_reporting_has_no_prereqs
+  - Added test_run_command_phase_flag_shows_incomplete_prereqs
+  - Added test_run_command_skip_prereqs_flag_in_help
+  - Updated existing tests to use --skip-prereqs where appropriate
+
+================================================================================
+PYTEST RESULTS
+================================================================================
+$ python -m pytest tests/test_cli.py -v --no-cov
+============================= 125 passed in 0.60s ==============================
+
+All CLI tests passing including new prerequisite tests.

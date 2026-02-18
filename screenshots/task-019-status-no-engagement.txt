@@ -1,0 +1,2 @@
+[!] No active engagement found.
+[*] Use 'pentest-workflow init' to create a new engagement.

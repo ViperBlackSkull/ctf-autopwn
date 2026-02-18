@@ -1,0 +1,17 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.0.2, pluggy-1.6.0 -- /home/viper/Code/your-claude-engineer/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/viper/Code/your-claude-engineer/generations/pentest-workflow
+configfile: pyproject.toml
+plugins: cov-7.0.0, anyio-4.12.1, asyncio-1.3.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 163 items / 157 deselected / 6 selected
+
+tests/test_cli.py::TestCLI::test_run_command_phase_flag_reporting_has_no_prereqs PASSED [ 16%]
+tests/test_cli.py::TestCLI::test_report_command_exists PASSED            [ 33%]
+tests/test_cli.py::TestCLI::test_report_command_basic PASSED             [ 50%]
+tests/test_cli.py::TestCLI::test_report_command_with_format PASSED       [ 66%]
+tests/test_cli.py::TestCLI::test_report_command_with_output PASSED       [ 83%]
+tests/test_cli.py::TestCLI::test_report_command_invalid_format PASSED    [100%]
+
+====================== 6 passed, 157 deselected in 0.24s =======================

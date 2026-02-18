@@ -1,0 +1,63 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.0.2, pluggy-1.6.0 -- /home/viper/Code/your-claude-engineer/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/viper/Code/your-claude-engineer/generations/pentest-workflow
+configfile: pyproject.toml
+plugins: cov-7.0.0, anyio-4.12.1, asyncio-1.3.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 52 items
+
+tests/test_ffuf_enum.py::TestDirectoryFinding::test_directory_finding_defaults PASSED [  1%]
+tests/test_ffuf_enum.py::TestDirectoryFinding::test_directory_finding_with_values PASSED [  3%]
+tests/test_ffuf_enum.py::TestDirectoryFinding::test_directory_finding_to_dict PASSED [  5%]
+tests/test_ffuf_enum.py::TestDirectoryFinding::test_directory_finding_str PASSED [  7%]
+tests/test_ffuf_enum.py::TestFfufEnumResult::test_result_defaults PASSED [  9%]
+tests/test_ffuf_enum.py::TestFfufEnumResult::test_result_with_values PASSED [ 11%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskInit::test_init_basic PASSED    [ 13%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskInit::test_init_with_custom_id PASSED [ 15%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskInit::test_init_with_context PASSED [ 17%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskInit::test_init_with_evidence_manager PASSED [ 19%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskInit::test_init_with_timeout PASSED [ 21%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskInit::test_init_with_wordlist PASSED [ 23%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskInit::test_init_with_extensions PASSED [ 25%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskInit::test_init_with_threads PASSED [ 26%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskInit::test_init_with_rate_limit PASSED [ 28%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskInit::test_init_normalizes_url_without_protocol PASSED [ 30%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskInit::test_init_preserves_https_protocol PASSED [ 32%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskInit::test_init_strips_trailing_slash PASSED [ 34%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskInit::test_init_strips_whitespace PASSED [ 36%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskGetCommand::test_get_command_basic PASSED [ 38%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskGetCommand::test_get_command_with_extensions PASSED [ 40%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskGetCommand::test_get_command_with_rate_limit PASSED [ 42%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskGetCommand::test_get_command_with_custom_threads PASSED [ 44%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskGetCommand::test_get_command_includes_match_codes PASSED [ 46%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskGetCommand::test_get_command_includes_noninteractive PASSED [ 48%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskParseOutput::test_parse_output_basic_json PASSED [ 50%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskParseOutput::test_parse_output_with_redirect PASSED [ 51%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskParseOutput::test_parse_output_empty PASSED [ 53%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskParseOutput::test_parse_output_invalid_json PASSED [ 55%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskParseOutput::test_parse_output_ndjson_format PASSED [ 57%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskParseOutput::test_parse_output_with_results_key PASSED [ 59%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskCreateFindings::test_create_findings_sensitive_admin PASSED [ 61%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskCreateFindings::test_create_findings_sensitive_backup PASSED [ 63%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskCreateFindings::test_create_findings_forbidden_path PASSED [ 65%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskCreateFindings::test_create_findings_phpmyadmin PASSED [ 67%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskCreateFindings::test_create_findings_includes_evidence PASSED [ 69%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskCreateFindings::test_create_findings_summary_for_many_directories PASSED [ 71%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskCreateFindings::test_create_findings_no_interesting_paths PASSED [ 73%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskExecute::test_execute_tool_not_found PASSED [ 75%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskExecute::test_execute_timeout PASSED [ 76%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskExecute::test_execute_wordlist_not_found PASSED [ 78%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskExecute::test_execute_with_mocked_wordlist PASSED [ 80%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskExecute::test_execute_updates_context PASSED [ 82%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskExecute::test_execute_saves_evidence PASSED [ 84%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskSerialization::test_to_dict PASSED [ 86%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskSerialization::test_from_dict PASSED [ 88%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskSerialization::test_roundtrip_serialization PASSED [ 90%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskIntegration::test_full_workflow PASSED [ 92%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskIntegration::test_https_target PASSED [ 94%]
+tests/test_ffuf_enum.py::TestFfufEnumTaskIntegration::test_detects_git_directory PASSED [ 96%]
+tests/test_ffuf_enum.py::TestImportFromModule::test_import_from_tasks_module PASSED [ 98%]
+tests/test_ffuf_enum.py::TestImportFromModule::test_import_from_main_module PASSED [100%]
+
+============================== 52 passed in 0.15s ==============================

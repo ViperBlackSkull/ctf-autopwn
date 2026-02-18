@@ -1,0 +1,80 @@
+================================================================================
+Task 061: Create CONTRIBUTING.md with development setup
+Test Results
+================================================================================
+
+ISSUE: #24 - Create CONTRIBUTING.md with development setup
+
+ACCEPTANCE CRITERIA VERIFICATION:
+--------------------------------------------------------------------------------
+[X] CONTRIBUTING.md exists in project root
+    Location: /home/viper/Code/your-claude-engineer/generations/pentest-workflow/CONTRIBUTING.md
+    File size: 10,873 bytes (447 lines)
+
+[X] Includes development setup instructions
+    - Prerequisites (Python 3.10+, pip, Git, Linux)
+    - Quick Setup with init.sh
+    - Manual Setup steps
+    - Verify Installation commands
+    - Project Structure overview
+
+[X] Includes contribution guidelines
+    - How to Contribute section
+    - Pull Request Process section
+    - Code of Conduct
+    - Ways to Contribute
+
+[X] Documents testing and code style
+    - Running Tests section (pytest, coverage)
+    - Code Style Guidelines section
+    - Tools: black, isort, flake8
+    - Pre-commit checks
+
+ADDITIONAL SECTIONS INCLUDED:
+--------------------------------------------------------------------------------
+[X] Commit Message Conventions
+    - Format specification
+    - Types (feat, fix, docs, style, refactor, test, chore)
+    - Examples
+    - Guidelines
+
+[X] Reporting Bugs
+    - Before Reporting checklist
+    - Bug Report Template
+
+[X] Feature Requests
+    - Before Requesting checklist
+    - Feature Request Template
+
+[X] References to existing documentation
+    - README.md referenced in multiple places
+    - Links to issues, discussions
+
+MARKDOWN VALIDATION:
+--------------------------------------------------------------------------------
+[X] Valid markdown syntax
+    - 11 main sections (## headings)
+    - 39 total section headings
+    - Properly formatted code blocks
+    - Working table of contents with anchor links
+    - Tables properly formatted
+    - Lists properly formatted
+
+FILES CREATED:
+--------------------------------------------------------------------------------
+1. /home/viper/Code/your-claude-engineer/generations/pentest-workflow/CONTRIBUTING.md
+   - Main contribution guidelines document
+
+SCREENSHOT EVIDENCE:
+--------------------------------------------------------------------------------
+- /home/viper/Code/your-claude-engineer/generations/pentest-workflow/screenshots/task-061-contributing-md-content.txt
+
+TEST SUMMARY:
+--------------------------------------------------------------------------------
+All acceptance criteria: PASSED
+All required sections: PRESENT
+Markdown syntax: VALID
+Documentation references: INCLUDED
+
+Result: SUCCESS
+================================================================================

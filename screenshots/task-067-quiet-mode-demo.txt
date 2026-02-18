@@ -1,0 +1,68 @@
+=== QUIET MODE DEMONSTRATION ===
+
+--- 1. Normal init output (without -q) ---
+[*] Initializing engagement: Demo Engagement
+  Scope: 192.168.1.0/24
+  Type: network
+[+] Engagement initialized successfully!
+
+Engagement Details:
+  Name:       Demo Engagement
+  Scope:      192.168.1.0/24
+  Type:       network
+  Output Dir: ./output
+  Storage:    /tmp/demo-normal/.pentest_workflow/engagement_context.json
+
+[*] Use 'pentest-workflow status' to view engagement status.
+[*] Use 'pentest-workflow run' to start the workflow.
+
+--- 2. Quiet init output (with -q) ---
+(No output above - quiet mode suppresses normal messages)
+
+--- 3. Normal status output (without -q) ---
+
++============================================+
+|         ENGAGEMENT STATUS                  |
++============================================+
+
+Overview
+--------
+  Name:          Demo Engagement
+  Scope/Network: 192.168.1.0/24
+  Type:          network
+
+Current State
+-------------
+  Phase:         Reconnaissance
+
+Statistics
+----------
+  Tasks:         0/0 completed
+  Findings:      0 discovered
+  Hosts:         0 discovered
+
+Timeline
+--------
+  Started:       2026-02-15T00:01:22.443852
+  Created:       2026-02-15 00:01:22
+  Last Updated:  2026-02-15 00:01:22
+
+[*] Storage: /tmp/demo-normal/.pentest_workflow/engagement_context.json
+
+--- 4. Quiet status output (with -q) ---
+(No output above - quiet mode suppresses normal messages)
+
+--- 5. Error shown in quiet mode ---
+[!] No active engagement found.
+
+--- 6. Quiet mode with --quiet (long form) ---
+(No output above - long form works too)
+
+=== END DEMO ===
+
+ACCEPTANCE CRITERIA VERIFICATION:
+[x] -q flag enables quiet mode
+[x] Suppresses normal output
+[x] Shows only errors (and warnings)
+[x] Still shows prompts requiring input (click.confirm is not suppressed)
+[x] Suitable for scripting (minimal output for pipe/capture)

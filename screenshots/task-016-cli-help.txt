@@ -1,0 +1,20 @@
+<frozen runpy>:128: RuntimeWarning: 'pentest_workflow.cli' found in sys.modules after import of package 'pentest_workflow', but prior to execution of 'pentest_workflow.cli'; this may result in unpredictable behaviour
+Usage: python -m pentest_workflow.cli [OPTIONS] COMMAND [ARGS]...
+
+  Pentest Workflow - Autonomous Security Testing Workflow Orchestration Tool.
+
+  This CLI provides commands for managing penetration testing engagements,
+  running security tools, tracking findings, and generating reports.
+
+Options:
+  -v, --verbose  Enable verbose output
+  -d, --debug    Enable debug output
+  --version      Show the version and exit.
+  --help         Show this message and exit.
+
+Commands:
+  init    Initialize a new penetration testing engagement.
+  report  Generate a report of the engagement findings.
+  run     Run a penetration testing workflow or specific tool.
+  status  Show the status of the current engagement.
+  task    Manage tasks within an engagement.

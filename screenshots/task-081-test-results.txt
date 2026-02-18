@@ -1,0 +1,75 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.0.2, pluggy-1.6.0 -- /home/viper/Code/your-claude-engineer/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/viper/Code/your-claude-engineer/generations/pentest-workflow
+configfile: pyproject.toml
+plugins: cov-7.0.0, anyio-4.12.1, asyncio-1.3.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 14 items
+
+tests/test_cli.py::TestDeleteCommand::test_delete_command_exists PASSED  [  7%]
+tests/test_cli.py::TestDeleteCommand::test_delete_command_requires_path PASSED [ 14%]
+tests/test_cli.py::TestDeleteCommand::test_delete_nonexistent_engagement PASSED [ 21%]
+tests/test_cli.py::TestDeleteCommand::test_delete_non_engagement_directory PASSED [ 28%]
+tests/test_cli.py::TestDeleteCommand::test_delete_requires_confirmation PASSED [ 35%]
+tests/test_cli.py::TestDeleteCommand::test_delete_with_confirmation PASSED [ 42%]
+tests/test_cli.py::TestDeleteCommand::test_delete_with_force_flag PASSED [ 50%]
+tests/test_cli.py::TestDeleteCommand::test_delete_with_force_short_flag PASSED [ 57%]
+tests/test_cli.py::TestDeleteCommand::test_delete_removes_evidence PASSED [ 64%]
+tests/test_cli.py::TestDeleteCommand::test_delete_shows_evidence_count PASSED [ 71%]
+tests/test_cli.py::TestDeleteCommand::test_delete_removes_registry_entry PASSED [ 78%]
+tests/test_cli.py::TestDeleteCommand::test_delete_by_engagement_id PASSED [ 85%]
+tests/test_cli.py::TestDeleteCommand::test_delete_running_engagement_fails PASSED [ 92%]
+tests/test_cli.py::TestDeleteCommand::test_delete_shows_warning_message PASSED [100%]
+ERROR: Coverage failure: total of 17 is less than fail-under=70
+
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.14.2-final-0 ________________
+
+Name                                                   Stmts   Miss  Cover   Missing
+------------------------------------------------------------------------------------
+src/pentest_workflow/__init__.py                          16      0   100%
+src/pentest_workflow/archive.py                          115    115     0%   9-339
+src/pentest_workflow/cli.py                             2089   1642    21%   130, 132, 134, 139, 176, 178, 186, 194, 202, 204, 212, 214, 230-232, 247-250, 262-271, 284-307, 320-324, 353-401, 471, 475, 499, 518-524, 552-553, 572, 582, 662, 671-672, 675-677, 695-754, 765-798, 851-869, 899-901, 907-908, 925-928, 972-986, 1002-1028, 1140-1991, 2004-2178, 2223, 2234-2239, 2246, 2255, 2270, 2280-2288, 2298, 2364-2365, 2375-2384, 2400-2403, 2433-2436, 2449-2450, 2456-2457, 2490-2626, 2641-2654, 2668-2751, 2785-3002, 3026, 3046-3088, 3101-3113, 3138-3169, 3179-3197, 3209-3243, 3259-3280, 3297-3323, 3349-3459, 3543-3714, 3748, 3758, 3768-3814, 3844-3881, 3902-3971, 3990-4029, 4049-4083, 4103-4133, 4161-4226, 4232
+src/pentest_workflow/config.py                           169    107    37%   120-124, 173-174, 186-191, 201, 217-233, 251-279, 294-307, 319-330, 346-358, 373-384, 397-434, 445, 470-473, 479
+src/pentest_workflow/engagement_context.py               195    129    34%   130, 154-167, 192-213, 230-232, 252-254, 268-273, 284-285, 302-304, 321-323, 355-367, 388-393, 407-412, 426-432, 446-452, 463-468, 479-484, 501-502, 530-538, 556-561, 579-584, 606-611, 639-641, 664-669, 696-705
+src/pentest_workflow/engagement_store.py                  90     66    27%   81-82, 95-133, 148, 172-181, 208-225, 246-287, 299-300, 315-324
+src/pentest_workflow/evidence.py                         108     86    20%   37-38, 42, 57-64, 77-78, 98-137, 150-151, 174-184, 196-198, 210-222, 236-256, 270-298
+src/pentest_workflow/learning.py                         131     97    26%   92-107, 120-160, 174, 198-206, 227-254, 267-298, 312-313, 333-342, 354, 369-374, 389-394, 406-409, 418, 427, 436, 448
+src/pentest_workflow/learning/__init__.py                 15      0   100%
+src/pentest_workflow/learning/pattern_matcher.py         141    119    16%   50-54, 94-96, 114-122, 140-152, 168-178, 196-252, 271-312, 342-392, 415-416, 438-444
+src/pentest_workflow/learning/store.py                   217    165    24%   75-87, 91, 149-164, 177-209, 223, 247-249, 270-297, 310-341, 372-400, 415-425, 437, 452-457, 472-477, 499-536, 545-546, 574-605, 617-620, 629, 638, 647, 659
+src/pentest_workflow/logging_config.py                   113     46    59%   24-40, 55-56, 100-107, 122, 125, 142-145, 183-184, 211-231, 240-246
+src/pentest_workflow/models.py                           227     53    77%   104-107, 131-133, 173-175, 181-183, 187, 208-211, 231-233, 238-239, 270-273, 278-280, 284-286, 320-322, 326-327, 331-332, 336-338, 342-345, 349-352, 356, 360
+src/pentest_workflow/orchestrator.py                     322    237    26%   99-101, 105, 109, 130, 208-230, 234-240, 244-249, 253-266, 275-293, 306-313, 338-346, 358-361, 365, 369, 373, 377, 392-406, 415, 419, 423, 438-530, 544-634, 648-664, 676, 685, 697-698, 707-714, 718-720, 724-726, 735-762, 771-780, 800-803, 807-815
+src/pentest_workflow/parsers/__init__.py                   5      5     0%   8-19
+src/pentest_workflow/parsers/base.py                     192    192     0%   8-648
+src/pentest_workflow/parsers/crackmapexec_parser.py      195    195     0%   9-588
+src/pentest_workflow/parsers/ffuf_parser.py              214    214     0%   8-635
+src/pentest_workflow/parsers/nmap_parser.py              279    279     0%   8-640
+src/pentest_workflow/progress.py                         314    244    22%   44-47, 64-67, 72-75, 116-141, 145-159, 163-167, 171-173, 177-194, 198-201, 206-208, 213-216, 226-241, 259-280, 300-337, 359-369, 378-381, 391-397, 407-414, 424-430, 435-440, 444-451, 455-464, 473-556, 560-567, 571-578, 582-591, 595, 599-633, 637, 685-690, 696
+src/pentest_workflow/reporting.py                        162    162     0%   8-537
+src/pentest_workflow/review_menu.py                      354    354     0%   9-698
+src/pentest_workflow/storage.py                          135     70    48%   95-96, 110-111, 122-124, 137-185, 223-232, 302-303, 307-310, 333-364, 385-402
+src/pentest_workflow/tasks/__init__.py                     7      7     0%   8-15
+src/pentest_workflow/tasks/ffuf_enum.py                  205    205     0%   8-692
+src/pentest_workflow/tasks/kerberos_enum.py              175    175     0%   8-616
+src/pentest_workflow/tasks/network_discovery.py          100    100     0%   8-319
+src/pentest_workflow/tasks/port_scan.py                  129    129     0%   8-415
+src/pentest_workflow/tasks/smb_enum.py                   166    166     0%   9-539
+src/pentest_workflow/tasks/web_enum.py                   163    163     0%   8-580
+src/pentest_workflow/templates/__init__.py                 4      4     0%   8-16
+src/pentest_workflow/tool_registry.py                    151     97    36%   48, 66-68, 74-76, 80-91, 154-156, 160-161, 173, 182, 191, 203, 219-249, 258, 267, 283-399, 413, 417, 421, 425, 434-437, 452-454
+src/pentest_workflow/tool_runner.py                      110     89    19%   49-56, 63-68, 81-90, 124-158, 173-179, 208-329
+src/pentest_workflow/tools/__init__.py                     3      3     0%   7-23
+src/pentest_workflow/tools/registry.py                    83     83     0%   9-305
+src/pentest_workflow/tools/selector.py                    82     82     0%   8-331
+src/pentest_workflow/validators/__init__.py                3      3     0%   7-18
+src/pentest_workflow/validators/finding_validator.py     102    102     0%   8-365
+src/pentest_workflow/validators/reviewer.py              224    224     0%   9-665
+------------------------------------------------------------------------------------
+TOTAL                                                   7505   6209    17%
+Coverage HTML written to dir htmlcov
+FAIL Required test coverage of 70% not reached. Total coverage: 17.27%
+============================== 14 passed in 0.75s ==============================

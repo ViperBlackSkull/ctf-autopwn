@@ -1,0 +1,95 @@
+======================================================================
+TOOL SELECTION MODULE - TASK-037 VERIFICATION
+======================================================================
+
+======================================================================
+1. TASK TYPE TO TOOL MAPPINGS
+======================================================================
+
+NETWORK_DISCOVERY:
+  Primary tools: ['nmap']
+  Fallback tools: []
+  Default args: {'output_file': 'nmap_scan.txt'}
+
+PORT_SCAN:
+  Primary tools: ['nmap']
+  Fallback tools: []
+  Default args: {'output_file': 'port_scan.txt'}
+
+SMB_ENUM:
+  Primary tools: ['crackmapexec']
+  Fallback tools: []
+  Default args: {'output_file': 'smb_enum.txt', 'username': '', 'password': ''}
+
+WEB_ENUM:
+  Primary tools: ['whatweb']
+  Fallback tools: []
+  Default args: {'output_file': 'web_enum.txt'}
+
+DIR_FUZZ:
+  Primary tools: ['ffuf']
+  Fallback tools: []
+  Default args: {'output_file': 'dir_fuzz.txt', 'wordlist': ''}
+
+KERBEROS_ENUM:
+  Primary tools: ['kerbrute']
+  Fallback tools: []
+  Default args: {'output_file': 'kerberos_enum.txt', 'domain': '', 'wordlist': ''}
+
+======================================================================
+2. TOOL AVAILABILITY CHECKS
+======================================================================
+  nmap: Available
+  crackmapexec: Not installed
+  whatweb: Not installed
+  ffuf: Not installed
+  kerbrute: Not installed
+
+======================================================================
+3. TOOL SELECTION EXAMPLES (with mocked availability)
+======================================================================
+
+  network_discovery:
+    Selected tool: nmap
+    Is available: True
+    Is fallback: False
+
+  smb_enum:
+    Selected tool: crackmapexec
+    Is available: True
+    Is fallback: False
+
+  web_enum:
+    Selected tool: whatweb
+    Is available: True
+    Is fallback: False
+
+  dir_fuzz:
+    Selected tool: ffuf
+    Is available: True
+    Is fallback: False
+
+  kerberos_enum:
+    Selected tool: kerbrute
+    Is available: True
+    Is fallback: False
+
+======================================================================
+4. FALLBACK BEHAVIOR (when tool unavailable)
+======================================================================
+
+  SMB_ENUM (tool unavailable):
+    Selected tool: crackmapexec
+    Is available: False
+    Fallback reason: Tool 'crackmapexec' is not installed
+
+======================================================================
+5. CUSTOM MAPPING SUPPORT
+======================================================================
+  Custom mapping added for CUSTOM:
+    Primary: ['nmap']
+    Fallback: ['masscan']
+
+======================================================================
+ALL VERIFICATIONS COMPLETE
+======================================================================

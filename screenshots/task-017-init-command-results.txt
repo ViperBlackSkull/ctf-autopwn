@@ -1,0 +1,132 @@
+=== Task-017: Init Command Implementation Test Results ===
+
+Test Date: 2026-02-13
+
+## 1. Testing init command with --name and --scope options
+
+$ pentest-workflow init --name "Test Engagement" --scope 192.168.1.0/24
+
+[*] Initializing engagement: Test Engagement
+  Scope: 192.168.1.0/24
+  Type: network
+[+] Engagement initialized successfully!
+
+Engagement Details:
+  Name:       Test Engagement
+  Scope:      192.168.1.0/24
+  Type:       network
+  Output Dir: ./output
+  Storage:    /tmp/task017_test/.pentest_workflow/engagement_context.json
+
+[*] Use 'pentest-workflow status' to view engagement status.
+[*] Use 'pentest-workflow run' to start the workflow.
+
+## 2. Testing status command to verify engagement created
+
+$ pentest-workflow status
+
+Engagement Status
+================
+  Name:       Test Engagement
+  Scope:      192.168.1.0/24
+  Type:       network
+  Started:    2026-02-13T14:52:37.529498
+  Phase:      reconnaissance
+  Created:    2026-02-13 14:52:37
+  Updated:    2026-02-13 14:52:37
+
+[*] Storage location: /tmp/task017_test/.pentest_workflow/engagement_context.json
+
+## 3. Testing status command with --detailed flag
+
+$ pentest-workflow status --detailed
+
+Engagement Status
+================
+  Name:       Test Engagement
+  Scope:      192.168.1.0/24
+  Type:       network
+  Started:    2026-02-13T14:52:37.529498
+  Phase:      reconnaissance
+  Created:    2026-02-13 14:52:37
+  Updated:    2026-02-13 14:52:37
+
+Detailed Information:
+  Tasks:      0 total
+  Findings:   0 total
+  Hosts:      0 discovered
+
+[*] Storage location: /tmp/task017_test/.pentest_workflow/engagement_context.json
+
+## 4. Verifying stored engagement metadata (JSON)
+
+{
+  "current_phase": "reconnaissance",
+  "current_task": null,
+  "progress": "",
+  "findings": [],
+  "tasks": [],
+  "hosts": [],
+  "configuration": {
+    "name": "Test Engagement",
+    "output_dir": "./output",
+    "evidence_dir": "./output/evidence",
+    "max_concurrent_tasks": 5,
+    "timeout_seconds": 3600,
+    "auto_validate_findings": true,
+    "verbose": false,
+    "custom_settings": {
+      "engagement_type": "network",
+      "scope": "192.168.1.0/24"
+    }
+  },
+  "created_at": "2026-02-13T14:52:37.529510",
+  "updated_at": "2026-02-13T14:52:37.529511",
+  "metadata": {
+    "name": "Test Engagement",
+    "scope": "192.168.1.0/24",
+    "type": "network",
+    "started_at": "2026-02-13T14:52:37.529498"
+  }
+}
+
+## 5. Testing CIDR validation - Invalid scope
+
+$ pentest-workflow init --name "Test" --scope "invalid-scope"
+
+Error: Invalid value for '--scope' / '-s': Invalid CIDR format: 'invalid-scope'.
+Expected format: 192.168.1.0/24 or 10.0.0.0/8
+
+## 6. Testing multiple CIDR scopes (comma-separated)
+
+$ pentest-workflow init --name "Multi Scope Test" --scope "192.168.1.0/24,10.0.0.0/8"
+
+[*] Initializing engagement: Multi Scope Test
+  Scope: 192.168.1.0/24,10.0.0.0/8
+  Type: network
+[+] Engagement initialized successfully!
+
+## 7. Unit Tests Results
+
+$ pytest tests/test_cli.py -v
+
+31 passed, 933 warnings
+
+All tests pass including:
+- test_init_command_basic: PASS
+- test_init_command_with_name: PASS
+- test_init_command_with_scope: PASS
+- test_init_command_missing_required_options: PASS
+- test_init_command_invalid_scope: PASS
+- test_status_after_init: PASS
+- test_full_workflow_simulation: PASS
+
+## Summary
+
+All acceptance criteria met:
+[X] init command accepts --name option for engagement name
+[X] init command accepts --scope option for network CIDR
+[X] Creates engagement context using JSON storage backend
+[X] Stores engagement metadata (name, scope, start time)
+[X] Shows confirmation message with engagement details
+[X] CIDR validation works correctly

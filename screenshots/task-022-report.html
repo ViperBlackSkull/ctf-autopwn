@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Task-022: Orchestrator State Machine</title>
+    <style>
+        body { font-family: 'Courier New', monospace; padding: 20px; background: #1e1e1e; color: #d4d4d4; }
+        h1 { color: #569cd6; border-bottom: 2px solid #569cd6; padding-bottom: 10px; }
+        h2 { color: #4ec9b0; margin-top: 20px; }
+        pre { background: #252526; padding: 15px; border-radius: 5px; overflow-x: auto; white-space: pre-wrap; }
+        .pass { color: #4ec9b0; }
+        .fail { color: #f14c4c; }
+        .highlight { color: #dcdcaa; }
+        .section { margin-bottom: 30px; }
+        .summary { background: #264f78; padding: 15px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Task-022: Orchestrator State Machine for Task Execution</h1>
+
+    <div class="summary">
+        <h2>Test Summary</h2>
+        <p><span class="pass">PASSED:</span> 59 tests passed in 0.18s</p>
+        <p><span class="pass">ACCEPTANCE CRITERIA:</span> All 5 criteria met</p>
+    </div>
+
+    <div class="section">
+        <h2>Files Changed</h2>
+        <pre>
+src/pentest_workflow/orchestrator.py    (existing - comprehensive implementation)
+src/pentest_workflow/__init__.py         (exports Orchestrator classes)
+tests/test_orchestrator.py               (59 tests covering all functionality)
+        </pre>
+    </div>
+
+    <div class="section">
+        <h2>Acceptance Criteria</h2>
+        <pre>
+<span class="pass">[PASS]</span> Orchestrator class exists with async run() method
+<span class="pass">[PASS]</span> Manages task queue with dependencies
+<span class="pass">[PASS]</span> Tracks execution state (pending, running, completed, failed)
+<span class="pass">[PASS]</span> Updates engagement context after each task
+<span class="pass">[PASS]</span> Handles task failures gracefully
+        </pre>
+    </div>
+
+    <div class="section">
+        <h2>Demonstration Output</h2>
+        <pre>
+============================================================
+ORCHESTRATOR STATE MACHINE DEMONSTRATION
+============================================================
+
+1. Creating Orchestrator with EngagementContext...
+   Initial state: idle
+   Initial phase: reconnaissance
+
+2. Adding tasks to queue...
+   Added 4 tasks to queue
+
+3. Running orchestrator...
+   Completed: 3
+   Failed: 1
+   Final state: completed
+
+4. Verifying engagement context updates...
+   Hosts discovered: ['192.168.1.1', '192.168.1.2']
+   Execution order: ['independent', 'recon', 'enum', 'failing']
+
+5. Verifying failure handling...
+   Failed tasks: ['TASK-003']
+   Completed tasks: ['TASK-002', 'TASK-001', 'TASK-004']
+
+6. Progress information:
+   state: completed
+   phase: reconnaissance
+   total_tasks: 4
+   completed: 3
+   failed: 1
+   pending: 0
+   running: 0
+   progress_percent: 75.0
+   recovery_attempts: 0
+
+============================================================
+ALL TESTS PASSED - ORCHESTRATOR WORKING CORRECTLY
+============================================================
+        </pre>
+    </div>
+
+    <div class="section">
+        <h2>Key Features</h2>
+        <pre>
+<span class="highlight">OrchestratorState Enum:</span>
+  - IDLE, RUNNING, PAUSED, COMPLETED, ERROR, RECOVERING
+
+<span class="highlight">TaskPriority Enum:</span>
+  - CRITICAL(0), HIGH(1), MEDIUM(2), LOW(3)
+
+<span class="highlight">OrchestratorTask Dataclass:</span>
+  - id, name, phase, status, priority, command, args, handler
+  - dependencies, result, error, created_at, started_at, completed_at
+  - Methods: can_execute(), to_dict(), from_dict()
+
+<span class="highlight">Orchestrator Methods:</span>
+  - add_task(task) -> str
+  - add_task_simple(name, command, args, ...) -> str
+  - execute_task(task) -> Any (async)
+  - run() -> dict (async)
+  - transition_to_phase(new_phase) -> bool
+  - advance_phase() -> bool
+  - pause(), resume(), recover()
+  - get_progress() -> dict
+  - save_state(), _load_state()
+
+<span class="highlight">Integrations:</span>
+  - EngagementContext (task-003) - State management
+  - ToolRunner (task-011) - Tool execution
+  - EvidenceManager (task-014) - Evidence capture
+  - JSONStorage - State persistence
+        </pre>
+    </div>
+
+    <div class="section">
+        <h2>Test Results</h2>
+        <pre>
+tests/test_orchestrator.py::TestOrchestratorTask::test_task_creation_default_id <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorTask::test_task_creation_with_custom_id <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorTask::test_task_default_status <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorTask::test_task_default_phase <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorTask::test_task_priority_comparison <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorTask::test_task_dependencies_check <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorTask::test_task_no_dependencies <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorTask::test_task_to_dict <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorTask::test_task_from_dict <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorInstantiation::test_instantiation_with_string_path <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorInstantiation::test_instantiation_with_path_object <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorInstantiation::test_instantiation_with_context <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorInstantiation::test_instantiation_creates_storage_directory <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorTaskManagement::test_add_task <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorTaskManagement::test_add_task_simple <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorTaskManagement::test_get_task_by_id <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorTaskManagement::test_get_task_by_id_not_found <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorTaskManagement::test_get_pending_tasks <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorTaskManagement::test_get_completed_tasks <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorTaskManagement::test_clear_queue <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorPhaseTransitions::test_initial_phase <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorPhaseTransitions::test_valid_phase_transition <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorPhaseTransitions::test_invalid_phase_transition <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorPhaseTransitions::test_advance_phase <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorPhaseTransitions::test_advance_phase_to_reporting <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorPhaseTransitions::test_can_transition_to <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorPhaseTransitions::test_get_valid_transitions <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorPhaseTransitions::test_phase_change_callback <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorStatePersistence::test_save_state_creates_file <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorStatePersistence::test_save_state_contains_data <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorStatePersistence::test_load_state_restores_tasks <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorStatePersistence::test_load_state_restores_completed_tasks <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorTaskExecution::test_execute_task_with_command <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorTaskExecution::test_execute_task_with_handler <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorTaskExecution::test_execute_task_failure <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorTaskExecution::test_execute_task_callback <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorRun::test_run_empty_queue <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorRun::test_run_single_task <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorRun::test_run_multiple_tasks <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorRun::test_run_with_dependencies <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorRun::test_run_with_priority <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorPauseResume::test_pause <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorPauseResume::test_resume <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorPauseResume::test_pause_only_when_running <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorRecovery::test_recovery_from_error_state <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorRecovery::test_recovery_max_attempts <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorRecovery::test_recovery_resets_failed_tasks <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorProgress::test_get_progress_empty <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorProgress::test_get_progress_with_tasks <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorProgress::test_get_progress_includes_state <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorProgress::test_get_progress_includes_phase <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorReset::test_reset_clears_tasks <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorReset::test_reset_clears_state <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorReset::test_reset_clears_completed_tasks <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorExceptions::test_orchestrator_error_is_exception <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorExceptions::test_phase_transition_error_is_orchestrator_error <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorExceptions::test_task_execution_error_is_orchestrator_error <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorImports::test_import_orchestrator_from_package <span class="pass">PASSED</span>
+tests/test_orchestrator.py::TestOrchestratorImports::test_import_all_classes <span class="pass">PASSED</span>
+
+============================== <span class="pass">59 passed</span> in 0.18s ==============================
+        </pre>
+    </div>
+
+    <footer style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #569cd6; color: #6a9955;">
+        Generated by Claude Code - Task-022: Orchestrator State Machine
+    </footer>
+</body>
+</html>

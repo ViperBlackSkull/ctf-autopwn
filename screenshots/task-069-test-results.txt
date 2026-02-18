@@ -1,0 +1,70 @@
+================================================================================
+TASK-069: Markdown Report Template - Test Results
+================================================================================
+
+[1] TEMPLATE FILE VERIFICATION
+    Path: src/pentest_workflow/templates/report.md.j2
+    Exists: YES
+    File size: 10,820 bytes
+
+[2] JINJA2 SYNTAX VERIFICATION
+    Template syntax: VALID
+    Compiled successfully with Jinja2 Environment
+
+[3] SECTION VERIFICATION
+    [OK] Engagement Metadata section
+    [OK] Executive Summary section
+    [OK] Scope section
+    [OK] Methodology section
+    [OK] Findings Summary section
+    [OK] Findings Table (by severity)
+    [OK] Detailed Findings section
+    [OK] Evidence References section
+    [OK] Appendix section
+
+[4] TEMPLATE RENDERING TEST
+    Minimal data render: SUCCESS
+    Full data render: SUCCESS
+    Sample output saved to: screenshots/task-069-rendered-report.md
+
+[5] JINJA2 FEATURES USED
+    [OK] Variables ({{ }})
+    [OK] Conditionals ({% if %})
+    [OK] Loops ({% for %})
+    [OK] Filters (| filter_name)
+    [OK] Default filter (| default)
+    [OK] Sort filter (sort())
+    [OK] Select attribute filter (selectattr)
+
+================================================================================
+ACCEPTANCE CRITERIA STATUS
+================================================================================
+
+| Criterion                              | Status |
+|----------------------------------------|--------|
+| templates/report.md.j2 exists          | PASS   |
+| Includes engagement metadata section   | PASS   |
+| Includes scope and methodology         | PASS   |
+| Includes findings table                | PASS   |
+| Includes evidence references           | PASS   |
+| Includes executive summary             | PASS   |
+
+================================================================================
+OVERALL RESULT: ALL TESTS PASSED
+================================================================================
+
+FILES:
+  - Template: src/pentest_workflow/templates/report.md.j2
+  - Rendered sample: screenshots/task-069-rendered-report.md
+  - Visualization: screenshots/task-069-template-visualization.html
+
+TEMPLATE SECTIONS INCLUDED:
+  1. Title and metadata (engagement name, dates, scope, type)
+  2. Executive summary with findings overview
+  3. Methodology (tools used, approach)
+  4. Scope (networks, targets in scope)
+  5. Findings table (with severity, host, description, evidence)
+  6. Detailed findings (grouped by severity)
+  7. Evidence references with integrity hashes
+  8. Recommendations
+  9. Appendix (task summary, tool versions, engagement notes)

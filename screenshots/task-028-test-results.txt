@@ -1,0 +1,95 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.0.2, pluggy-1.6.0 -- /home/viper/Code/your-claude-engineer/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/viper/Code/your-claude-engineer/generations/pentest-workflow
+configfile: pyproject.toml
+plugins: cov-7.0.0, anyio-4.12.1, asyncio-1.3.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 51 items
+
+tests/test_smb_enum.py::TestSMBHostInfo::test_host_info_defaults PASSED  [  1%]
+tests/test_smb_enum.py::TestSMBHostInfo::test_host_info_with_values PASSED [  3%]
+tests/test_smb_enum.py::TestSMBHostInfo::test_host_info_to_dict PASSED   [  5%]
+tests/test_smb_enum.py::TestSMBEnumResult::test_result_defaults PASSED   [  7%]
+tests/test_smb_enum.py::TestSMBEnumResult::test_result_with_values PASSED [  9%]
+tests/test_smb_enum.py::TestSMBEnumTaskInit::test_init_basic PASSED      [ 11%]
+tests/test_smb_enum.py::TestSMBEnumTaskInit::test_init_with_custom_id PASSED [ 13%]
+tests/test_smb_enum.py::TestSMBEnumTaskInit::test_init_with_context PASSED [ 15%]
+tests/test_smb_enum.py::TestSMBEnumTaskInit::test_init_with_evidence_manager PASSED [ 17%]
+tests/test_smb_enum.py::TestSMBEnumTaskInit::test_init_with_timeout PASSED [ 19%]
+tests/test_smb_enum.py::TestSMBEnumTaskInit::test_init_normalizes_network_without_cidr PASSED [ 21%]
+tests/test_smb_enum.py::TestSMBEnumTaskInit::test_init_strips_whitespace PASSED [ 23%]
+tests/test_smb_enum.py::TestSMBEnumTaskGetCommand::test_get_command_basic PASSED [ 25%]
+tests/test_smb_enum.py::TestSMBEnumTaskGetCommand::test_get_command_with_single_host PASSED [ 27%]
+tests/test_smb_enum.py::TestSMBEnumTaskParseOutput::test_parse_output_basic PASSED [ 29%]
+tests/test_smb_enum.py::TestSMBEnumTaskParseOutput::test_parse_output_with_signing_enabled PASSED [ 31%]
+tests/test_smb_enum.py::TestSMBEnumTaskParseOutput::test_parse_output_with_signing_required PASSED [ 33%]
+tests/test_smb_enum.py::TestSMBEnumTaskParseOutput::test_parse_output_with_signing_disabled PASSED [ 35%]
+tests/test_smb_enum.py::TestSMBEnumTaskParseOutput::test_parse_output_with_signing_not_required PASSED [ 37%]
+tests/test_smb_enum.py::TestSMBEnumTaskParseOutput::test_parse_output_with_signing_not_required_no_space PASSED [ 39%]
+tests/test_smb_enum.py::TestSMBEnumTaskParseOutput::test_parse_output_with_null_session PASSED [ 41%]
+tests/test_smb_enum.py::TestSMBEnumTaskParseOutput::test_parse_output_with_os_detection PASSED [ 43%]
+tests/test_smb_enum.py::TestSMBEnumTaskParseOutput::test_parse_output_with_domain PASSED [ 45%]
+tests/test_smb_enum.py::TestSMBEnumTaskParseOutput::test_parse_output_empty PASSED [ 47%]
+tests/test_smb_enum.py::TestSMBEnumTaskParseOutput::test_parse_output_no_hosts PASSED [ 49%]
+tests/test_smb_enum.py::TestSMBEnumTaskParseOutput::test_parse_output_multiple_hosts_with_varying_status PASSED [ 50%]
+tests/test_smb_enum.py::TestSMBEnumTaskCreateFindings::test_create_findings_signing_disabled PASSED [ 52%]
+tests/test_smb_enum.py::TestSMBEnumTaskCreateFindings::test_create_findings_signing_not_required PASSED [ 54%]
+tests/test_smb_enum.py::TestSMBEnumTaskCreateFindings::test_create_findings_has_correct_confidence PASSED [ 56%]
+tests/test_smb_enum.py::TestSMBEnumTaskCreateFindings::test_create_findings_null_session PASSED [ 58%]
+tests/test_smb_enum.py::TestSMBEnumTaskCreateFindings::test_create_findings_multiple_vulnerabilities PASSED [ 60%]
+tests/test_smb_enum.py::TestSMBEnumTaskCreateFindings::test_create_findings_no_vulnerabilities PASSED [ 62%]
+tests/test_smb_enum.py::TestSMBEnumTaskCreateFindings::test_create_findings_multiple_hosts PASSED [ 64%]
+tests/test_smb_enum.py::TestSMBEnumTaskCreateFindings::test_create_findings_includes_evidence PASSED [ 66%]
+tests/test_smb_enum.py::TestSMBEnumTaskExecute::test_execute_success PASSED [ 68%]
+tests/test_smb_enum.py::TestSMBEnumTaskExecute::test_execute_updates_context PASSED [ 70%]
+tests/test_smb_enum.py::TestSMBEnumTaskExecute::test_execute_adds_findings_to_context PASSED [ 72%]
+tests/test_smb_enum.py::TestSMBEnumTaskExecute::test_execute_saves_evidence PASSED [ 74%]
+tests/test_smb_enum.py::TestSMBEnumTaskExecute::test_execute_tool_not_found PASSED [ 76%]
+tests/test_smb_enum.py::TestSMBEnumTaskExecute::test_execute_timeout PASSED [ 78%]
+tests/test_smb_enum.py::TestSMBEnumTaskExecute::test_execute_no_hosts_found PASSED [ 80%]
+tests/test_smb_enum.py::TestSMBEnumTaskSerialization::test_to_dict PASSED [ 82%]
+tests/test_smb_enum.py::TestSMBEnumTaskSerialization::test_from_dict PASSED [ 84%]
+tests/test_smb_enum.py::TestSMBEnumTaskSerialization::test_roundtrip_serialization PASSED [ 86%]
+tests/test_smb_enum.py::TestSMBEnumTaskIntegration::test_full_workflow PASSED [ 88%]
+tests/test_smb_enum.py::TestSMBEnumTaskIntegration::test_network_with_no_smb PASSED [ 90%]
+tests/test_smb_enum.py::TestSMBEnumTaskIntegration::test_single_host_scan PASSED [ 92%]
+tests/test_smb_enum.py::TestSMBEnumTaskIntegration::test_detects_null_session_from_status_messages PASSED [ 94%]
+tests/test_smb_enum.py::TestSMBEnumTaskIntegration::test_signing_not_required_creates_finding PASSED [ 96%]
+tests/test_smb_enum.py::TestSMBEnumTaskIntegration::test_signing_enabled_no_finding_created PASSED [ 98%]
+tests/test_smb_enum.py::TestSMBEnumTaskIntegration::test_mixed_signing_status_hosts PASSED [100%]
+ERROR: Coverage failure: total of 30 is less than fail-under=70
+
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.14.2-final-0 ________________
+
+Name                                              Stmts   Miss  Cover   Missing
+-------------------------------------------------------------------------------
+src/pentest_workflow/__init__.py                     16      0   100%
+src/pentest_workflow/cli.py                         780    670    14%   62, 68, 89-101, 120-126, 135-138, 143-146, 151-154, 159-162, 167-170, 229-250, 263-268, 286-299, 310-311, 325-384, 395-424, 450-537, 599-1026, 1039-1207, 1224-1232, 1247-1260, 1285, 1305-1347, 1360-1372, 1397-1428, 1438-1456, 1468-1502, 1518-1539, 1556-1582, 1588
+src/pentest_workflow/config.py                      169    107    37%   120-124, 173-174, 186-191, 201, 217-233, 251-279, 294-307, 319-330, 346-358, 373-384, 397-434, 445, 470-473, 479
+src/pentest_workflow/engagement_context.py          188    117    38%   153-166, 191-212, 229-231, 251-253, 267-272, 283-284, 343-348, 362-367, 381-387, 401-407, 418-423, 434-439, 456-457, 484-492, 510-515, 533-538, 560-565, 593-595, 618-623, 650-659
+src/pentest_workflow/engagement_store.py             90     66    27%   81-82, 95-133, 148, 172-181, 208-225, 246-287, 299-300, 315-324
+src/pentest_workflow/evidence.py                    108     37    66%   58, 107-109, 210-222, 238, 244, 255-256, 270-298
+src/pentest_workflow/learning.py                    131     97    26%   92-107, 120-160, 174, 198-206, 227-254, 267-298, 312-313, 333-342, 354, 369-374, 389-394, 406-409, 418, 427, 436, 448
+src/pentest_workflow/logging_config.py              113     81    28%   24-40, 53-56, 60, 94-95, 100-107, 120-128, 140-146, 158, 181-249, 277-279, 290-292
+src/pentest_workflow/models.py                      226     45    80%   103-106, 130-132, 173, 181, 186, 207-210, 231, 269-272, 277-279, 283-285, 319-321, 325-326, 330-331, 335-337, 341-344, 348-351, 355, 359
+src/pentest_workflow/orchestrator.py                306    223    27%   95-97, 101, 105, 126, 204-225, 229-235, 239-244, 248-261, 270-288, 301-308, 333-341, 353-356, 360, 364, 368, 372, 387-401, 410, 414, 418, 433-491, 505-595, 609-625, 637, 646, 658-659, 668-675, 679-681, 685-687, 696-723, 732-741, 761-764, 768-776
+src/pentest_workflow/parsers/__init__.py              3      3     0%   8-17
+src/pentest_workflow/parsers/base.py                192    192     0%   8-648
+src/pentest_workflow/parsers/nmap_parser.py         279    279     0%   8-640
+src/pentest_workflow/storage.py                     135    106    21%   87-96, 108-111, 120-124, 137-185, 199, 223-232, 262-317, 333-364, 373, 385-402, 411
+src/pentest_workflow/tasks/__init__.py                4      0   100%
+src/pentest_workflow/tasks/network_discovery.py     100     71    29%   92-104, 118-122, 131, 148-174, 190-267, 276, 305-316
+src/pentest_workflow/tasks/port_scan.py             129     92    29%   45, 130-143, 152, 173-256, 273-361, 370, 400-412
+src/pentest_workflow/tasks/smb_enum.py              166     11    93%   246, 261, 292-294, 469-476, 533, 535
+src/pentest_workflow/tool_registry.py               151     97    36%   48, 66-68, 74-76, 80-91, 154-156, 160-161, 173, 182, 191, 203, 219-249, 258, 267, 283-399, 413, 417, 421, 425, 434-437, 452-454
+src/pentest_workflow/tool_runner.py                  60     37    38%   51, 92-191
+src/pentest_workflow/tools/__init__.py                2      2     0%   7-15
+src/pentest_workflow/tools/registry.py               83     83     0%   9-305
+-------------------------------------------------------------------------------
+TOTAL                                              3431   2416    30%
+Coverage HTML written to dir htmlcov
+FAIL Required test coverage of 70% not reached. Total coverage: 29.58%
+============================== 51 passed in 0.60s ==============================

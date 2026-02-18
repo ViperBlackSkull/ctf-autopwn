@@ -1,0 +1,19 @@
+$ pytest tests/test_cli.py::TestListCommand -v
+
+============================= test session starts ==============================
+collecting ... collected 12 items
+
+tests/test_cli.py::TestListCommand::test_list_command_exists PASSED      [  8%]
+tests/test_cli.py::TestListCommand::test_list_command_no_engagements PASSED [ 16%]
+tests/test_cli.py::TestListCommand::test_list_command_shows_engagement_after_init PASSED [ 25%]
+tests/test_cli.py::TestListCommand::test_list_command_shows_multiple_engagements PASSED [ 33%]
+tests/test_cli.py::TestListCommand::test_list_command_json_format PASSED [ 41%]
+tests/test_cli.py::TestListCommand::test_list_command_status_filter PASSED [ 50%]
+tests/test_cli.py::TestListCommand::test_list_command_shows_creation_and_update_dates PASSED [ 58%]
+tests/test_cli.py::TestListCommand::test_list_command_shows_status PASSED [ 66%]
+tests/test_cli.py::TestListCommand::test_list_command_help_shows_options PASSED [ 75%]
+tests/test_cli.py::TestListCommand::test_list_command_invalid_format PASSED [ 83%]
+tests/test_cli.py::TestListCommand::test_list_command_invalid_status PASSED [ 91%]
+tests/test_cli.py::TestListCommand::test_list_command_all_status_choices PASSED [100%]
+
+======================= 12 passed, 613 warnings in 1.68s =======================

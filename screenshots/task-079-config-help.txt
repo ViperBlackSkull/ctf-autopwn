@@ -1,0 +1,29 @@
+<frozen runpy>:128: RuntimeWarning: 'pentest_workflow.cli' found in sys.modules after import of package 'pentest_workflow', but prior to execution of 'pentest_workflow.cli'; this may result in unpredictable behaviour
+Usage: python -m pentest_workflow.cli config [OPTIONS] COMMAND [ARGS]...
+
+  Manage configuration settings.
+
+  Configuration can be stored at three levels: - Project level: ./.pentest-
+  workflow/config.yml (highest priority) - User level: ~/.config/pentest-
+  workflow/config.yml - System level: /etc/pentest-workflow/config.yml (lowest
+  priority)
+
+  Use the subcommands to view, set, or manage configuration values.
+
+  Examples:
+      pentest-workflow config show
+      pentest-workflow config get tools.default_port_scanner
+      pentest-workflow config set tools.default_port_scanner masscan
+      pentest-workflow config set output.verbose true --level user
+      pentest-workflow config path
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  get    Get a specific configuration value.
+  init   Initialize a configuration file with default values.
+  path   Show configuration file paths.
+  reset  Reset a configuration file to default values.
+  set    Set a configuration value.
+  show   Show current configuration values.

@@ -1,0 +1,38 @@
+============================================================
+ORCHESTRATOR STATE MACHINE DEMONSTRATION
+============================================================
+
+1. Creating Orchestrator with EngagementContext...
+   Initial state: idle
+   Initial phase: reconnaissance
+
+2. Adding tasks to queue...
+   Added 4 tasks to queue
+
+3. Running orchestrator...
+   Completed: 3
+   Failed: 1
+   Final state: completed
+
+4. Verifying engagement context updates...
+   Hosts discovered: ['192.168.1.1', '192.168.1.2']
+   Execution order: ['independent', 'recon', 'enum', 'failing']
+
+5. Verifying failure handling...
+   Failed tasks: ['TASK-003']
+   Completed tasks: ['TASK-002', 'TASK-001', 'TASK-004']
+
+6. Progress information:
+   state: completed
+   phase: reconnaissance
+   total_tasks: 4
+   completed: 3
+   failed: 1
+   pending: 0
+   running: 0
+   progress_percent: 75.0
+   recovery_attempts: 0
+
+============================================================
+ALL TESTS PASSED - ORCHESTRATOR WORKING CORRECTLY
+============================================================

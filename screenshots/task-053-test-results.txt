@@ -1,0 +1,116 @@
+================================================================================
+TASK-053: Integration Test for Validation Flow
+================================================================================
+
+Test Results Summary:
+- All 21 tests PASSED
+- Test file: tests/integration/test_validation.py
+- Date: 2026-02-14
+
+================================================================================
+TEST OUTPUT:
+================================================================================
+
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.0.2, pluggy-1.6.0 -- /home/viper/Code/your-claude-engineer/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/viper/Code/your-claude-engineer/generations/pentest-workflow
+configfile: pyproject.toml
+plugins: cov-7.0.0, anyio-4.12.1, asyncio-1.3.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 21 items
+
+tests/integration/test_validation.py::TestValidationFlow::test_validation_flow_complete_cycle PASSED [  4%]
+tests/integration/test_validation.py::TestValidationFlow::test_false_positive_rejection PASSED [  9%]
+tests/integration/test_validation.py::TestValidationFlow::test_rule_creation_from_rejection PASSED [ 14%]
+tests/integration/test_validation.py::TestValidationFlow::test_rule_confirmation_prompt PASSED [ 19%]
+tests/integration/test_validation.py::TestValidationFlow::test_rule_confirmation_declined PASSED [ 23%]
+tests/integration/test_validation.py::TestValidationFlow::test_rule_confirmation_delete PASSED [ 28%]
+tests/integration/test_validation.py::TestValidationFlow::test_validation_flow_with_rejection_rule_store PASSED [ 33%]
+tests/integration/test_validation.py::TestValidationFlow::test_validation_to_learning_feedback_loop PASSED [ 38%]
+tests/integration/test_validation.py::TestValidationFlow::test_validation_flow_high_confidence_bypasses_review PASSED [ 42%]
+tests/integration/test_validation.py::TestValidationFlow::test_validation_flow_accept_updates_status PASSED [ 47%]
+tests/integration/test_validation.py::TestValidationFlow::test_validation_flow_skip_keeps_pending PASSED [ 52%]
+tests/integration/test_validation.py::TestValidationFlow::test_validation_flow_multiple_rules_match PASSED [ 57%]
+tests/integration/test_validation.py::TestValidationFlow::test_validation_flow_disabled_rule_ignored PASSED [ 61%]
+tests/integration/test_validation.py::TestValidationFlow::test_validation_flow_times_applied_accuracy PASSED [ 66%]
+tests/integration/test_validation.py::TestValidationFlowEdgeCases::test_finding_with_no_evidence PASSED [ 71%]
+tests/integration/test_validation.py::TestValidationFlowEdgeCases::test_rule_with_custom_conditions PASSED [ 76%]
+tests/integration/test_validation.py::TestValidationFlowEdgeCases::test_validation_flow_empty_stores PASSED [ 80%]
+tests/integration/test_validation.py::TestValidationFlowEdgeCases::test_validation_flow_unicode_finding PASSED [ 85%]
+tests/integration/test_validation.py::TestValidationFlowEdgeCases::test_validation_flow_concurrent_reviews PASSED [ 90%]
+tests/integration/test_validation.py::TestValidationNonInteractive::test_non_interactive_auto_accepts PASSED [ 95%]
+tests/integration/test_validation.py::TestValidationNonInteractive::test_non_interactive_adds_note PASSED [100%]
+
+============================== 21 passed in 0.14s ==============================
+
+================================================================================
+ACCEPTANCE CRITERIA VERIFICATION:
+================================================================================
+
+[X] test_validation_flow() tests validation cycle
+    - test_validation_flow_complete_cycle: PASSED
+
+[X] Test false positive rejection
+    - test_false_positive_rejection: PASSED
+
+[X] Test rule creation from rejection
+    - test_rule_creation_from_rejection: PASSED
+
+[X] Test rule confirmation
+    - test_rule_confirmation_prompt: PASSED
+    - test_rule_confirmation_declined: PASSED
+    - test_rule_confirmation_delete: PASSED
+
+[X] All tests pass
+    - 21 tests passed, 0 failed
+
+================================================================================
+FILES CREATED:
+================================================================================
+
+tests/integration/__init__.py
+tests/integration/test_validation.py
+
+================================================================================
+TEST COVERAGE:
+================================================================================
+
+The integration tests cover:
+
+1. Complete Validation Cycle
+   - Finding creation with low confidence
+   - Finding needs review (confidence < threshold)
+   - Human reviewer rejection
+   - Learning rule creation
+   - Pattern matching against learned rules
+
+2. False Positive Rejection Workflow
+   - Low confidence finding identification
+   - Rejection marking as FALSE_POSITIVE
+   - Validation update with rejection details
+   - Learning rule creation with source_finding_id
+
+3. Rule Creation from Rejection
+   - LearnedRule creation with correct trigger conditions
+   - Rule action is SKIP
+   - Rule references source finding
+
+4. Rule Confirmation Prompts
+   - Confirmation prompt shown when rule matches
+   - User can confirm (yes), decline (no), or delete rule
+   - times_applied increments only on confirmation
+   - Rule can be deleted via prompt
+
+5. Edge Cases
+   - Findings with no evidence
+   - Rules with custom conditions
+   - Empty stores
+   - Unicode handling
+   - Concurrent reviews
+
+6. Non-Interactive Mode
+   - Auto-accept all findings
+   - Appropriate notes added
+
+================================================================================

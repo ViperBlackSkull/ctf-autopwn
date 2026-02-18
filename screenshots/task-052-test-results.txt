@@ -1,0 +1,97 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-7.4.4, pluggy-1.6.0
+rootdir: /home/viper/Code/your-claude-engineer/generations/pentest-workflow
+configfile: pyproject.toml
+plugins: asyncio-0.23.8, cov-4.1.0
+asyncio: mode=Mode.AUTO
+collected 32 items
+
+tests/integration/test_full_workflow.py::TestFullWorkflowIntegration::test_init_command_creates_engagement PASSED [  3%]
+tests/integration/test_full_workflow.py::TestFullWorkflowIntegration::test_init_command_creates_directory_structure PASSED [  6%]
+tests/integration/test_full_workflow.py::TestFullWorkflowIntegration::test_run_command_validates_engagement_exists PASSED [  9%]
+tests/integration/test_full_workflow.py::TestFullWorkflowIntegration::test_run_command_dry_run_mode PASSED [ 12%]
+tests/integration/test_full_workflow.py::TestFullWorkflowIntegration::test_run_command_executes_workflow PASSED [ 15%]
+tests/integration/test_full_workflow.py::TestFullWorkflowIntegration::test_status_command_shows_engagement_state PASSED [ 18%]
+tests/integration/test_full_workflow.py::TestFullWorkflowIntegration::test_status_command_detailed_mode PASSED [ 21%]
+tests/integration/test_full_workflow.py::TestFullWorkflowIntegration::test_report_command_generates_report PASSED [ 25%]
+tests/integration/test_full_workflow.py::TestFullWorkflowIntegration::test_full_init_run_status_workflow PASSED [ 28%]
+tests/integration/test_full_workflow.py::TestEngagementContextIntegration::test_context_persistence PASSED [ 31%]
+tests/integration/test_full_workflow.py::TestEngagementContextIntegration::test_context_phase_transitions PASSED [ 34%]
+tests/integration/test_full_workflow.py::TestEngagementContextIntegration::test_context_finding_storage PASSED [ 37%]
+tests/integration/test_full_workflow.py::TestEngagementContextIntegration::test_context_host_discovery PASSED [ 40%]
+tests/integration/test_full_workflow.py::TestOrchestratorIntegration::test_orchestrator_basic_execution PASSED [ 43%]
+tests/integration/test_full_workflow.py::TestOrchestratorIntegration::test_orchestrator_phase_tracking PASSED [ 46%]
+tests/integration/test_full_workflow.py::TestOrchestratorIntegration::test_orchestrator_state_persistence PASSED [ 50%]
+tests/integration/test_full_workflow.py::TestOrchestratorIntegration::test_orchestrator_with_mock_tools PASSED [ 53%]
+tests/integration/test_full_workflow.py::TestEvidenceCapture::test_evidence_file_creation PASSED [ 56%]
+tests/integration/test_full_workflow.py::TestEvidenceCapture::test_evidence_model_validation PASSED [ 59%]
+tests/integration/test_full_workflow.py::TestEvidenceCapture::test_evidence_directory_structure PASSED [ 62%]
+tests/integration/test_full_workflow.py::TestFindingStorage::test_finding_creation_and_storage PASSED [ 65%]
+tests/integration/test_full_workflow.py::TestFindingStorage::test_finding_status_tracking PASSED [ 68%]
+tests/integration/test_full_workflow.py::TestWorkflowRecovery::test_workflow_state_preservation PASSED [ 71%]
+tests/integration/test_full_workflow.py::TestWorkflowRecovery::test_orchestrator_recovery_from_pause PASSED [ 75%]
+tests/integration/test_full_workflow.py::TestWorkflowRecovery::test_continue_flag_respects_completed_tasks PASSED [ 78%]
+tests/integration/test_full_workflow.py::TestToolRegistryIntegration::test_tool_availability_check PASSED [ 81%]
+tests/integration/test_full_workflow.py::TestToolRegistryIntegration::test_tool_list PASSED [ 84%]
+tests/integration/test_full_workflow.py::TestEndToEndWorkflow::test_complete_workflow_with_mock_tools PASSED [ 87%]
+tests/integration/test_full_workflow.py::TestEndToEndWorkflow::test_full_workflow_completes_under_60_seconds PASSED [ 90%]
+tests/integration/test_full_workflow.py::TestCleanupAndIsolation::test_isolated_filesystem_cli PASSED [ 93%]
+tests/integration/test_full_workflow.py::TestCleanupAndIsolation::test_no_user_data_pollution PASSED [ 96%]
+tests/integration/test_full_workflow.py::TestCleanupAndIsolation::test_temp_directory_cleanup PASSED [100%]
+
+====================== 32 passed in 1.04s =======================
+
+FINAL TEST RUN: All 32 tests passed
+========================
+Test File: tests/integration/test_full_workflow.py
+Total Tests: 32
+Passed: 32
+Failed: 0
+Execution Time: ~1 second (well under 60 second requirement)
+
+Test Classes:
+1. TestFullWorkflowIntegration (9 tests)
+   - Tests init, run, status, report CLI commands
+   - Tests full workflow sequence
+
+2. TestEngagementContextIntegration (4 tests)
+   - Tests context persistence and phase transitions
+   - Tests finding and host storage
+
+3. TestOrchestratorIntegration (4 tests)
+   - Tests task execution and phase tracking
+   - Tests state persistence with mock tools
+
+4. TestEvidenceCapture (3 tests)
+   - Tests evidence file creation and validation
+   - Tests directory structure
+
+5. TestFindingStorage (2 tests)
+   - Tests finding creation and storage
+   - Tests status tracking
+
+6. TestWorkflowRecovery (3 tests)
+   - Tests state preservation
+   - Tests recovery from pause
+   - Tests continue flag
+
+7. TestToolRegistryIntegration (2 tests)
+   - Tests tool availability checking
+   - Tests tool listing
+
+8. TestEndToEndWorkflow (2 tests)
+   - Tests complete workflow with mock tools
+   - Tests 60-second completion requirement
+
+9. TestCleanupAndIsolation (3 tests)
+   - Tests isolated filesystem usage
+   - Tests no user data pollution
+   - Tests temp directory cleanup
+
+Acceptance Criteria Met:
+- [x] Integration test file created at tests/integration/test_full_workflow.py
+- [x] Test covers init -> run -> report command sequence
+- [x] Mock environment is used (no real network required)
+- [x] Test validates findings are stored correctly
+- [x] Test validates evidence is captured correctly
+- [x] Test completes in under 60 seconds (1.04s)

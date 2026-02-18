@@ -1,0 +1,97 @@
+======================================================================
+1. PARSER INSTANTIATION
+======================================================================
+Parser name: CrackmapexecParser
+Parser type: CrackmapexecParser
+
+======================================================================
+2. CAN_PARSE CHECK
+======================================================================
+can_parse(sample_output): True
+
+======================================================================
+3. PARSE OUTPUT
+======================================================================
+Parse success: True
+Parser name: CrackmapexecParser
+Total hosts discovered: 4
+Total findings: 4
+
+======================================================================
+4. PARSED HOST INFORMATION
+======================================================================
+Host: 192.168.1.10 (DC01)
+  - Port: 445
+  - OS: Windows Build 19041
+  - Domain: test.local
+  - SMB Signing: enabled=False, required=False
+  - Null Session: False
+  - Authenticated: False
+
+Host: 192.168.1.20 (FILESRV)
+  - Port: 445
+  - OS: Server 2019 Build 17763
+  - Domain: 
+  - SMB Signing: enabled=False, required=False
+  - Null Session: True
+  - Authenticated: False
+
+Host: 192.168.1.30 (WEBSRV)
+  - Port: 445
+  - OS: 
+  - Domain: 
+  - SMB Signing: enabled=False, required=False
+  - Null Session: False
+  - Authenticated: False
+
+Host: 192.168.1.40 (SECURE)
+  - Port: 445
+  - OS: Server 2022
+  - Domain: 
+  - SMB Signing: enabled=True, required=True
+  - Null Session: False
+  - Authenticated: False
+
+======================================================================
+5. PARSED FINDINGS
+======================================================================
+Finding [CME-001]:
+  Title: SMB Signing Not Required on 192.168.1.10
+  Severity: High
+  Confidence: 0.9
+  Affected Hosts: ['192.168.1.10']
+  Tags: ['smb', 'signing', 'mitm', 'network', 'signing-disabled']
+  Description: SMB signing is not required on host 192.168.1.10 (DC01). SMB signing is disabled, which allows man-i...
+
+Finding [CME-002]:
+  Title: SMB Signing Not Required on 192.168.1.20
+  Severity: High
+  Confidence: 0.9
+  Affected Hosts: ['192.168.1.20']
+  Tags: ['smb', 'signing', 'mitm', 'network', 'signing-disabled']
+  Description: SMB signing is not required on host 192.168.1.20 (FILESRV). SMB signing is disabled, which allows ma...
+
+Finding [CME-003]:
+  Title: Null Session Access on 192.168.1.20
+  Severity: Medium
+  Confidence: 0.85
+  Affected Hosts: ['192.168.1.20']
+  Tags: ['smb', 'null-session', 'authentication', 'enumeration']
+  Description: Null session (anonymous) access is permitted on the SMB service on host 192.168.1.20 (FILESRV). This...
+
+Finding [CME-004]:
+  Title: SMB Signing Not Required on 192.168.1.30
+  Severity: High
+  Confidence: 0.9
+  Affected Hosts: ['192.168.1.30']
+  Tags: ['smb', 'signing', 'mitm', 'network', 'signing-disabled']
+  Description: SMB signing is not required on host 192.168.1.30 (WEBSRV). SMB signing is disabled, which allows man...
+
+======================================================================
+6. SUMMARY
+======================================================================
+Hosts with SMB signing disabled: 3
+Hosts with null sessions: 1
+Hosts with signing required (secure): 1
+
+PARSER IMPLEMENTATION COMPLETE

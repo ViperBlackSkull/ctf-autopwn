@@ -1,0 +1,200 @@
+
+======================================================================
+ PROGRESS DISPLAY DEMO - Real-time Task Execution Visualization
+======================================================================
+
+This demo shows the progress display features:
+  - Current task being executed (with spinner)
+  - Completed task count (X/Y)
+  - Progress bar with percentage
+  - Current phase indicator
+  - Real-time updates
+
+Starting demo in 2 seconds...
+============================================================
+               ● Engagement Progress               
+============================================================
+ Progress: [                    ]   0.0% | 0.0s
+ Tasks: 0 completed, 0 failed, 8 remaining
+ Current Phase: Reconnaissance
+============================================================
+               ● Engagement Progress               
+============================================================
+ Progress: [                    ]   0.0% | 0.0s
+ Tasks: 0 completed, 0 failed, 8 remaining
+ Current Phase: Reconnaissance
+   Phase: [                    ] 0/4
+
+ Phase Summary:
+   ○ Reconnaissance: 0/4
+============================================================
+               ● Engagement Progress               
+============================================================
+ Progress: [                    ]   0.0% | 0.0s
+ Tasks: 0 completed, 0 failed, 8 remaining
+ Current Phase: Reconnaissance
+   Phase: [                    ] 0/4
+
+ Phase Summary:
+   ○ Reconnaissance: 0/4
+   ○ Enum Uncredentialed: 0/3
+============================================================
+               ● Engagement Progress               
+============================================================
+ Progress: [                    ]   0.0% | 0.0s
+ Tasks: 0 completed, 0 failed, 8 remaining
+ Current Phase: Reconnaissance
+   Phase: [                    ] 0/4
+
+ Phase Summary:
+   ○ Reconnaissance: 0/4
+   ○ Enum Uncredentialed: 0/3
+   ○ Exploitation: 0/1
+============================================================
+               ● Engagement Progress               
+============================================================
+ Progress: [                    ]   0.0% | 0.0s
+ Tasks: 0 completed, 0 failed, 8 remaining
+ Current Phase: Reconnaissance
+   Phase: [                    ] 0/4
+ | Running: Host Discovery
+
+ Phase Summary:
+   ○ Reconnaissance: 0/4
+   ○ Enum Uncredentialed: 0/3
+   ○ Exploitation: 0/1
+============================================================
+               ● Engagement Progress               
+============================================================
+ Progress: [                    ]   0.0% | 0.1s
+ Tasks: 0 completed, 0 failed, 8 remaining
+ Current Phase: Reconnaissance
+   Phase: [                    ] 0/4
+ / Running: Host Discovery
+
+ Phase Summary:
+   ○ Reconnaissance: 0/4
+   ○ Enum Uncredentialed: 0/3
+   ○ Exploitation: 0/1
+============================================================
+               ● Engagement Progress               
+============================================================
+ Progress: [                    ]   0.0% | 0.2s
+ Tasks: 0 completed, 0 failed, 8 remaining
+ Current Phase: Reconnaissance
+   Phase: [                    ] 0/4
+ - Running: Host Discovery
+
+ Phase Summary:
+   ○ Reconnaissance: 0/4
+   ○ Enum Uncredentialed: 0/3
+   ○ Exploitation: 0/1
+============================================================
+               ● Engagement Progress               
+============================================================
+ Progress: [                    ]   0.0% | 0.3s
+ Tasks: 0 completed, 0 failed, 8 remaining
+ Current Phase: Reconnaissance
+   Phase: [                    ] 0/4
+ \ Running: Host Discovery
+
+ Phase Summary:
+   ○ Reconnaissance: 0/4
+   ○ Enum Uncredentialed: 0/3
+   ○ Exploitation: 0/1
+============================================================
+               ● Engagement Progress               
+============================================================
+ Progress: [                    ]   0.0% | 0.4s
+ Tasks: 0 completed, 0 failed, 8 remaining
+ Current Phase: Reconnaissance
+   Phase: [                    ] 0/4
+ | Running: Host Discovery
+
+ Phase Summary:
+   ○ Reconnaissance: 0/4
+   ○ Enum Uncredentialed: 0/3
+   ○ Exploitation: 0/1
+============================================================
+               ● Engagement Progress               
+============================================================
+ Progress: [                    ]   0.0% | 0.5s
+ Tasks: 0 completed, 0 failed, 8 remaining
+ Current Phase: Reconnaissance
+   Phase: [                    ] 0/4
+ / Running: Host Discovery
+
+ Phase Summary:
+   ○ Reconnaissance: 0/4
+   ○ Enum Uncredentialed: 0/3
+   ○ Exploitation: 0/1
+============================================================
+               ● Engagement Progress               
+============================================================
+ Progress: [                    ]   0.0% | 0.6s
+ Tasks: 0 completed, 0 failed, 8 remaining
+ Current Phase: Reconnaissance
+   Phase: [                    ] 0/4
+ - Running: Host Discovery
+
+ Phase Summary:
+   ○ Reconnaissance: 0/4
+   ○ Enum Uncredentialed: 0/3
+   ○ Exploitation: 0/1
+============================================================
+               ● Engagement Progress               
+============================================================
+ Progress: [                    ]   0.0% | 0.7s
+ Tasks: 0 completed, 0 failed, 8 remaining
+ Current Phase: Reconnaissance
+   Phase: [                    ] 0/4
+ \ Running: Host Discovery
+
+ Phase Summary:
+   ○ Reconnaissance: 0/4
+   ○ Enum Uncredentialed: 0/3
+   ○ Exploitation: 0/1
+============================================================
+               ● Engagement Progress               
+============================================================
+ Progress: [=>                  ]  12.5% | 0.8s
+ Tasks: 1 completed, 0 failed, 7 remaining
+ Current Phase: Reconnaissance
+   Phase: [====>               ] 1/4
+
+ Phase Summary:
+   ○ Reconnaissance: 1/4
+   ○ Enum Uncredentialed: 0/3
+   ○ Exploitation: 0/1
+============================================================
+               ● Engagement Progress               
+============================================================
+ Progress: [=>                  ]  12.5% | 0.8s
+ Tasks: 1 completed, 0 failed, 7 remaining
+ Current Phase: Reconnaissance
+   Phase: [====>               ] 1/4
+
+ Phase Summary:
+   ○ Reconnaissance: 1/4
+   ○ Enum Uncredentialed: 0/3
+   ○ Exploitation: 0/1
+============================================================
+               ● Engagement Progress               
+============================================================
+ Progress: [=>                  ]  12.5% | 1.0s
+ Tasks: 1 completed, 0 failed, 7 remaining
+ Current Phase: Reconnaissance
+   Phase: [====>               ] 1/4
+ | Running: Port Scan - Top 1000
+
+ Phase Summary:
+   ○ Reconnaissance: 1/4
+   ○ Enum Uncredentialed: 0/3
+   ○ Exploitation: 0/1
+============================================================
+               ● Engagement Progress               
+============================================================
+ Progress: [=>                  ]  12.5% | 1.0s
+ Tasks: 1 completed, 0 failed, 7 remaining
+ Current Phase: Reconnaissance
+   Phase: [====>               ] 1/4

@@ -1,0 +1,87 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.0.2, pluggy-1.6.0 -- /home/viper/Code/your-claude-engineer/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/viper/Code/your-claude-engineer/generations/pentest-workflow
+configfile: pyproject.toml
+plugins: cov-7.0.0, anyio-4.12.1, asyncio-1.3.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 39 items
+
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserBasic::test_parser_creation PASSED [  2%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserBasic::test_parser_custom_name PASSED [  5%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserCanParse::test_can_parse_valid_cme_output PASSED [  7%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserCanParse::test_can_parse_single_line PASSED [ 10%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserCanParse::test_can_parse_invalid_output PASSED [ 12%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserCanParse::test_can_parse_empty_output PASSED [ 15%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserParsing::test_parse_returns_parse_result PASSED [ 17%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserParsing::test_parse_success_true PASSED [ 20%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserParsing::test_parse_empty_output PASSED [ 23%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserParsing::test_parse_extracts_hosts PASSED [ 25%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserParsing::test_parse_total_hosts_metadata PASSED [ 28%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserHostInfo::test_extract_ip_address PASSED [ 30%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserHostInfo::test_extract_hostname PASSED [ 33%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserHostInfo::test_extract_domain PASSED [ 35%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserHostInfo::test_extract_os_info PASSED [ 38%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserSigningStatus::test_signing_not_required_detection PASSED [ 41%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserSigningStatus::test_signing_required_detection PASSED [ 43%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserSigningStatus::test_signing_status_preserved_across_lines PASSED [ 46%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserNullSession::test_null_session_detection PASSED [ 48%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserNullSession::test_no_null_session_when_not_present PASSED [ 51%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserFindings::test_findings_created PASSED [ 53%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserFindings::test_signing_finding_created PASSED [ 56%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserFindings::test_null_session_finding_created PASSED [ 58%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserFindings::test_no_finding_for_required_signing PASSED [ 61%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserFindings::test_finding_severity_high_for_disabled_signing PASSED [ 64%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserFindings::test_finding_severity_medium_for_null_session PASSED [ 66%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserFindings::test_finding_has_affected_hosts PASSED [ 69%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserFindings::test_finding_has_evidence PASSED [ 71%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserFindings::test_finding_has_tags PASSED [ 74%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserFindingIds::test_finding_ids_format PASSED [ 76%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserFindingIds::test_finding_ids_are_unique PASSED [ 79%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserFindingIds::test_finding_counter_resets PASSED [ 82%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserInputTypes::test_parse_from_string PASSED [ 84%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserInputTypes::test_parse_from_tool_result PASSED [ 87%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserInputTypes::test_parse_from_path PASSED [ 89%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserSMBHostInfo::test_smb_host_info_creation PASSED [ 92%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserSMBHostInfo::test_smb_host_info_defaults PASSED [ 94%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserSMBHostInfo::test_smb_host_info_to_dict PASSED [ 97%]
+tests/parsers/test_crackmapexec_parser.py::TestCrackmapexecParserIntegration::test_full_parse_workflow PASSED [100%]
+ERROR: Coverage failure: total of 24 is less than fail-under=70
+
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.14.2-final-0 ________________
+
+Name                                                  Stmts   Miss  Cover   Missing
+-----------------------------------------------------------------------------------
+src/pentest_workflow/__init__.py                         16      0   100%
+src/pentest_workflow/cli.py                             780    670    14%   62, 68, 89-101, 120-126, 135-138, 143-146, 151-154, 159-162, 167-170, 229-250, 263-268, 286-299, 310-311, 325-384, 395-424, 450-537, 599-1026, 1039-1207, 1224-1232, 1247-1260, 1285, 1305-1347, 1360-1372, 1397-1428, 1438-1456, 1468-1502, 1518-1539, 1556-1582, 1588
+src/pentest_workflow/config.py                          169    107    37%   120-124, 173-174, 186-191, 201, 217-233, 251-279, 294-307, 319-330, 346-358, 373-384, 397-434, 445, 470-473, 479
+src/pentest_workflow/engagement_context.py              188    124    34%   129, 153-166, 191-212, 229-231, 251-253, 267-272, 283-284, 301-303, 320-322, 343-348, 362-367, 381-387, 401-407, 418-423, 434-439, 456-457, 484-492, 510-515, 533-538, 560-565, 593-595, 618-623, 650-659
+src/pentest_workflow/engagement_store.py                 90     66    27%   81-82, 95-133, 148, 172-181, 208-225, 246-287, 299-300, 315-324
+src/pentest_workflow/evidence.py                        108     86    20%   37-38, 42, 57-64, 77-78, 98-137, 150-151, 174-184, 196-198, 210-222, 236-256, 270-298
+src/pentest_workflow/learning.py                        131     97    26%   92-107, 120-160, 174, 198-206, 227-254, 267-298, 312-313, 333-342, 354, 369-374, 389-394, 406-409, 418, 427, 436, 448
+src/pentest_workflow/logging_config.py                  113     81    28%   24-40, 53-56, 60, 94-95, 100-107, 120-128, 140-146, 158, 181-249, 277-279, 290-292
+src/pentest_workflow/models.py                          226     43    81%   103-106, 131, 173, 181, 186, 207-210, 231, 269-272, 277-279, 283-285, 319-321, 325-326, 330-331, 335-337, 341-344, 348-351, 355, 359
+src/pentest_workflow/orchestrator.py                    306    223    27%   95-97, 101, 105, 126, 204-225, 229-235, 239-244, 248-261, 270-288, 301-308, 333-341, 353-356, 360, 364, 368, 372, 387-401, 410, 414, 418, 433-491, 505-595, 609-625, 637, 646, 658-659, 668-675, 679-681, 685-687, 696-723, 732-741, 761-764, 768-776
+src/pentest_workflow/parsers/__init__.py                  4      0   100%
+src/pentest_workflow/parsers/base.py                    192     98    49%   41-43, 46-48, 61-63, 66-69, 92, 97, 105, 113-118, 191-218, 237-239, 298-313, 332, 353, 375-386, 408-418, 517-520, 547, 563-564, 578-585, 600-620, 641-648
+src/pentest_workflow/parsers/crackmapexec_parser.py     195     36    82%   179, 220-222, 324, 328-330, 363-365, 404-405, 417-423, 461, 529-556, 560-583
+src/pentest_workflow/parsers/nmap_parser.py             279    252    10%   49-50, 54-55, 67-85, 97-132, 137-155, 160-183, 187-192, 196-203, 213-299, 313-331, 343-405, 409-410, 423-453, 465-467, 477-526, 536-569, 579-610, 617-636
+src/pentest_workflow/storage.py                         135    106    21%   87-96, 108-111, 120-124, 137-185, 199, 223-232, 262-317, 333-364, 373, 385-402, 411
+src/pentest_workflow/tasks/__init__.py                    7      7     0%   8-15
+src/pentest_workflow/tasks/ffuf_enum.py                 205    205     0%   8-692
+src/pentest_workflow/tasks/kerberos_enum.py             175    175     0%   8-616
+src/pentest_workflow/tasks/network_discovery.py         100    100     0%   8-319
+src/pentest_workflow/tasks/port_scan.py                 129    129     0%   8-415
+src/pentest_workflow/tasks/smb_enum.py                  166    166     0%   9-539
+src/pentest_workflow/tasks/web_enum.py                  163    163     0%   8-580
+src/pentest_workflow/tool_registry.py                   151     97    36%   48, 66-68, 74-76, 80-91, 154-156, 160-161, 173, 182, 191, 203, 219-249, 258, 267, 283-399, 413, 417, 421, 425, 434-437, 452-454
+src/pentest_workflow/tool_runner.py                      60     47    22%   45-52, 59-64, 92-191
+src/pentest_workflow/tools/__init__.py                    2      2     0%   7-15
+src/pentest_workflow/tools/registry.py                   83     83     0%   9-305
+-----------------------------------------------------------------------------------
+TOTAL                                                  4173   3163    24%
+Coverage HTML written to dir htmlcov
+FAIL Required test coverage of 70% not reached. Total coverage: 24.20%
+============================== 39 passed in 1.04s ==============================

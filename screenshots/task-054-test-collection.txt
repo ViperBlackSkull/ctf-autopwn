@@ -1,0 +1,30 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-7.4.4, pluggy-1.6.0
+rootdir: /home/viper/Code/your-claude-engineer/generations/pentest-workflow
+configfile: pyproject.toml
+testpaths: tests
+plugins: asyncio-0.23.8, cov-4.1.0
+asyncio: mode=Mode.AUTO
+collected 655 items
+
+<Package tests>
+  <Module test_cli.py>
+    <Class TestCLI>
+      <Function test_cli_help>
+      <Function test_cli_version>
+      <Function test_cli_no_command>
+      <Function test_init_command_exists>
+      <Function test_init_command_basic>
+      <Function test_init_command_with_name>
+      <Function test_init_command_with_scope>
+      <Function test_run_command_exists>
+      <Function test_run_command_basic>
+      <Function test_run_command_with_tool>
+      <Function test_run_command_with_target>
+      <Function test_run_command_with_phase>
+      <Function test_status_command_exists>
+      <Function test_status_command_basic>
+      <Function test_status_command_detailed>
+      <Function test_report_command_exists>
+      <Function test_report_command_basic>
+      <Function test_report_command_with_format>

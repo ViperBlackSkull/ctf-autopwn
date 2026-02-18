@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Task-014: Evidence Manager Test Results</title>
+    <style>
+        body { font-family: monospace; background: #1a1a1a; color: #e0e0e0; padding: 20px; }
+        .pass { color: #4caf50; }
+        .header { color: #2196f3; }
+        .summary { color: #8bc34a; font-size: 1.2em; margin-top: 20px; }
+        pre { background: #2d2d2d; padding: 15px; border-radius: 5px; overflow-x: auto; }
+        h1 { color: #4caf50; }
+    </style>
+</head>
+<body>
+    <h1>Task-014: Evidence Directory Creation and File Storage</h1>
+
+    <h2 class="header">Test Results</h2>
+    <pre>
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.0.2, pluggy-1.6.0
+rootdir: /home/viper/Code/your-claude-engineer/generations/pentest-workflow
+plugins: cov-7.0.0, asyncio-1.3.0
+collected <b>32 items</b>
+
+tests/test_evidence.py::TestEvidenceManagerInit::test_init_default_path <span class="pass">PASSED</span> [  3%]
+tests/test_evidence.py::TestEvidenceManagerInit::test_init_creates_directory <span class="pass">PASSED</span> [  6%]
+tests/test_evidence.py::TestCreateTaskDir::test_create_task_dir_basic <span class="pass">PASSED</span> [  9%]
+tests/test_evidence.py::TestCreateTaskDir::test_create_task_dir_returns_path <span class="pass">PASSED</span> [ 12%]
+tests/test_evidence.py::TestCreateTaskDir::test_create_task_dir_already_exists <span class="pass">PASSED</span> [ 15%]
+tests/test_evidence.py::TestCreateTaskDir::test_create_task_dir_empty_task_id <span class="pass">PASSED</span> [ 18%]
+tests/test_evidence.py::TestCreateTaskDir::test_create_task_dir_sanitizes_path_separators <span class="pass">PASSED</span> [ 21%]
+tests/test_evidence.py::TestCreateTaskDir::test_create_task_dir_sanitizes_parent_reference <span class="pass">PASSED</span> [ 25%]
+tests/test_evidence.py::TestCalculateSHA256::test_calculate_sha256_basic <span class="pass">PASSED</span> [ 28%]
+tests/test_evidence.py::TestCalculateSHA256::test_calculate_sha256_empty_string <span class="pass">PASSED</span> [ 31%]
+tests/test_evidence.py::TestCalculateSHA256::test_calculate_sha256_unicode <span class="pass">PASSED</span> [ 34%]
+tests/test_evidence.py::TestCalculateSHA256::test_calculate_sha256_deterministic <span class="pass">PASSED</span> [ 37%]
+tests/test_evidence.py::TestSaveOutput::test_save_output_creates_files <span class="pass">PASSED</span> [ 40%]
+tests/test_evidence.py::TestSaveOutput::test_save_output_stdout_content <span class="pass">PASSED</span> [ 43%]
+tests/test_evidence.py::TestSaveOutput::test_save_output_stderr_file <span class="pass">PASSED</span> [ 46%]
+tests/test_evidence.py::TestSaveOutput::test_save_output_no_stderr_file_when_empty <span class="pass">PASSED</span> [ 50%]
+tests/test_evidence.py::TestSaveOutput::test_save_output_metadata_content <span class="pass">PASSED</span> [ 53%]
+tests/test_evidence.py::TestSaveOutput::test_save_output_stdout_hash_correct <span class="pass">PASSED</span> [ 56%]
+tests/test_evidence.py::TestSaveOutput::test_save_output_stderr_hash_correct <span class="pass">PASSED</span> [ 59%]
+tests/test_evidence.py::TestSaveOutput::test_save_output_stderr_hash_none_when_empty <span class="pass">PASSED</span> [ 62%]
+tests/test_evidence.py::TestSaveOutput::test_save_output_times_calculated <span class="pass">PASSED</span> [ 65%]
+tests/test_evidence.py::TestGetTaskDir::test_get_task_dir_exists <span class="pass">PASSED</span>  [ 68%]
+tests/test_evidence.py::TestGetTaskDir::test_get_task_dir_not_exists <span class="pass">PASSED</span> [ 71%]
+tests/test_evidence.py::TestGetMetadata::test_get_metadata_exists <span class="pass">PASSED</span> [ 75%]
+tests/test_evidence.py::TestGetMetadata::test_get_metadata_not_exists <span class="pass">PASSED</span> [ 78%]
+tests/test_evidence.py::TestGetMetadata::test_get_metadata_no_metadata_file <span class="pass">PASSED</span> [ 81%]
+tests/test_evidence.py::TestVerifyIntegrity::test_verify_integrity_valid <span class="pass">PASSED</span> [ 84%]
+tests/test_evidence.py::TestVerifyIntegrity::test_verify_integrity_modified <span class="pass">PASSED</span> [ 87%]
+tests/test_evidence.py::TestVerifyIntegrity::test_verify_integrity_task_not_exists <span class="pass">PASSED</span> [ 90%]
+tests/test_evidence.py::TestVerifyIntegrity::test_verify_integrity_no_output_file <span class="pass">PASSED</span> [ 93%]
+tests/test_evidence.py::TestEvidenceManagerIntegration::test_full_workflow <span class="pass">PASSED</span> [ 96%]
+tests/test_evidence.py::TestEvidenceManagerIntegration::test_multiple_tasks <span class="pass">PASSED</span> [100%]
+
+============================== <span class="pass">32 passed</span> in 0.10s ==============================
+    </pre>
+
+    <h2 class="header">Implementation Summary</h2>
+    <ul>
+        <li><b>EvidenceManager class</b> with create_task_dir(task_id) method</li>
+        <li>Creates <b>evidence/{task_id}/</b> directory structure</li>
+        <li><b>save_output(task_id, result)</b> saves stdout/stderr to files</li>
+        <li><b>calculate_sha256(content)</b> static method for file hashing</li>
+        <li>Stores metadata in <b>evidence/{task_id}/metadata.json</b></li>
+    </ul>
+
+    <h2 class="header">Files Changed</h2>
+    <ul>
+        <li><b>src/pentest_workflow/evidence.py</b> - Created EvidenceManager class</li>
+        <li><b>tests/test_evidence.py</b> - Created comprehensive test suite</li>
+        <li><b>src/pentest_workflow/__init__.py</b> - Added EvidenceManager export</li>
+    </ul>
+</body>
+</html>

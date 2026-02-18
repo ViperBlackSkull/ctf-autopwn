@@ -1,0 +1,112 @@
+=== Man Page Verification for pentest-workflow.1 ===
+File: /home/viper/Code/your-claude-engineer/generations/pentest-workflow/pentest-workflow.1
+Date: 2025-02-15
+
+FILE INFORMATION
+----------------
+File size: 11076 bytes
+Total lines: 538
+
+REQUIRED SECTIONS
+-----------------
+  [OK] NAME        - Tool name and brief description
+  [OK] SYNOPSIS    - Command syntax overview
+  [OK] DESCRIPTION - Detailed tool description
+  [OK] GLOBAL OPTIONS - All CLI options documented
+  [OK] COMMANDS    - All CLI commands documented
+  [OK] EXAMPLES    - Practical usage examples
+  [OK] FILES       - Configuration and data file locations
+  [OK] ENVIRONMENT - Environment variables
+  [OK] EXIT CODES  - Return codes
+  [OK] BUGS        - Bug reporting info
+  [OK] AUTHOR      - Author information
+  [OK] SEE ALSO    - Related man pages
+
+COMMANDS DOCUMENTED
+-------------------
+  [OK] init     - Initialize a new engagement
+  [OK] run      - Run workflow or specific tool
+  [OK] status   - Show engagement status
+  [OK] report   - Generate engagement report
+  [OK] task     - Manage tasks
+  [OK] exec     - Execute single task
+  [OK] config   - Manage configuration
+  [OK] delete   - Delete an engagement
+  [OK] validate - Validate findings
+  [OK] rules    - Manage learned rules
+  [OK] list     - List engagements
+
+OPTIONS DOCUMENTED
+------------------
+  Global Options:
+    -v, --verbose       Enable verbose output
+    -d, --debug         Enable debug output
+    --log-level LEVEL   Set explicit log level
+    --log-file PATH     Path to log file
+    --no-color          Disable colored output
+    -q, --quiet         Quiet mode
+    --version           Show version
+    --help              Show help
+
+  Command Options (per command):
+    init: --name, --scope, --type, --output-dir, --check-tools
+    run: --tool, --target, --phase, --engagement-path, --stop-on-error,
+         --continue-on-error, --save-evidence, --dry-run, --yes, --continue,
+         --skip-prereqs
+    status: --detailed
+    list: --status, --format
+    delete: --force
+    report: --format, --output, --severity, --create-archive, --archive-output
+    task: --list, --assign
+    exec: --target, --tool, --dry-run, --save-evidence, --evidence-dir
+    validate: --threshold, --no-interactive, --finding-id, --session,
+              --menu, --no-batch
+    config: show, get, set, init, reset, path subcommands
+    rules: list, show, delete, clear, export, import subcommands
+
+MAN PAGE MACROS USED
+--------------------
+  .TH (title header):     1 occurrence
+  .SH (section header):  13 occurrences
+  .PP (paragraph):       39 occurrences
+  .TP (tagged paragraph): 47 occurrences
+  .B (bold):             43 occurrences
+  .I (italic):           67 occurrences
+  .RS (relative indent): 44 occurrences
+  .RE (reset indent):    44 occurrences
+  .IP (indented paragraph): 60 occurrences
+  .EX (example begin):   18 occurrences
+  .EE (example end):     18 occurrences
+  .BR (bold roman):       2 occurrences
+
+EXAMPLES INCLUDED
+-----------------
+Total example code blocks: 18
+
+Categories covered:
+  - Basic Workflow (init, status, run, report)
+  - Running Specific Tasks (tool, phase, continue, dry-run)
+  - Natural Language Task Execution (scan, enumerate, fuzz)
+  - Report Generation (format, severity, archive)
+  - Configuration Management (show, set, get)
+  - Rules Management (list, export)
+
+INSTALLATION INSTRUCTIONS
+-------------------------
+To install the man page system-wide:
+
+  sudo cp pentest-workflow.1 /usr/local/share/man/man1/
+  sudo mandb
+
+To view the man page locally without installing:
+
+  man ./pentest-workflow.1
+
+VERIFICATION RESULT
+-------------------
+[PASS] All acceptance criteria met:
+  [x] pentest-workflow.1 man page exists
+  [x] Documents all commands (11 commands)
+  [x] Documents all options (global + command-specific)
+  [x] Includes examples (18 code blocks)
+  [x] Can be installed with man (standard .1 format)

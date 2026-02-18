@@ -1,0 +1,984 @@
+{
+  "tasks": [
+    {
+      "id": "task-001",
+      "title": "Create PwnSolver base class structure",
+      "feature": "Pwn Solver",
+      "dependencies": [],
+      "description": "Create the PwnSolver class in src/ctf_autopwn/solvers/pwn.py inheriting from BaseSolver with category property returning ChallengeType.PWN",
+      "acceptance_criteria": [
+        "PwnSolver class exists in pwn.py",
+        "Inherits from BaseSolver",
+        "category property returns ChallengeType.PWN",
+        "solve() method signature defined with async implementation"
+      ],
+      "test_steps": [
+        "Verify pwn.py file exists in src/ctf_autopwn/solvers/",
+        "Check that PwnSolver class inherits from BaseSolver",
+        "Import and instantiate PwnSolver to verify no syntax errors"
+      ]
+    },
+    {
+      "id": "task-002",
+      "title": "Implement binary security analysis with checksec",
+      "feature": "Pwn Solver",
+      "dependencies": ["task-001"],
+      "description": "Add method to analyze binary security features using checksec tool - detect NX, ASLR, PIE, canary, RELRO",
+      "acceptance_criteria": [
+        "Binary analysis method runs checksec on binary",
+        "Returns BinaryInfo with security features",
+        "Handles 32-bit and 64-bit ELF binaries",
+        "Gracefully handles missing checksec tool"
+      ],
+      "test_steps": [
+        "Run binary analysis on test ELF file",
+        "Verify security features are correctly parsed",
+        "Test with non-binary file returns appropriate error"
+      ]
+    },
+    {
+      "id": "task-003",
+      "title": "Implement buffer overflow detection and exploitation",
+      "feature": "Pwn Solver",
+      "dependencies": ["task-002"],
+      "description": "Add method to detect and exploit stack buffer overflows using pattern creation and pwntools",
+      "acceptance_criteria": [
+        "Detects buffer overflow vulnerabilities",
+        "Finds offset to return address using cyclic pattern",
+        "Checks for stack canary presence",
+        "Determines if NX bit is enabled",
+        "Creates basic exploit payload"
+      ],
+      "test_steps": [
+        "Test with vulnerable binary having stack overflow",
+        "Verify offset is correctly calculated",
+        "Test with canary-protected binary returns appropriate message"
+      ]
+    },
+    {
+      "id": "task-004",
+      "title": "Implement ROP chain building with ROPgadget",
+      "feature": "Pwn Solver",
+      "dependencies": ["task-003"],
+      "description": "Add method to build ROP chains using ROPgadget to find gadgets and construct exploitation payload",
+      "acceptance_criteria": [
+        "Uses ROPgadget to find ROP gadgets",
+        "Finds pop rdi; ret gadgets for x64",
+        "Locates system function and /bin/sh string",
+        "Assembles complete ROP chain payload",
+        "Handles both 32-bit and 64-bit binaries"
+      ],
+      "test_steps": [
+        "Run ROPgadget on test binary",
+        "Verify gadgets are found and parsed",
+        "Test ROP chain construction for common ret2libc pattern"
+      ]
+    },
+    {
+      "id": "task-005",
+      "title": "Implement pwntools exploit automation",
+      "feature": "Pwn Solver",
+      "dependencies": ["task-004"],
+      "description": "Add method to generate and execute pwntools exploits for local and remote binaries",
+      "acceptance_criteria": [
+        "Creates pwntools exploit script",
+        "Handles both local binary execution",
+        "Handles remote host:port connections",
+        "Sends exploit payload and captures output",
+        "Extracts flags from exploit output"
+      ],
+      "test_steps": [
+        "Test exploit generation for local binary",
+        "Test remote connection to challenge server",
+        "Verify flag extraction from exploit output"
+      ]
+    },
+    {
+      "id": "task-006",
+      "title": "Implement format string vulnerability detection",
+      "feature": "Pwn Solver",
+      "dependencies": ["task-002"],
+      "description": "Add method to detect and exploit format string vulnerabilities in binaries",
+      "acceptance_criteria": [
+        "Detects format string vulnerabilities in binary",
+        "Identifies format string parameter position",
+        "Builds format string payload for arbitrary writes",
+        "Targets GOT entries or win functions",
+        "Tests format string payload execution"
+      ],
+      "test_steps": [
+        "Test with binary containing format string vulnerability",
+        "Verify parameter position detection",
+        "Test payload creation and execution"
+      ]
+    },
+    {
+      "id": "task-007",
+      "title": "Integrate PwnSolver into orchestrator",
+      "feature": "Pwn Solver",
+      "dependencies": ["task-005", "task-006"],
+      "description": "Add PwnSolver import and routing in orchestrator.py _get_solver method",
+      "acceptance_criteria": [
+        "PwnSolver imported in orchestrator",
+        "ChallengeType.PWN routes to PwnSolver",
+        "Solver is instantiated with progress callback",
+        "Test solving a pwn challenge end-to-end"
+      ],
+      "test_steps": [
+        "Submit pwn-type challenge to orchestrator",
+        "Verify PwnSolver is selected",
+        "Run full solve pipeline and check results"
+      ]
+    },
+    {
+      "id": "task-008",
+      "title": "Create ReverseSolver base class structure",
+      "feature": "Reverse Solver",
+      "dependencies": [],
+      "description": "Create the ReverseSolver class in src/ctf_autopwn/solvers/reverse.py inheriting from BaseSolver",
+      "acceptance_criteria": [
+        "ReverseSolver class exists in reverse.py",
+        "Inherits from BaseSolver",
+        "category property returns ChallengeType.REVERSE",
+        "solve() method defined with async implementation"
+      ],
+      "test_steps": [
+        "Verify reverse.py file exists",
+        "Check ReverseSolver class structure",
+        "Import and test instantiation"
+      ]
+    },
+    {
+      "id": "task-009",
+      "title": "Implement binary disassembly with radare2",
+      "feature": "Reverse Solver",
+      "dependencies": ["task-008"],
+      "description": "Add method to disassemble binaries using radare2 and extract functions, strings, and control flow",
+      "acceptance_criteria": [
+        "Uses radare2 to disassemble binary",
+        "Extracts function list and addresses",
+        "Extracts interesting strings",
+        "Identifies main and validation functions",
+        "Handles disassembly errors gracefully"
+      ],
+      "test_steps": [
+        "Run radare2 disassembly on test binary",
+        "Verify function extraction works",
+        "Check string extraction from binary"
+      ]
+    },
+    {
+      "id": "task-010",
+      "title": "Implement algorithm extraction from functions",
+      "feature": "Reverse Solver",
+      "dependencies": ["task-009"],
+      "description": "Add method to analyze functions and extract algorithm logic for keygen-type challenges",
+      "acceptance_criteria": [
+        "Analyzes function disassembly",
+        "Identifies key validation logic",
+        "Extracts algorithm operations",
+        "Generates Python equivalent implementation",
+        "Handles common keygen patterns"
+      ],
+      "test_steps": [
+        "Test with keygen-style binary",
+        "Verify algorithm extraction works",
+        "Test Python equivalent generation"
+      ]
+    },
+    {
+      "id": "task-011",
+      "title": "Implement symbolic execution with angr",
+      "feature": "Reverse Solver",
+      "dependencies": ["task-009"],
+      "description": "Add method to use angr for symbolic execution and constraint solving",
+      "acceptance_criteria": [
+        "Uses angr to create simulation manager",
+        "Sets up symbolic variables for inputs",
+        "Explores paths to goal states",
+        "Extracts satisfying input values",
+        "Handles common angr errors"
+      ],
+      "test_steps": [
+        "Test angr on simple crackme binary",
+        "Verify path exploration works",
+        "Check constraint solving for valid input"
+      ]
+    },
+    {
+      "id": "task-012",
+      "title": "Implement binary unpacking detection and handling",
+      "feature": "Reverse Solver",
+      "dependencies": ["task-009"],
+      "description": "Add method to detect and handle packed binaries (UPX, custom packers)",
+      "acceptance_criteria": [
+        "Detects common packers (UPX, etc.)",
+        "Attempts automatic unpacking (UPX -d)",
+        "Identifies custom packer sections",
+        "Provides guidance for manual unpacking",
+        "Handles unpacking errors gracefully"
+      ],
+      "test_steps": [
+        "Test with UPX-packed binary",
+        "Verify automatic unpacking works",
+        "Test with custom packed binary"
+      ]
+    },
+    {
+      "id": "task-013",
+      "title": "Integrate ReverseSolver into orchestrator",
+      "feature": "Reverse Solver",
+      "dependencies": ["task-010", "task-011", "task-012"],
+      "description": "Add ReverseSolver import and routing in orchestrator.py",
+      "acceptance_criteria": [
+        "ReverseSolver imported in orchestrator",
+        "ChallengeType.REVERSE routes to ReverseSolver",
+        "Solver instantiated correctly",
+        "End-to-end test completes"
+      ],
+      "test_steps": [
+        "Submit reverse-type challenge",
+        "Verify ReverseSolver selection",
+        "Test full solve pipeline"
+      ]
+    },
+    {
+      "id": "task-014",
+      "title": "Create ForensicsSolver base class structure",
+      "feature": "Forensics Solver",
+      "dependencies": [],
+      "description": "Create the ForensicsSolver class in src/ctf_autopwn/solvers/forensics.py inheriting from BaseSolver",
+      "acceptance_criteria": [
+        "ForensicsSolver class exists in forensics.py",
+        "Inherits from BaseSolver",
+        "category property returns ChallengeType.FORENSICS",
+        "solve() method with async implementation"
+      ],
+      "test_steps": [
+        "Verify forensics.py file exists",
+        "Check ForensicsSolver class structure",
+        "Test instantiation"
+      ]
+    },
+    {
+      "id": "task-015",
+      "title": "Implement memory dump analysis with volatility",
+      "feature": "Forensics Solver",
+      "dependencies": ["task-014"],
+      "description": "Add method to analyze memory dumps using volatility3 for process listing, command history, and flag scanning",
+      "acceptance_criteria": [
+        "Uses volatility3 for memory analysis",
+        "Lists processes with pslist/psscan",
+        "Extracts command history (cmdline, consoles)",
+        "Scans memory for flag patterns",
+        "Detects injected code with malfind"
+      ],
+      "test_steps": [
+        "Test with sample memory dump",
+        "Verify process listing works",
+        "Check memory scanning for flags"
+      ]
+    },
+    {
+      "id": "task-016",
+      "title": "Implement network traffic analysis with tshark",
+      "feature": "Forensics Solver",
+      "dependencies": ["task-014"],
+      "description": "Add method to analyze PCAP files using tshark for flag extraction and traffic reconstruction",
+      "acceptance_criteria": [
+        "Uses tshark to analyze PCAP files",
+        "Follows TCP/UDP streams",
+        "Extracts files from HTTP/FTP traffic",
+        "Analyzes DNS queries",
+        "Checks for encoded data in packets"
+      ],
+      "test_steps": [
+        "Test with sample PCAP file",
+        "Verify stream following works",
+        "Check file extraction from HTTP"
+      ]
+    },
+    {
+      "id": "task-017",
+      "title": "Implement file carving with foremost",
+      "feature": "Forensics Solver",
+      "dependencies": ["task-014"],
+      "description": "Add method to carve files from disk images using foremost and scalpel",
+      "acceptance_criteria": [
+        "Uses foremost for file carving",
+        "Tries scalpel for additional file types",
+        "Carves common file types (jpg, png, zip, etc.)",
+        "Searches carved files for flags",
+        "Handles disk image inputs"
+      ],
+      "test_steps": [
+        "Test with disk image containing hidden files",
+        "Verify file carving works",
+        "Check flag extraction from carved files"
+      ]
+    },
+    {
+      "id": "task-018",
+      "title": "Implement metadata extraction with exiftool",
+      "feature": "Forensics Solver",
+      "dependencies": ["task-014"],
+      "description": "Add method to extract comprehensive metadata from files using exiftool",
+      "acceptance_criteria": [
+        "Uses exiftool for metadata extraction",
+        "Extracts EXIF data from images",
+        "Checks document properties (Office, PDF)",
+        "Looks for hidden data in metadata",
+        "Parses all available metadata fields"
+      ],
+      "test_steps": [
+        "Test with image containing EXIF data",
+        "Test with Office document",
+        "Verify metadata extraction and flag scanning"
+      ]
+    },
+    {
+      "id": "task-019",
+      "title": "Integrate ForensicsSolver into orchestrator",
+      "feature": "Forensics Solver",
+      "dependencies": ["task-015", "task-016", "task-017", "task-018"],
+      "description": "Add ForensicsSolver import and routing in orchestrator.py",
+      "acceptance_criteria": [
+        "ForensicsSolver imported in orchestrator",
+        "ChallengeType.FORENSICS routes to ForensicsSolver",
+        "Solver instantiated correctly",
+        "End-to-end test passes"
+      ],
+      "test_steps": [
+        "Submit forensics-type challenge",
+        "Verify ForensicsSolver selection",
+        "Test full solve pipeline"
+      ]
+    },
+    {
+      "id": "task-020",
+      "title": "Create OSINTSolver base class structure",
+      "feature": "OSINT Solver",
+      "dependencies": [],
+      "description": "Create the OSINTSolver class in src/ctf_autopwn/solvers/osint.py inheriting from BaseSolver",
+      "acceptance_criteria": [
+        "OSINTSolver class exists in osint.py",
+        "Inherits from BaseSolver",
+        "category property returns ChallengeType.OSINT",
+        "solve() method with async implementation"
+      ],
+      "test_steps": [
+        "Verify osint.py file exists",
+        "Check OSINTSolver class structure",
+        "Test instantiation"
+      ]
+    },
+    {
+      "id": "task-021",
+      "title": "Implement subdomain enumeration with theHarvester",
+      "feature": "OSINT Solver",
+      "dependencies": ["task-020"],
+      "description": "Add method to enumerate subdomains using theHarvester, dnsrecon, and certificate transparency",
+      "acceptance_criteria": [
+        "Uses theHarvester for subdomain enumeration",
+        "Runs dnsrecon for zone transfer attempts",
+        "Checks certificate transparency (crt.sh)",
+        "Resolves and verifies active subdomains",
+        "Returns list of discovered subdomains"
+      ],
+      "test_steps": [
+        "Test subdomain enumeration on test domain",
+        "Verify theHarvester integration",
+        "Check subdomain resolution verification"
+      ]
+    },
+    {
+      "id": "task-022",
+      "title": "Implement DNS reconnaissance techniques",
+      "feature": "OSINT Solver",
+      "dependencies": ["task-020"],
+      "description": "Add method to perform comprehensive DNS reconnaissance including all record types",
+      "acceptance_criteria": [
+        "Enumerates A, AAAA, TXT, CNAME, MX, NS records",
+        "Checks for TXT records containing flags",
+        "Looks for CNAME chains",
+        "Attempts zone transfer (AXFR)",
+        "Tries DNSSEC records"
+      ],
+      "test_steps": [
+        "Test DNS enumeration on target domain",
+        "Verify all record types queried",
+        "Check flag extraction from TXT records"
+      ]
+    },
+    {
+      "id": "task-023",
+      "title": "Implement email harvesting with theHarvester",
+      "feature": "OSINT Solver",
+      "dependencies": ["task-020"],
+      "description": "Add method to gather email addresses for a domain using theHarvester",
+      "acceptance_criteria": [
+        "Uses theHarvester for email discovery",
+        "Searches Google/Bing for exposed emails",
+        "Checks employee directories",
+        "Looks for exposed documents with emails",
+        "Verifies email format patterns"
+      ],
+      "test_steps": [
+        "Test email harvesting on test domain",
+        "Verify email extraction works",
+        "Check email validation"
+      ]
+    },
+    {
+      "id": "task-024",
+      "title": "Integrate OSINTSolver into orchestrator",
+      "feature": "OSINT Solver",
+      "dependencies": ["task-021", "task-022", "task-023"],
+      "description": "Add OSINTSolver import and routing in orchestrator.py",
+      "acceptance_criteria": [
+        "OSINTSolver imported in orchestrator",
+        "ChallengeType.OSINT routes to OSINTSolver",
+        "Solver instantiated correctly",
+        "End-to-end test passes"
+      ],
+      "test_steps": [
+        "Submit OSINT-type challenge",
+        "Verify OSINTSolver selection",
+        "Test full solve pipeline"
+      ]
+    },
+    {
+      "id": "task-025",
+      "title": "Create dashboard HTML structure with form",
+      "feature": "Dashboard Frontend",
+      "dependencies": [],
+      "description": "Create src/ctf_autopwn/dashboard/templates/index.html with challenge submission form",
+      "acceptance_criteria": [
+        "HTML5 structure with proper head and body",
+        "Challenge submission form with name, URL, file, category fields",
+        "Real-time progress display section",
+        "Flag viewer section",
+        "Challenge history section",
+        "Responsive CSS styling"
+      ],
+      "test_steps": [
+        "Open index.html in browser",
+        "Verify form elements are visible",
+        "Check responsive design on different screen sizes",
+        "Verify no console errors"
+      ]
+    },
+    {
+      "id": "task-026",
+      "title": "Implement WebSocket connection for real-time updates",
+      "feature": "Dashboard Frontend",
+      "dependencies": ["task-025"],
+      "description": "Add JavaScript WebSocket client for real-time progress updates from backend",
+      "acceptance_criteria": [
+        "WebSocket connection established on page load",
+        "Receives progress updates and updates UI",
+        "Handles connection errors and reconnection",
+        "Displays job progress percentage",
+        "Shows current status messages"
+      ],
+      "test_steps": [
+        "Open dashboard and verify WebSocket connects",
+        "Submit a challenge and watch progress updates",
+        "Test reconnection on server restart",
+        "Check error handling"
+      ]
+    },
+    {
+      "id": "task-027",
+      "title": "Implement challenge submission API call",
+      "feature": "Dashboard Frontend",
+      "dependencies": ["task-025"],
+      "description": "Add JavaScript to handle form submission and POST to /api/solve endpoint",
+      "acceptance_criteria": [
+        "Form submission validated before sending",
+        "POST request to /api/solve with challenge data",
+        "File upload handling via FormData",
+        "Job ID received and stored",
+        "UI transitions to progress view",
+        "Error handling for failed submissions"
+      ],
+      "test_steps": [
+        "Submit challenge via form",
+        "Verify API call is made correctly",
+        "Check job ID is received",
+        "Test error handling"
+      ]
+    },
+    {
+      "id": "task-028",
+      "title": "Implement flag display and history views",
+      "feature": "Dashboard Frontend",
+      "dependencies": ["task-026"],
+      "description": "Add JavaScript to fetch and display found flags and challenge history",
+      "acceptance_criteria": [
+        "Fetches flags from /api/job/{id}/flags",
+        "Displays flags with confidence scores",
+        "Fetches job history from /api/jobs",
+        "Shows challenge list with status",
+        "Copy to clipboard functionality for flags"
+      ],
+      "test_steps": [
+        "After solve completes, verify flags display",
+        "Check flag confidence visualization",
+        "Test challenge history loading",
+        "Verify copy button works"
+      ]
+    },
+    {
+      "id": "task-029",
+      "title": "Create challenge analyzer agent class",
+      "feature": "Claude AI Integration",
+      "dependencies": [],
+      "description": "Create src/ctf_autopwn/agents/analyzer.py with ChallengeAnalyzer agent for understanding challenges",
+      "acceptance_criteria": [
+        "ChallengeAnalyzer class with Claude integration",
+        "Analyze method taking challenge description",
+        "Returns vulnerability hypotheses",
+        "Extracts hints and keywords",
+        "Identifies challenge context"
+      ],
+      "test_steps": [
+        "Test analyzer with sample web challenge",
+        "Verify hypotheses are generated",
+        "Check hint extraction"
+      ]
+    },
+    {
+      "id": "task-030",
+      "title": "Create attack planner agent class",
+      "feature": "Claude AI Integration",
+      "dependencies": ["task-029"],
+      "description": "Create src/ctf_autopwn/agents/planner.py with AttackPlanner agent for multi-step attack planning",
+      "acceptance_criteria": [
+        "AttackPlanner class with Claude integration",
+        "Plan method taking vulnerability hypotheses",
+        "Returns ordered list of attack steps",
+        "Handles tool dependencies",
+        "Prioritizes approaches by likelihood"
+      ],
+      "test_steps": [
+        "Test planner with SQLi hypothesis",
+        "Verify attack plan is generated",
+        "Check tool ordering"
+      ]
+    },
+    {
+      "id": "task-031",
+      "title": "Create result interpreter agent class",
+      "feature": "Claude AI Integration",
+      "dependencies": ["task-030"],
+      "description": "Create src/ctf_autopwn/agents/interpreter.py with ResultInterpreter agent for parsing tool outputs",
+      "acceptance_criteria": [
+        "ResultInterpreter class with Claude integration",
+        "Interpret method taking tool outputs",
+        "Identifies promising leads",
+        "Decides next actions",
+        "Recognizes dead ends"
+      ],
+      "test_steps": [
+        "Test interpreter with sqlmap output",
+        "Verify leads are identified",
+        "Check next action suggestions"
+      ]
+    },
+    {
+      "id": "task-032",
+      "title": "Create flag validator agent class",
+      "feature": "Claude AI Integration",
+      "dependencies": [],
+      "description": "Create src/ctf_autopwn/agents/validator.py with FlagValidator agent for flag validation",
+      "acceptance_criteria": [
+        "FlagValidator class with Claude integration",
+        "Validate method checking flag format",
+        "Decodes encoded flags",
+        "Distinguishes real from false positives",
+        "Returns confidence scores"
+      ],
+      "test_steps": [
+        "Test validator with various flag formats",
+        "Verify format validation",
+        "Check encoded flag decoding"
+      ]
+    },
+    {
+      "id": "task-033",
+      "title": "Integrate agents into solver workflow",
+      "feature": "Claude AI Integration",
+      "dependencies": ["task-031", "task-032"],
+      "description": "Modify solvers to use Claude agents for analysis and interpretation",
+      "acceptance_criteria": [
+        "WebSolver uses agents for analysis",
+        "CryptoSolver uses agents for interpretation",
+        "Agent responses logged",
+        "Fallback when agents unavailable"
+      ],
+      "test_steps": [
+        "Run web challenge with agent integration",
+        "Verify agent analysis is used",
+        "Test fallback behavior"
+      ]
+    },
+    {
+      "id": "task-034",
+      "title": "Create challenge memory database schema",
+      "feature": "Learning System",
+      "dependencies": [],
+      "description": "Create SQLite database schema for storing solved challenges and patterns in src/ctf_autopwn/learning/memory.py",
+      "acceptance_criteria": [
+        "SolutionMemory table with fingerprint, category, tools",
+        "Approach table with vulnerability_type, steps",
+        "Pattern table for discovered patterns",
+        "Database creation and migration",
+        "CRUD operations for memory"
+      ],
+      "test_steps": [
+        "Create database and verify schema",
+        "Test inserting solved challenge",
+        "Query for similar challenges"
+      ]
+    },
+    {
+      "id": "task-035",
+      "title": "Implement challenge fingerprinting algorithm",
+      "feature": "Learning System",
+      "dependencies": ["task-034"],
+      "description": "Add fingerprinting function to create similarity search keys from challenge features",
+      "acceptance_criteria": [
+        "Fingerprint includes category, file types, ports, keywords",
+        "Hash-based fingerprint generation",
+        "Consistent fingerprints for similar challenges",
+        "Extracts technology stack info"
+      ],
+      "test_steps": [
+        "Generate fingerprints for test challenges",
+        "Verify similar challenges have close fingerprints",
+        "Test fingerprint consistency"
+      ]
+    },
+    {
+      "id": "task-036",
+      "title": "Implement similarity search for memory lookup",
+      "feature": "Learning System",
+      "dependencies": ["task-035"],
+      "description": "Add similarity search to find previously solved challenges similar to current one",
+      "acceptance_criteria": [
+        "Cosine similarity on keyword embeddings",
+        "Category matching",
+        "File/port matching",
+        "Returns ranked list of similar challenges",
+        "Includes successful approaches from memory"
+      ],
+      "test_steps": [
+        "Store sample solved challenges",
+        "Query for similar challenge",
+        "Verify ranking is sensible"
+      ]
+    },
+    {
+      "id": "task-037",
+      "title": "Implement approach suggestion from memory",
+      "feature": "Learning System",
+      "dependencies": ["task-036"],
+      "description": "Add function to suggest approaches based on similar solved challenges",
+      "acceptance_criteria": [
+        "Suggests tool chains from similar challenges",
+        "Ranks by success rate",
+        "Provides reasoning for suggestions",
+        "Identifies red herrings to avoid"
+      ],
+      "test_steps": [
+        "Get suggestions for test challenge",
+        "Verify suggestions are relevant",
+        "Check ranking quality"
+      ]
+    },
+    {
+      "id": "task-038",
+      "title": "Implement solution recording after successful solves",
+      "feature": "Learning System",
+      "dependencies": ["task-034"],
+      "description": "Add automatic recording of successful solutions to learning memory",
+      "acceptance_criteria": [
+        "Records challenge fingerprint",
+        "Stores tool chain and commands",
+        "Saves step-by-step reasoning",
+        "Records what didn't work",
+        "Updates success rates"
+      ],
+      "test_steps": [
+        "Solve a challenge successfully",
+        "Verify solution is recorded",
+        "Check memory database entry"
+      ]
+    },
+    {
+      "id": "task-039",
+      "title": "Integrate memory lookup into orchestrator",
+      "feature": "Learning System",
+      "dependencies": ["task-037", "task-038"],
+      "description": "Modify orchestrator to lookup similar challenges and suggest approaches before solving",
+      "acceptance_criteria": [
+        "Orchestrator queries memory on new challenge",
+        "Similar challenges found and logged",
+        "Approaches suggested to solver",
+        "Results recorded after solve"
+      ],
+      "test_steps": [
+        "Submit challenge after solving similar one",
+        "Verify memory lookup occurs",
+        "Check suggestions are provided"
+      ]
+    },
+    {
+      "id": "task-040",
+      "title": "Create test challenges for Pwn category",
+      "feature": "Testing & Integration",
+      "dependencies": ["task-007"],
+      "description": "Create sample pwn challenges in tests/challenges/pwn/ for testing",
+      "acceptance_criteria": [
+        "Buffer overflow challenge binary",
+        "Format string challenge binary",
+        "ROP challenge binary",
+        "Known flags for validation"
+      ],
+      "test_steps": [
+        "Compile challenge binaries",
+        "Verify each has expected vulnerability",
+        "Test flags are extractable"
+      ]
+    },
+    {
+      "id": "task-041",
+      "title": "Create test challenges for Reverse category",
+      "feature": "Testing & Integration",
+      "dependencies": ["task-013"],
+      "description": "Create sample reverse engineering challenges in tests/challenges/reverse/",
+      "acceptance_criteria": [
+        "Keygen challenge binary",
+        "Algorithm extraction challenge",
+        "Packed binary challenge (UPX)",
+        "Known flags for validation"
+      ],
+      "test_steps": [
+        "Compile challenge binaries",
+        "Verify solvable with intended method",
+        "Test flag extraction"
+      ]
+    },
+    {
+      "id": "task-042",
+      "title": "Create test challenges for Forensics category",
+      "feature": "Testing & Integration",
+      "dependencies": ["task-019"],
+      "description": "Create sample forensics challenges in tests/challenges/forensics/",
+      "acceptance_criteria": [
+        "Memory dump with flag",
+        "PCAP file with flag",
+        "Disk image with hidden files",
+        "Image with steganography"
+      ],
+      "test_steps": [
+        "Generate test artifacts with embedded flags",
+        "Verify flags are discoverable",
+        "Test solver finds flags"
+      ]
+    },
+    {
+      "id": "task-043",
+      "title": "Create test challenges for OSINT category",
+      "feature": "Testing & Integration",
+      "dependencies": ["task-024"],
+      "description": "Create sample OSINT challenges in tests/challenges/osint/",
+      "acceptance_criteria": [
+        "DNS TXT record challenge",
+        "Subdomain enumeration challenge",
+        "Certificate transparency challenge",
+        "Mock DNS server for testing"
+      ],
+      "test_steps": [
+        "Set up local DNS with test records",
+        "Verify records are queryable",
+        "Test solver finds flags"
+      ]
+    },
+    {
+      "id": "task-044",
+      "title": "Write integration tests for all solvers",
+      "feature": "Testing & Integration",
+      "dependencies": ["task-040", "task-041", "task-042", "task-043"],
+      "description": "Create comprehensive integration tests in tests/integration/",
+      "acceptance_criteria": [
+        "Test suite for each solver",
+        "End-to-end solve tests",
+        "Flag validation tests",
+        "Progress tracking tests",
+        "CI/CD integration"
+      ],
+      "test_steps": [
+        "Run pytest on integration tests",
+        "Verify all tests pass",
+        "Check coverage reports"
+      ]
+    },
+    {
+      "id": "task-045",
+      "title": "Run solve rate benchmarks",
+      "feature": "Testing & Integration",
+      "dependencies": ["task-044"],
+      "description": "Run benchmark tests to measure solve rates across all challenge categories",
+      "acceptance_criteria": [
+        "Benchmark suite with 50+ challenges",
+        "Solve rate measured per category",
+        "Performance metrics collected",
+        "Bottlenecks identified",
+        "Results documented"
+      ],
+      "test_steps": [
+        "Run full benchmark suite",
+        "Collect metrics",
+        "Generate report",
+        "Identify improvement areas"
+      ]
+    },
+    {
+      "id": "task-046",
+      "title": "Optimize tool selection heuristics",
+      "feature": "Performance Optimization",
+      "dependencies": ["task-045"],
+      "description": "Improve tool selection based on benchmark results and learning data",
+      "acceptance_criteria": [
+        "Tool success rates calculated from data",
+        "Tools prioritized by effectiveness",
+        "Red herrings identified and avoided",
+        "Timeouts adjusted per tool",
+        "Parallel execution where safe"
+      ],
+      "test_steps": [
+        "Run challenges with optimized selection",
+        "Compare solve times before/after",
+        "Verify improved success rates"
+      ]
+    },
+    {
+      "id": "task-047",
+      "title": "Improve parsing accuracy for tool outputs",
+      "feature": "Performance Optimization",
+      "dependencies": ["task-045"],
+      "description": "Enhance output parsing for common tools based on benchmark failures",
+      "acceptance_criteria": [
+        "Improved regex patterns for flags",
+        "Better error message detection",
+        "Enhanced vulnerability detection",
+        "Reduced false positives",
+        "Tool-specific parsers"
+      ],
+      "test_steps": [
+        "Test parsing on real tool outputs",
+        "Measure false positive rate",
+        "Verify flag extraction accuracy"
+      ]
+    },
+    {
+      "id": "task-048",
+      "title": "Add Docker Compose configuration for services",
+      "feature": "Docker & Deployment",
+      "dependencies": [],
+      "description": "Create docker-compose.yml with ctf-autopwn service and nginx proxy",
+      "acceptance_criteria": [
+        "Docker Compose with ctf-autopwn service",
+        "Nginx reverse proxy configuration",
+        "Volume mounts for persistent data",
+        "Network isolation configured",
+        "Environment variables"
+      ],
+      "test_steps": [
+        "Run docker-compose up",
+        "Verify services start correctly",
+        "Test dashboard accessibility",
+        "Check container isolation"
+      ]
+    },
+    {
+      "id": "task-049",
+      "title": "Create comprehensive documentation",
+      "feature": "Documentation",
+      "dependencies": ["task-048"],
+      "description": "Update README.md with usage instructions, architecture docs, and API reference",
+      "acceptance_criteria": [
+        "Quick start guide",
+        "Installation instructions",
+        "Usage examples for CLI and dashboard",
+        "Architecture overview",
+        "API documentation",
+        "Contributing guidelines"
+      ],
+      "test_steps": [
+        "Follow quick start guide",
+        "Verify all commands work",
+        "Check documentation completeness"
+      ]
+    },
+    {
+      "id": "task-050",
+      "title": "Perform end-to-end system testing",
+      "feature": "Testing & Integration",
+      "dependencies": ["task-046", "task-047", "task-048", "task-049"],
+      "description": "Run comprehensive end-to-end tests on the complete system",
+      "acceptance_criteria": [
+        "All solver categories tested",
+        "Dashboard functionality verified",
+        "Claude agent integration tested",
+        "Learning system validated",
+        "Docker deployment verified",
+        "Documentation accuracy checked"
+      ],
+      "test_steps": [
+        "Deploy system using Docker",
+        "Submit challenges via dashboard",
+        "Submit challenges via CLI",
+        "Verify all solvers work",
+        "Check learning memory updates",
+        "Validate documentation"
+      ]
+    }
+  ],
+  "execution_order": [
+    "task-001", "task-008", "task-014", "task-020", "task-025", "task-029", "task-032", "task-034", "task-048",
+    "task-002",
+    "task-003", "task-009",
+    "task-015", "task-016", "task-017", "task-018",
+    "task-021", "task-022", "task-023",
+    "task-026", "task-027",
+    "task-035",
+    "task-004",
+    "task-010", "task-011", "task-012",
+    "task-030",
+    "task-005", "task-006",
+    "task-013",
+    "task-031",
+    "task-033",
+    "task-036",
+    "task-019",
+    "task-028",
+    "task-037",
+    "task-024",
+    "task-038",
+    "task-039",
+    "task-040", "task-041", "task-042", "task-043",
+    "task-044",
+    "task-045",
+    "task-046", "task-047",
+    "task-049",
+    "task-050"
+  ],
+  "metadata": {
+    "total_tasks": 50,
+    "feature_count": 8,
+    "generated_at": "2026-02-18T12:00:00Z"
+  }
+}

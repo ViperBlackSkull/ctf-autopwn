@@ -1,0 +1,439 @@
+{
+  "repo": "ViperBlackSkull/your-claude-engineer",
+  "issues": [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55],
+  "current_index": 0,
+  "task_graph": {
+    "tasks": [
+      {
+        "id": "task-001",
+        "github_issue_number": 7,
+        "title": "Create PwnSolver base class structure",
+        "feature": "Pwn Solver",
+        "dependencies": [],
+        "status": "todo"
+      },
+      {
+        "id": "task-002",
+        "github_issue_number": 16,
+        "title": "Implement binary security analysis with checksec",
+        "feature": "Pwn Solver",
+        "dependencies": ["task-001"],
+        "status": "todo"
+      },
+      {
+        "id": "task-003",
+        "github_issue_number": 17,
+        "title": "Implement buffer overflow detection and exploitation",
+        "feature": "Pwn Solver",
+        "dependencies": ["task-002"],
+        "status": "todo"
+      },
+      {
+        "id": "task-004",
+        "github_issue_number": null,
+        "title": "Implement ROP chain building with ROPgadget",
+        "feature": "Pwn Solver",
+        "dependencies": ["task-003"],
+        "status": "todo",
+        "note": "Issue creation blocked by security filters - needs manual creation"
+      },
+      {
+        "id": "task-005",
+        "github_issue_number": 34,
+        "title": "Implement pwntools exploit automation",
+        "feature": "Pwn Solver",
+        "dependencies": ["task-004"],
+        "status": "todo"
+      },
+      {
+        "id": "task-006",
+        "github_issue_number": 35,
+        "title": "Implement format string vulnerability detection",
+        "feature": "Pwn Solver",
+        "dependencies": ["task-002"],
+        "status": "todo"
+      },
+      {
+        "id": "task-007",
+        "github_issue_number": 38,
+        "title": "Integrate PwnSolver into orchestrator",
+        "feature": "Pwn Solver",
+        "dependencies": ["task-005", "task-006"],
+        "status": "todo"
+      },
+      {
+        "id": "task-008",
+        "github_issue_number": 8,
+        "title": "Create ReverseSolver base class structure",
+        "feature": "Reverse Solver",
+        "dependencies": [],
+        "status": "todo"
+      },
+      {
+        "id": "task-009",
+        "github_issue_number": 18,
+        "title": "Implement binary disassembly with radare2",
+        "feature": "Reverse Solver",
+        "dependencies": ["task-008"],
+        "status": "todo"
+      },
+      {
+        "id": "task-010",
+        "github_issue_number": 29,
+        "title": "Implement algorithm extraction from functions",
+        "feature": "Reverse Solver",
+        "dependencies": ["task-009"],
+        "status": "todo"
+      },
+      {
+        "id": "task-011",
+        "github_issue_number": 30,
+        "title": "Implement symbolic execution with angr",
+        "feature": "Reverse Solver",
+        "dependencies": ["task-009"],
+        "status": "todo"
+      },
+      {
+        "id": "task-012",
+        "github_issue_number": 31,
+        "title": "Implement binary unpacking detection and handling",
+        "feature": "Reverse Solver",
+        "dependencies": ["task-009"],
+        "status": "todo"
+      },
+      {
+        "id": "task-013",
+        "github_issue_number": 39,
+        "title": "Integrate ReverseSolver into orchestrator",
+        "feature": "Reverse Solver",
+        "dependencies": ["task-010", "task-011", "task-012"],
+        "status": "todo"
+      },
+      {
+        "id": "task-014",
+        "github_issue_number": 9,
+        "title": "Create ForensicsSolver base class structure",
+        "feature": "Forensics Solver",
+        "dependencies": [],
+        "status": "todo"
+      },
+      {
+        "id": "task-015",
+        "github_issue_number": 19,
+        "title": "Implement memory dump analysis with volatility",
+        "feature": "Forensics Solver",
+        "dependencies": ["task-014"],
+        "status": "todo"
+      },
+      {
+        "id": "task-016",
+        "github_issue_number": 20,
+        "title": "Implement network traffic analysis with tshark",
+        "feature": "Forensics Solver",
+        "dependencies": ["task-014"],
+        "status": "todo"
+      },
+      {
+        "id": "task-017",
+        "github_issue_number": 21,
+        "title": "Implement file carving with foremost",
+        "feature": "Forensics Solver",
+        "dependencies": ["task-014"],
+        "status": "todo"
+      },
+      {
+        "id": "task-018",
+        "github_issue_number": 22,
+        "title": "Implement metadata extraction with exiftool",
+        "feature": "Forensics Solver",
+        "dependencies": ["task-014"],
+        "status": "todo"
+      },
+      {
+        "id": "task-019",
+        "github_issue_number": 40,
+        "title": "Integrate ForensicsSolver into orchestrator",
+        "feature": "Forensics Solver",
+        "dependencies": ["task-015", "task-016", "task-017", "task-018"],
+        "status": "todo"
+      },
+      {
+        "id": "task-020",
+        "github_issue_number": 10,
+        "title": "Create OSINTSolver base class structure",
+        "feature": "OSINT Solver",
+        "dependencies": [],
+        "status": "todo"
+      },
+      {
+        "id": "task-021",
+        "github_issue_number": 23,
+        "title": "Implement subdomain enumeration with theHarvester",
+        "feature": "OSINT Solver",
+        "dependencies": ["task-020"],
+        "status": "todo"
+      },
+      {
+        "id": "task-022",
+        "github_issue_number": 24,
+        "title": "Implement DNS reconnaissance techniques",
+        "feature": "OSINT Solver",
+        "dependencies": ["task-020"],
+        "status": "todo"
+      },
+      {
+        "id": "task-023",
+        "github_issue_number": 25,
+        "title": "Implement email harvesting with theHarvester",
+        "feature": "OSINT Solver",
+        "dependencies": ["task-020"],
+        "status": "todo"
+      },
+      {
+        "id": "task-024",
+        "github_issue_number": 43,
+        "title": "Integrate OSINTSolver into orchestrator",
+        "feature": "OSINT Solver",
+        "dependencies": ["task-021", "task-022", "task-023"],
+        "status": "todo"
+      },
+      {
+        "id": "task-025",
+        "github_issue_number": 11,
+        "title": "Create dashboard HTML structure with form",
+        "feature": "Dashboard Frontend",
+        "dependencies": [],
+        "status": "todo"
+      },
+      {
+        "id": "task-026",
+        "github_issue_number": 26,
+        "title": "Implement WebSocket connection for real-time updates",
+        "feature": "Dashboard Frontend",
+        "dependencies": ["task-025"],
+        "status": "todo"
+      },
+      {
+        "id": "task-027",
+        "github_issue_number": 27,
+        "title": "Implement challenge submission API call",
+        "feature": "Dashboard Frontend",
+        "dependencies": ["task-025"],
+        "status": "todo"
+      },
+      {
+        "id": "task-028",
+        "github_issue_number": 41,
+        "title": "Implement flag display and history views",
+        "feature": "Dashboard Frontend",
+        "dependencies": ["task-026"],
+        "status": "todo"
+      },
+      {
+        "id": "task-029",
+        "github_issue_number": 12,
+        "title": "Create challenge analyzer agent class",
+        "feature": "Claude AI Integration",
+        "dependencies": [],
+        "status": "todo"
+      },
+      {
+        "id": "task-030",
+        "github_issue_number": 32,
+        "title": "Create attack planner agent class",
+        "feature": "Claude AI Integration",
+        "dependencies": ["task-029"],
+        "status": "todo"
+      },
+      {
+        "id": "task-031",
+        "github_issue_number": 36,
+        "title": "Create result interpreter agent class",
+        "feature": "Claude AI Integration",
+        "dependencies": ["task-030"],
+        "status": "todo"
+      },
+      {
+        "id": "task-032",
+        "github_issue_number": 13,
+        "title": "Create flag validator agent class",
+        "feature": "Claude AI Integration",
+        "dependencies": [],
+        "status": "todo"
+      },
+      {
+        "id": "task-033",
+        "github_issue_number": 37,
+        "title": "Integrate agents into solver workflow",
+        "feature": "Claude AI Integration",
+        "dependencies": ["task-031", "task-032"],
+        "status": "todo"
+      },
+      {
+        "id": "task-034",
+        "github_issue_number": 14,
+        "title": "Create challenge memory database schema",
+        "feature": "Learning System",
+        "dependencies": [],
+        "status": "todo"
+      },
+      {
+        "id": "task-035",
+        "github_issue_number": 28,
+        "title": "Implement challenge fingerprinting algorithm",
+        "feature": "Learning System",
+        "dependencies": ["task-034"],
+        "status": "todo"
+      },
+      {
+        "id": "task-036",
+        "github_issue_number": 36,
+        "title": "Implement similarity search for memory lookup",
+        "feature": "Learning System",
+        "dependencies": ["task-035"],
+        "status": "todo"
+      },
+      {
+        "id": "task-037",
+        "github_issue_number": 42,
+        "title": "Implement approach suggestion from memory",
+        "feature": "Learning System",
+        "dependencies": ["task-036"],
+        "status": "todo"
+      },
+      {
+        "id": "task-038",
+        "github_issue_number": 44,
+        "title": "Implement solution recording after successful solves",
+        "feature": "Learning System",
+        "dependencies": ["task-034"],
+        "status": "todo"
+      },
+      {
+        "id": "task-039",
+        "github_issue_number": 45,
+        "title": "Integrate memory lookup into orchestrator",
+        "feature": "Learning System",
+        "dependencies": ["task-037", "task-038"],
+        "status": "todo"
+      },
+      {
+        "id": "task-040",
+        "github_issue_number": 46,
+        "title": "Create test challenges for Pwn category",
+        "feature": "Testing & Integration",
+        "dependencies": ["task-007"],
+        "status": "todo"
+      },
+      {
+        "id": "task-041",
+        "github_issue_number": 47,
+        "title": "Create test challenges for Reverse category",
+        "feature": "Testing & Integration",
+        "dependencies": ["task-013"],
+        "status": "todo"
+      },
+      {
+        "id": "task-042",
+        "github_issue_number": 48,
+        "title": "Create test challenges for Forensics category",
+        "feature": "Testing & Integration",
+        "dependencies": ["task-019"],
+        "status": "todo"
+      },
+      {
+        "id": "task-043",
+        "github_issue_number": 49,
+        "title": "Create test challenges for OSINT category",
+        "feature": "Testing & Integration",
+        "dependencies": ["task-024"],
+        "status": "todo"
+      },
+      {
+        "id": "task-044",
+        "github_issue_number": 50,
+        "title": "Write integration tests for all solvers",
+        "feature": "Testing & Integration",
+        "dependencies": ["task-040", "task-041", "task-042", "task-043"],
+        "status": "todo"
+      },
+      {
+        "id": "task-045",
+        "github_issue_number": 51,
+        "title": "Run solve rate benchmarks",
+        "feature": "Testing & Integration",
+        "dependencies": ["task-044"],
+        "status": "todo"
+      },
+      {
+        "id": "task-046",
+        "github_issue_number": 52,
+        "title": "Optimize tool selection heuristics",
+        "feature": "Performance Optimization",
+        "dependencies": ["task-045"],
+        "status": "todo"
+      },
+      {
+        "id": "task-047",
+        "github_issue_number": 53,
+        "title": "Improve parsing accuracy for tool outputs",
+        "feature": "Performance Optimization",
+        "dependencies": ["task-045"],
+        "status": "todo"
+      },
+      {
+        "id": "task-048",
+        "github_issue_number": 15,
+        "title": "Add Docker Compose configuration for services",
+        "feature": "Docker & Deployment",
+        "dependencies": [],
+        "status": "todo"
+      },
+      {
+        "id": "task-049",
+        "github_issue_number": 54,
+        "title": "Create comprehensive documentation",
+        "feature": "Documentation",
+        "dependencies": ["task-048"],
+        "status": "todo"
+      },
+      {
+        "id": "task-050",
+        "github_issue_number": 55,
+        "title": "Perform end-to-end system testing",
+        "feature": "Testing & Integration",
+        "dependencies": ["task-046", "task-047", "task-048", "task-049"],
+        "status": "todo"
+      }
+    ],
+    "execution_order": [
+      "task-001", "task-008", "task-014", "task-020", "task-025", "task-029", "task-032", "task-034", "task-048",
+      "task-002",
+      "task-003", "task-009",
+      "task-015", "task-016", "task-017", "task-018",
+      "task-021", "task-022", "task-023",
+      "task-026", "task-027",
+      "task-035",
+      "task-004",
+      "task-010", "task-011", "task-012",
+      "task-030",
+      "task-005", "task-006",
+      "task-013",
+      "task-031",
+      "task-033",
+      "task-036",
+      "task-019",
+      "task-028",
+      "task-037",
+      "task-024",
+      "task-038",
+      "task-039",
+      "task-040", "task-041", "task-042", "task-043",
+      "task-044",
+      "task-045",
+      "task-046", "task-047",
+      "task-049",
+      "task-050"
+    ]
+  }
+}

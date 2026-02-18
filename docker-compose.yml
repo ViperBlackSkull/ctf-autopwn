@@ -1,70 +1,44 @@
 version: '3.8'
 
 services:
-  # Main pentest-workflow service
-  pentest-workflow:
+  # CTF AutoPwn main service
+  ctf-autopwn:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: pentest-workflow
-    network_mode: host  # Needed for network scanning
-    privileged: true    # Needed for some security tools
-    cap_add:
-      - NET_ADMIN       # For network operations
-      - NET_RAW         # For raw socket access (nmap)
-    volumes:
-      # Mount local directory for output
-      - ./output:/app/output
-      - ./evidence:/app/evidence
-      - ./demo_output:/app/demo_output
-      # Persist engagement data
-      - pentest-data:/root/.pentest-workflow
-    environment:
-      - PW_MASTER_PASSWORD=${PW_MASTER_PASSWORD:-default-password-change-me}
-      - PYTHONUNBUFFERED=1
-      - DEBIAN_FRONTEND=noninteractive
-    # Default to bash shell for interactive use
-    command: ["/bin/bash"]
-
-  # Dashboard service
-  dashboard:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: pentest-dashboard
-    ports:
-      - "8000:8000"
-    volumes:
-      - pentest-data:/root/.pentest-workflow
-    environment:
-      - PW_MASTER_PASSWORD=${PW_MASTER_PASSWORD:-default-password-change-me}
-      - PYTHONUNBUFFERED=1
-    command: ["python3", "-m", "pentest_workflow.cli", "dashboard", "--port", "8000", "--host", "0.0.0.0"]
-    profiles:
-      - dashboard
-
-  # Interactive shell for manual testing
-  shell:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: pentest-shell
+    container_name: ctf-autopwn
     network_mode: host
     privileged: true
     cap_add:
       - NET_ADMIN
       - NET_RAW
     volumes:
-      - ./output:/app/output
-      - ./evidence:/app/evidence
-      - pentest-data:/root/.pentest-workflow
+      - ./challenges:/workspace/challenges
+      - ./output:/workspace/output
+      - ctf-data:/workspace/data
     environment:
-      - PW_MASTER_PASSWORD=${PW_MASTER_PASSWORD:-default-password-change-me}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
       - PYTHONUNBUFFERED=1
     command: ["/bin/bash"]
+
+  # Web dashboard
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ctf-autopwn-dashboard
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./challenges:/workspace/challenges
+      - ./output:/workspace/output
+      - ctf-data:/workspace/data
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+    command: ["python3", "-m", "ctf_autopwn.dashboard"]
     profiles:
-      - shell
+      - dashboard
 
 volumes:
-  pentest-data:
+  ctf-data:
     driver: local

@@ -1,93 +1,55 @@
-# Dockerfile for Pentest Workflow using Kali Linux
+# CTF AutoPwn - Autonomous CTF Solver
 FROM kalilinux/kali-rolling:latest
 
-# Set metadata
 LABEL maintainer="ViperBlackSkull"
-LABEL description="Pentest Workflow - Autonomous Security Testing Tool (Kali Linux)"
+LABEL description="CTF AutoPwn - Autonomous CTF Challenge Solver"
 
-# Set environment to avoid interactive prompts
 ENV DEBIAN_FRONTEND=noninteractive
 ENV PYTHONUNBUFFERED=1
 
-# Set working directory
-WORKDIR /app
+WORKDIR /workspace
 
-# Update Kali and install system dependencies
+# Install Kali tools and dependencies
 RUN apt-get update && apt-get install -y \
-    # Python and build essentials
-    python3 \
-    python3-pip \
-    python3-dev \
-    python3-venv \
-    build-essential \
-    libssl-dev \
-    libffi-dev \
-    git \
-    curl \
-    wget \
-    # Penetration Testing Tools - Network Discovery
-    nmap \
-    masscan \
-    # Penetration Testing Tools - SMB
-    smbclient \
-    samba-common-bin \
-    # Penetration Testing Tools - Web (available in Kali)
-    nikto \
-    dirb \
-    gobuster \
-    # Penetration Testing Tools - LDAP
-    ldap-utils \
-    ldapscripts \
-    # Penetration Testing Tools - Other utilities
-    jq \
-    tree \
-    vim \
-    nano \
-    net-tools \
-    # Additional Python packages
-    python3-yaml \
-    python3-requests \
-    python3-click \
-    python3-colorama \
+    # Core tools
+    python3 python3-pip python3-dev python3-venv \
+    build-essential git curl wget \
+    # Pwn tools
+    gdb checksec ROPgadget pwtools \
+    # Reverse tools
+    radare2 objdump strings file \
+    # Forensics tools
+    binwalk foremost steghide exiftool tshark volatility \
+    # Web tools
+    sqlmap ffuf gobuster nikto whatweb burpsuite \
+    # Crypto tools
+    john hashcat \
+    # OSINT tools
+    theHarvester dnsrecon whois \
+    # Network tools
+    nmap netcat-openbsd socat \
+    # Utilities
+    jq vim nano tmux htop tree ripgrep fzf \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Python dependencies
-RUN pip3 install --break-system-packages --no-cache-dir --upgrade pip setuptools wheel
-
-# Copy requirements first (for caching)
-COPY requirements.txt .
-
-# Install Python dependencies
-RUN pip3 install --break-system-packages --no-cache-dir -r requirements.txt \
-    cryptography fastapi uvicorn[standard] websockets httpx pydantic
-
-# Install additional security tools
+# Install Python packages
 RUN pip3 install --break-system-packages --no-cache-dir \
-    fastapi \
-    uvicorn[standard] \
-    websockets \
-    httpx \
-    python-nmap \
-    annotated-types \
-    typing-extensions
+    fastapi uvicorn[standard] websockets \
+    pydantic httpx aiofiles \
+    beautifulsoup4 lxml requests \
+    pwntools pycryptodome scapy \
+    anthropic \
+    && pip3 install --break-system-packages -e .
 
-# Copy application code
-COPY src/ /app/src/
-COPY pyproject.toml ./
+# Create workspace directories
+RUN mkdir -p /workspace/tmp /workspace/tools /workspace/challenges
 
-# Install package in development mode
-RUN pip3 install --break-system-packages -e .
+# Set permissions
+RUN chmod 777 /workspace/tmp /workspace/challenges
 
-# Create directories
-RUN mkdir -p /app/output /app/evidence /root/.pentest-workflow
+ENV PYTHONPATH=/workspace/src
+ENV PATH="/workspace/tools/bin:$PATH"
 
-# Set environment variables
-ENV PYTHONPATH=/app/src
-ENV PW_DATA_DIR=/root/.pentest-workflow
-ENV PATH="/app:${PATH}"
-
-# Expose dashboard port
 EXPOSE 8000
 
-# Default command - show help
-CMD ["python3", "-m", "pentest_workflow.cli", "--help"]
+CMD ["python3", "-m", "ctf_autopwn.cli", "--help"]

@@ -1,82 +1,73 @@
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
+requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "pentest-workflow"
-version = "0.3.0"
-description = "Autonomous security testing workflow orchestration tool"
+name = "ctf-autopwn"
+version = "0.1.0"
+description = "Autonomous CTF challenge solver using Kali Linux tools and Claude AI"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = {text = "MIT"}
 authors = [
-    {name = "Pentest Workflow Team"}
+    {name = "Claude Engineer"}
 ]
+keywords = ["ctf", "security", "pentesting", "automation", "kali"]
 classifiers = [
     "Development Status :: 3 - Alpha",
-    "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
-    "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
+    "Intended Audience :: Information Technology",
+    "Topic :: Security",
     "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
 ]
 dependencies = [
+    "fastapi>=0.104.0",
+    "uvicorn[standard]>=0.24.0",
+    "websockets>=12.0",
+    "pydantic>=2.5.0",
+    "aiofiles>=23.2.0",
+    "httpx>=0.25.0",
+    "beautifulsoup4>=4.12.0",
+    "lxml>=4.9.0",
     "requests>=2.31.0",
-    "colorama>=0.4.6",
-    "pydantic>=2.0.0",
-    "click>=8.0.0",
-    "PyYAML>=6.0.0",
-    "Jinja2>=3.0.0",
+    # CTF-specific libraries
+    "pwntools>=4.12.0",
+    "pycryptodome>=3.19.0",
+    "python-jose[cryptography]>=3.3.0",
+    "scapy>=2.5.0",
+    "pillow>=10.1.0",
+    "anthropic>=0.40.0",
 ]
-
-[project.scripts]
-pentest-workflow = "pentest_workflow.cli:main"
 
 [project.optional-dependencies]
 dev = [
     "pytest>=7.4.0",
-    "pytest-cov>=4.1.0",
     "pytest-asyncio>=0.21.0",
+    "black>=23.11.0",
+    "ruff>=0.1.0",
+    "mypy>=1.7.0",
 ]
+
+[project.scripts]
+ctf-autopwn = "ctf_autopwn.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+select = ["E", "F", "W", "I", "N", "UP"]
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
-testpaths = ["tests"]
-python_files = "test_*.py"
-python_functions = "test_*"
-addopts = "-v --tb=short --cov=src/pentest_workflow --cov-report=term --cov-report=html --cov-fail-under=70"
 asyncio_mode = "auto"
-
-[tool.coverage.run]
-source = ["src/pentest_workflow"]
-omit = [
-    "*/tests/*",
-    "*/test_*.py",
-    "*/__pycache__/*",
-    "*/venv/*",
-    "*/env/*",
-    "*/.venv/*",
-    "*/site-packages/*",
-]
-
-[tool.coverage.report]
-exclude_lines = [
-    "pragma: no cover",
-    "def __repr__",
-    "raise AssertionError",
-    "raise NotImplementedError",
-    "if __name__ == .__main__.:",
-    "if TYPE_CHECKING:",
-    "class .*\\bProtocol\\):",
-    "@(abc\\.)?abstractmethod",
-]
-fail_under = 70
-show_missing = true
-skip_covered = false
-
-[tool.coverage.html]
-directory = "htmlcov"
-title = "Pentest Workflow Coverage Report"
+testpaths = ["tests"]
